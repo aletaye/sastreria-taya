@@ -144,6 +144,29 @@
   text-decoration: underline; text-underline-offset: 3px;
 }
 .tarjeta:hover .tarjeta__accion { color: var(--tinta); }
+/* prenda cuya foto no cargó: un recuadro del mismo tamaño, en vez del ícono de imagen rota */
+.tarjeta__foto--sin {
+  display: grid; place-items: center; padding: var(--space-4);
+  aspect-ratio: 3 / 4; background: var(--crema);
+  font-size: 15px; line-height: 22px; color: var(--tinta-suave); text-align: center;
+}
+/* Visitanos: una dirección o un usuario de Instagram sin espacios corta donde haga falta, sin empujar la página a lo ancho */
+.datos div { min-width: 0; }
+.datos dd { overflow-wrap: anywhere; }
+
+/* etiquetas de las otras categorías del catálogo (colores del sistema de diseño) */
+.etiqueta--ninas { background: var(--menta); }
+.etiqueta--ninos { background: var(--mostaza); }
+.etiqueta--accesorios { background: var(--esmeralda); color: var(--crema-claro); }
+
+/* Celular angosto (320px, por ejemplo un iPhone SE con letra grande): la frase de la cabecera
+   puede cortarse en más renglones y el logo se achica, así nada pasa por debajo de "Menú" */
+@media (max-width: 359px) {
+  .marca__logo { width: 40px; height: 40px; }
+  .marca__nombre { font-size: 22px; line-height: 26px; }
+  .marca__lema { font-size: 15px; line-height: 18px; }
+  .marca__lema-parte { white-space: normal; }
+}
 /* flechas dibujadas (antes eran los signos ‹ ›, finos y chicos) */
 .carrusel__boton--flecha { display: inline-grid; place-items: center; }
 
@@ -164,6 +187,39 @@
 p, dd, figcaption { text-wrap: pretty; }
 /* texto seleccionado con la paleta de la marca */
 ::selection { background: var(--rosa); color: var(--tinta); }
+
+/* ---------- Celular como app (skill mobile-native de Emil Kowalski) ---------- */
+html {
+  -webkit-tap-highlight-color: transparent; /* sin el destello gris/azul al tocar: cada control trae su propio :active */
+  -webkit-text-size-adjust: 100%;           /* el texto no se agranda solo al girar el celular */
+}
+/* toque inmediato: sin la espera de 300 ms del doble toque para hacer zoom (el zoom con dos dedos sigue) */
+a, button { touch-action: manipulation; }
+/* los controles no se seleccionan con un toque largo; el texto de contenido sí */
+.btn, button { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* respuesta al apoyar el dedo, no al soltarlo */
+.btn, .carrusel__boton, .menu-boton, .tarjeta { transition: transform 120ms ease-out, background-color 120ms ease-out; }
+.btn:active, .carrusel__boton:active:not(:disabled), .menu-boton:active { transform: scale(0.97); }
+.tarjeta:active { transform: scale(0.98); }
+/* deslizar el tendedero hasta la punta no dispara "volver atrás" del navegador */
+.tendedero__pista { overscroll-behavior-x: contain; }
+
+/* En pantallas táctiles el :hover queda "pegado" después de tocar: se anula ahí
+   (los :hover de styles.css se comparten con otras páginas, por eso se neutralizan acá y no allá) */
+@media not ((hover: hover) and (pointer: fine)) {
+  .btn--principal:hover { background: var(--bordo); }
+  .btn--secundario:hover { background: transparent; }
+  .carrusel__boton:hover:not(:disabled) { background: transparent; }
+  .baile__acciones .btn--whatsapp:hover { background: transparent; }
+  .baile__pausa:hover { color: var(--tinta-suave); }
+  .tarjeta:hover .tarjeta__accion { color: var(--esmeralda); }
+  .tendedero__pista li:hover { --balanceo: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .carrusel__boton, .menu-boton, .tarjeta { transition: none; }
+  .btn:active, .carrusel__boton:active, .menu-boton:active, .tarjeta:active { transform: none; }
+}
 
 /* ---------- Tablet: desde 600px ---------- */
 @media (min-width: 600px) {

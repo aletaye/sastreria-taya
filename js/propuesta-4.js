@@ -110,6 +110,21 @@ if (sinMovimiento) {
 const carrusel = document.getElementById("carrusel");
 const pista = document.getElementById("tendedero");
 const perchas = [...pista.children];
+
+// Foto de prenda que no carga (archivo faltante o mal escrito): un recuadro con texto en lugar del ícono roto
+pista.querySelectorAll(".tarjeta__foto").forEach((img) => {
+  const reemplazar = () => {
+    const sin = document.createElement("span");
+    sin.className = "tarjeta__foto tarjeta__foto--sin";
+    sin.textContent = "Foto en camino";
+    img.replaceWith(sin);
+  };
+  if (img.complete && img.naturalWidth === 0 && img.getAttribute("src")) reemplazar();
+  else img.addEventListener("error", reemplazar, { once: true });
+});
+
+// Sin prendas cargadas, la sección del tendedero no se muestra (las flechas y la cuerda quedarían vacías)
+if (perchas.length === 0) document.getElementById("catalogo").hidden = true;
 const anterior = document.getElementById("anterior");
 const siguiente = document.getElementById("siguiente");
 
