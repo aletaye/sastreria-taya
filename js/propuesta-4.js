@@ -93,9 +93,9 @@ window.addEventListener("resize", () => {
 const baile = document.querySelector(".baile");
 const pausaBoton = document.getElementById("pausa-lemas");
 
+// El texto del botón dice lo que va a hacer (Pausar / Reanudar); no lleva aria-pressed para no anunciar dos veces el estado.
 function alternarPausa() {
   const enPausa = baile.classList.toggle("en-pausa");
-  pausaBoton.setAttribute("aria-pressed", String(enPausa));
   pausaBoton.textContent = enPausa ? "Reanudar movimiento" : "Pausar movimiento";
 }
 if (sinMovimiento) {
@@ -181,20 +181,33 @@ window.addEventListener("pointerup", () => {
 });
 
 // 4. Reserva de pruebas: todos los botones con data-reserva van a la agenda, en una pestaña nueva
+function abrirEnAgenda(a, enlace) {
+  a.href = enlace;
+  a.target = "_blank";
+  a.rel = "noopener";
+  // aviso solo para lectores de pantalla: el enlace abre otra pestaña
+  const aviso = document.createElement("span");
+  aviso.className = "solo-lector";
+  aviso.textContent = " (se abre en una pestaña nueva)";
+  a.append(aviso);
+}
 if (RESERVA) {
-  document.querySelectorAll("[data-reserva]").forEach((a) => {
-    a.href = RESERVA;
-    a.target = "_blank";
-    a.rel = "noopener";
-    // aviso solo para lectores de pantalla: el enlace abre otra pestaña
-    const aviso = document.createElement("span");
-    aviso.className = "solo-lector";
-    aviso.textContent = " (se abre en una pestaña nueva)";
-    a.append(aviso);
+  document.querySelectorAll("[data-reserva]").forEach((a) => abrirEnAgenda(a, RESERVA));
+
+  // Cada prenda del tendedero abre la agenda con la prenda ya escrita en las notas de la reserva
+  // ("notes" es el campo de notas de Cal.com), así María y Nazarena saben qué tener a mano.
+  document.querySelectorAll(".tarjeta").forEach((tarjeta) => {
+    const codigo = tarjeta.querySelector(".tarjeta__codigo")?.textContent.trim();
+    const nombre = tarjeta.querySelector(".tarjeta__nombre")?.textContent.trim();
+    if (!codigo) return;
+    const nota = `Quiero probarme ${codigo}${nombre ? ` (${nombre})` : ""}`;
+    const enlace = `${RESERVA}${RESERVA.includes("?") ? "&" : "?"}notes=${encodeURIComponent(nota)}`;
+    abrirEnAgenda(tarjeta, enlace);
   });
 }
 
-// 5. WhatsApp
+// 5. WhatsApp: con número, los botones abren el chat; sin número, se ocultan
+//    (antes llevaban a Visitanos y terminaban en "Número a confirmar").
 if (WHATSAPP) {
   const enlace = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(MENSAJE_WHATSAPP)}`;
   document.querySelectorAll("[data-whatsapp]").forEach((a) => {
@@ -205,6 +218,25 @@ if (WHATSAPP) {
   document.querySelectorAll("[data-whatsapp-texto]").forEach((s) => {
     s.textContent = "+" + WHATSAPP;
   });
+} else {
+  document.querySelectorAll("[data-whatsapp], [data-whatsapp-fila]").forEach((el) => { el.hidden = true; });
+}
+
+// 5b. Reserva siempre a mano: la barra de abajo aparece cuando no se ve ningún otro "Reservá tu prueba"
+//     ni el pie (así nunca hay dos botones bordó en pantalla y la barra no tapa el final de la página).
+const reservaFija = document.getElementById("reserva-fija");
+if (reservaFija) {
+  const vigilados = [...document.querySelectorAll("main [data-reserva], .pie")];
+  // ¿hay alguno de los vigilados, aunque sea un pedazo, dentro de la pantalla?
+  const algunoAlaVista = () => vigilados.some((el) => {
+    const r = el.getBoundingClientRect();
+    return r.bottom > 0 && r.top < window.innerHeight;
+  });
+  // son tres medidas por movimiento (los dos botones y el pie): no pesa
+  const actualizarBarra = () => { reservaFija.hidden = algunoAlaVista(); };
+  window.addEventListener("scroll", actualizarBarra, { passive: true });
+  window.addEventListener("resize", actualizarBarra);
+  actualizarBarra();
 }
 
 // 6. Año del pie

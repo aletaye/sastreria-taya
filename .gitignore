@@ -2,3 +2,6 @@
 Thumbs.db
 *.psd
 originales/
+
+# Impeccable (skill de diseño): capturas, configuración y estado local
+.impeccable/

@@ -51,21 +51,42 @@
    manda el ancho (min). Así "Reservá tu prueba" entra en la primera vista. */
 @media (orientation: portrait) {
   .baile__foto {
-    width: min(100%, calc((100vh - 200px) * 0.787));
-    width: min(100%, calc((100svh - 200px) * 0.787));
+    /* 330px = cabecera + márgenes + título fijo y bajada (~110) + botón: todo entra en la primera vista */
+    width: min(100%, calc((100vh - 330px) * 0.787));
+    width: min(100%, calc((100svh - 330px) * 0.787));
   }
 }
 /* Pantalla apaisada (computadora, celular acostado): foto horizontal 16:9, mismo criterio */
 @media (orientation: landscape) {
   .baile__foto {
-    width: min(100%, calc((100vh - 240px) * 1.7778));
-    width: min(100%, calc((100svh - 240px) * 1.7778));
+    width: min(100%, calc((100vh - 360px) * 1.7778));
+    width: min(100%, calc((100svh - 360px) * 1.7778));
   }
 }
 
-/* control de pausa: discreto, debajo de los botones */
-.baile__pausa { display: block; margin: var(--space-4) auto 0; }
-.baile__pausa[hidden] { display: none; }
+/* Lo que es el negocio, quieto y en letra común, debajo de la foto (es el h1 de la página) */
+.baile__texto { margin: var(--space-4) auto 0; max-width: 30ch; text-align: center; display: grid; gap: var(--space-2); }
+.baile__titulo { font-family: var(--font-display); font-size: 28px; line-height: 34px; color: var(--tinta); }
+.baile__bajada { color: var(--tinta-suave); }
+
+/* Botones de la portada: "Reservá tu prueba" manda; WhatsApp (cuando haya número) va en contorno */
+.baile__acciones .btn--principal { flex: 1 1 100%; max-width: 340px; }
+.baile__acciones .btn--whatsapp { background: transparent; color: var(--esmeralda); border-color: var(--esmeralda); }
+.baile__acciones .btn--whatsapp:hover { background: var(--crema-claro); }
+
+/* qué esperar antes de salir a la agenda */
+.acciones__nota { margin-top: var(--space-3); font-size: 15px; line-height: 22px; color: var(--tinta-suave); }
+.baile .acciones__nota { text-align: center; }
+
+/* control de pausa: un enlace de texto discreto (ya no parece un tercer botón), con 48px para el dedo */
+.baile__pausa {
+  display: block; margin: var(--space-1) auto 0;
+  min-height: var(--toque-minimo); padding: 0 var(--space-4);
+  border: 0; background: none; color: var(--tinta-suave); cursor: pointer;
+  font: 600 15px/20px var(--font-sans);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.baile__pausa:hover { color: var(--tinta); }
 /* pausa: el cartel se frena donde está */
 .baile.en-pausa .lema__pista { animation-play-state: paused; }
 /* un toque sobre el título también lo frena */
@@ -116,8 +137,39 @@
 
 .baile__acciones { justify-content: center; margin-top: var(--space-4); }
 
+/* ---------- Tendedero: cada prenda invita a reservarla ---------- */
+.tarjeta__accion {
+  margin-top: var(--space-2);
+  font-size: 15px; line-height: 20px; font-weight: 600; color: var(--esmeralda);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.tarjeta:hover .tarjeta__accion { color: var(--tinta); }
+/* flechas dibujadas (antes eran los signos ‹ ›, finos y chicos) */
+.carrusel__boton--flecha { display: inline-grid; place-items: center; }
+
+/* ---------- Reserva siempre a mano (barra de abajo en celular; botón flotante en computadora) ---------- */
+.reserva-fija {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  display: flex; justify-content: center;
+  padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  background: var(--crema); border-top: 1px solid var(--linea);
+  box-shadow: 0 -6px 18px rgba(30, 27, 28, 0.08);
+}
+.reserva-fija .btn { flex: 1 1 auto; max-width: 340px; }
+
+/* lo que lleva el atributo hidden se oculta siempre (algunas clases le ponen display y lo pisaban) */
+[hidden] { display: none !important; }
+
+/* sin palabras sueltas en el último renglón ("local.", "2026") */
+p, dd, figcaption { text-wrap: pretty; }
+/* texto seleccionado con la paleta de la marca */
+::selection { background: var(--rosa); color: var(--tinta); }
+
 /* ---------- Tablet: desde 600px ---------- */
 @media (min-width: 600px) {
+  .baile__titulo { font-size: 36px; line-height: 42px; }
+  .baile__texto { max-width: 34ch; }
+  .baile__acciones .btn--principal { flex: 0 1 auto; }
   .baile__escena { grid-template-columns: 72px minmax(0, 1fr) 72px; column-gap: var(--space-6); }
   .lema { font-size: 48px; line-height: 56px; }
   /* con más ancho la frase entra en un renglón */
@@ -134,6 +186,12 @@
   .baile { padding-block: var(--space-8) var(--space-12); }
   .baile__escena { grid-template-columns: 96px minmax(0, 1fr) 96px; column-gap: var(--space-8); }
   .lema { font-size: 64px; line-height: 72px; }
+  /* en computadora el título entra en un renglón, así "Reservá tu prueba" queda en la primera vista */
+  .baile__texto { max-width: none; }
+  .baile__titulo { font-size: 40px; line-height: 46px; }
+  /* en computadora la reserva fija es un botón flotante abajo a la derecha, sin barra */
+  .reserva-fija { left: auto; right: var(--space-6); bottom: var(--space-6); padding: 0; background: none; border: 0; box-shadow: none; }
+  .reserva-fija .btn { box-shadow: var(--sombra-percha); }
 }
 
 /* texto que solo leen los lectores de pantalla (por ejemplo, avisar que un enlace abre otra pestaña) */
