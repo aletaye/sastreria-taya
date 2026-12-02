@@ -1,0 +1,111 @@
+/* Sastrería Taya — Propuesta 6 "Editorial bordó" (Impeccable: bolder, typeset, layout)
+   Usa los tokens de styles.css; no suma colores ni tipografías nuevas: sube a pleno volumen las que la marca ya tiene.
+   Firma: el arco, la forma del espejo del probador, en cada foto. */
+
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+html { -webkit-tap-highlight-color: transparent; }
+a, button { touch-action: manipulation; }
+::selection { background: var(--rosa); color: var(--tinta); }
+
+.marca { display: flex; align-items: center; gap: var(--space-3); }
+.marca__logo { width: 44px; height: 44px; border-radius: 50%; }
+
+/* ---------- El arco (espejo del probador) ---------- */
+.arco { display: block; margin: 0; overflow: hidden; border-radius: 999px 999px var(--radius-sm) var(--radius-sm); background: var(--crema-claro); }
+.arco img { width: 100%; height: 100%; object-fit: cover; display: block; transition: scale 400ms var(--ease-out); }
+
+/* ---------- Tapa ---------- */
+.tapa { background: var(--bordo); color: var(--crema-claro); padding-block: var(--space-8) var(--space-12); }
+.tapa__grilla { display: grid; gap: var(--space-8); align-items: end; }
+.tapa__lema {
+  font-family: var(--font-display); font-style: italic;
+  font-size: clamp(64px, 17vw, 168px); line-height: 0.92; letter-spacing: -0.035em;
+  color: var(--crema-claro);
+}
+.tapa__titulo { margin-top: var(--space-6); font-family: var(--font-sans); font-weight: 600; font-size: 19px; line-height: 28px; max-width: 32ch; color: var(--crema); }
+.tapa__acciones { margin-top: var(--space-6); display: grid; gap: var(--space-3); justify-items: start; }
+.tapa__nota { font-size: 15px; line-height: 22px; color: var(--crema); }
+.btn--claro { background: var(--crema-claro); color: var(--bordo); }
+.arco--tapa { aspect-ratio: 756 / 961; width: min(100%, 420px); justify-self: center; background: var(--crema-claro); }
+.arco--tapa img { object-position: 50% 30%; }
+
+/* ---------- Capítulos por persona ---------- */
+.capitulo { padding-block: var(--space-12); overflow-x: clip; } /* la fila de prendas se desliza adentro, sin ensanchar la página */
+.capitulo--oscuro { background: var(--tinta); color: var(--crema-claro); }
+.capitulo__cabeza { display: grid; gap: var(--space-2); margin-bottom: var(--space-6); }
+.capitulo__titulo { font-family: var(--font-display); font-size: clamp(56px, 14vw, 120px); line-height: 0.95; letter-spacing: -0.03em; }
+.capitulo__cuenta { color: var(--tinta-suave); }
+.capitulo--oscuro .capitulo__cuenta { color: var(--linea); }
+
+/* la percha: fila que se desliza, con la prenda siguiente asomando */
+.percha {
+  list-style: none; margin: 0; padding: 0 max(16px, env(safe-area-inset-left, 0px)) var(--space-4);
+  display: flex; gap: var(--space-4); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px;
+  overscroll-behavior-x: contain; scrollbar-width: none;
+}
+.percha::-webkit-scrollbar { display: none; }
+.percha li { flex: 0 0 64%; max-width: 260px; scroll-snap-align: start; }
+.prenda { display: grid; gap: var(--space-2); color: inherit; text-decoration: none; }
+.prenda .arco { aspect-ratio: 3 / 4; }
+.prenda__nombre { font-family: var(--font-display); font-size: 22px; line-height: 28px; }
+.prenda__accion { font-weight: 600; font-size: 15px; color: var(--esmeralda); text-decoration: underline; text-underline-offset: 3px; }
+.capitulo--oscuro .prenda__accion { color: var(--menta); }
+.prenda { transition: translate 160ms var(--ease-out); }
+.prenda:active { translate: 0 1px; }
+
+.capitulo__vacio { display: grid; gap: var(--space-4); justify-items: start; max-width: 60ch; }
+.capitulo__vacio p { font-size: 19px; line-height: 28px; }
+
+/* ---------- Cómo funciona: numerales de tapa ---------- */
+.pasos-grandes { background: var(--crema-claro); }
+.pasos-grandes__lista { list-style: none; counter-reset: paso; margin: var(--space-6) 0 var(--space-8); padding: 0; display: grid; gap: var(--space-6); }
+.pasos-grandes__lista li { counter-increment: paso; display: grid; grid-template-columns: 64px 1fr; column-gap: var(--space-4); }
+.pasos-grandes__lista li::before { content: counter(paso); grid-row: span 2; font-family: var(--font-display); font-size: 64px; line-height: 0.9; color: var(--bordo); }
+.pasos-grandes__lista h3 { font-family: var(--font-display); font-size: 26px; line-height: 32px; }
+.pasos-grandes__lista p { color: var(--tinta-suave); }
+
+/* ---------- Historia ---------- */
+.historia-grande__grilla { display: grid; gap: var(--space-8); align-items: center; }
+.arco--historia { width: min(100%, 300px); aspect-ratio: 230 / 300; }
+.arco--historia img { filter: grayscale(1); }
+.historia-grande__anio { font-family: var(--font-display); font-size: clamp(96px, 26vw, 220px); line-height: 0.85; letter-spacing: -0.04em; color: var(--bordo); }
+.historia-grande__grilla p { max-width: 52ch; margin-top: var(--space-3); }
+.historia-grande__acento { font-family: var(--font-acento); font-size: 40px; line-height: 44px; color: var(--bordo); }
+
+/* ---------- Visitanos ---------- */
+.visitanos__calle { margin-top: var(--space-4); font-family: var(--font-display); font-size: clamp(40px, 9vw, 88px); line-height: 1; letter-spacing: -0.02em; }
+.visitanos__calle a { color: var(--tinta); text-decoration: none; }
+.datos dd { overflow-wrap: anywhere; }
+
+/* ---------- Pantallas con mouse: hover ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .prenda:hover .arco img, .arco--tapa:hover img { scale: 1.03; }
+  .prenda:hover .prenda__accion { color: inherit; }
+  .visitanos__calle a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 8px; }
+}
+@media not ((hover: hover) and (pointer: fine)) {
+  .btn--principal:hover { background: var(--bordo); }
+  .btn--secundario:hover { background: transparent; }
+}
+
+/* ---------- Tablet ---------- */
+@media (min-width: 600px) {
+  .percha li { flex-basis: 34%; }
+  .pasos-grandes__lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .historia-grande__grilla { grid-template-columns: 300px minmax(0, 1fr); }
+}
+
+/* ---------- Escritorio ---------- */
+@media (min-width: 1024px) {
+  .tapa { padding-block: var(--space-12) var(--space-16); }
+  .tapa__grilla { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .arco--tapa { width: 100%; max-width: 460px; }
+  .capitulo__cabeza { grid-template-columns: auto 1fr; align-items: baseline; column-gap: var(--space-8); }
+  .percha { max-width: var(--ancho-pagina); margin-inline: auto; padding-inline: 24px; }
+  .percha li { flex-basis: 232px; }
+  .pasos-grandes__lista { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arco img, .prenda { transition: none; }
+}

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sastrería Taya</title>
+<meta name="description" content="Alquiler de vestidos, trajes y accesorios de fiesta en Santa Lucía, Canelones. Reservá tu prueba con María y Nazarena.">
+<meta name="theme-color" content="#8e2436">
+<!-- Demo: pide a los buscadores que no muestren el sitio. Borrar al publicar de verdad. -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600&family=DM+Serif+Display:ital@0;1&family=Pinyon+Script&display=swap">
+<!-- Propuesta 6 "Editorial bordó" (Impeccable, bolder + typeset + layout): la misma marca a toda voz.
+     El bordó pasa de botón a escenario, la DM Serif a tamaño de tapa de revista, y las fotos van en arcos,
+     como el espejo del probador. Las prendas van en cuatro capítulos separados por persona. -->
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/propuesta-6.css">
+</head>
+<body>
+
+<header class="cabecera">
+  <div class="envoltura cabecera__fila">
+    <a class="marca" href="#inicio">
+      <img class="marca__logo" src="img/marca/logo-taya.png" width="98" height="98" alt="">
+      <span class="marca__nombre">Sastrería Taya</span>
+    </a>
+    <button class="menu-boton" id="menu-boton" type="button" aria-expanded="false" aria-controls="menu">Menú</button>
+    <nav class="menu" id="menu" aria-label="Principal">
+      <ul>
+        <li><a href="#mujer">Mujer</a></li>
+        <li><a href="#hombre">Hombre</a></li>
+        <li><a href="#ninas-ninos">Niñas y niños</a></li>
+        <li><a href="#visitanos">Visitanos</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="inicio">
+
+  <!-- Tapa: el bordó como escenario, el lema enorme y la foto en un arco -->
+  <section class="tapa" aria-labelledby="tapa-titulo">
+    <div class="envoltura tapa__grilla">
+      <div class="tapa__texto">
+        <p class="tapa__lema" aria-hidden="true">Vos andá<br>y bailá.</p>
+        <h1 class="tapa__titulo" id="tapa-titulo">Alquiler de vestidos, trajes y accesorios de fiesta en Santa Lucía</h1>
+        <div class="tapa__acciones">
+          <a class="btn btn--claro" href="#visitanos" data-reserva>Reservá tu prueba</a>
+          <p class="tapa__nota">Turnos de 30 minutos, de lunes a sábado.</p>
+        </div>
+      </div>
+      <figure class="arco arco--tapa">
+        <picture>
+          <source media="(orientation: portrait)" srcset="img/portada/fiesta-vertical-540.jpg 540w, img/portada/fiesta-vertical-756.jpg 756w" sizes="80vw">
+          <img src="img/portada/fiesta-vertical-756.jpg" width="756" height="961" fetchpriority="high"
+               alt="Siete personas bailando con ropa de fiesta: vestidos verde, celeste y amarillo, un mono rojo y trajes azul, bordó y negro">
+        </picture>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Capítulos por persona: cada uno su fila de prendas en arcos -->
+  <section class="capitulo" id="mujer" aria-labelledby="mujer-titulo">
+    <div class="envoltura capitulo__cabeza">
+      <h2 class="capitulo__titulo" id="mujer-titulo">Mujer</h2>
+      <p class="capitulo__cuenta">5 prendas en la web · muchas más en el local</p>
+    </div>
+    <ul class="percha" aria-label="Prendas de mujer">
+      <li><a class="prenda" href="#visitanos" data-prenda="VM-02 (Esmeralda de lentejuelas)"><span class="arco"><img src="img/catalogo/VM-02.webp" width="720" height="964" alt="Vestido largo verde esmeralda de lentejuelas con tajo" loading="lazy"></span><span class="prenda__nombre">Esmeralda de lentejuelas</span><span class="prenda__accion">Quiero probármelo</span></a></li>
+      <li><a class="prenda" href="#visitanos" data-prenda="VM-01 (Negro de encaje)"><span class="arco"><img src="img/catalogo/VM-01.webp" width="720" height="964" alt="Vestido largo negro de encaje con tirantes" loading="lazy"></span><span class="prenda__nombre">Negro de encaje</span><span class="prenda__accion">Quiero probármelo</span></a></li>
+      <li><a class="prenda" href="#visitanos" data-prenda="VM-04 (Negro drapeado)"><span class="arco"><img src="img/catalogo/VM-04.webp" width="720" height="964" alt="Vestido largo negro de escote drapeado" loading="lazy"></span><span class="prenda__nombre">Negro drapeado</span><span class="prenda__accion">Quiero probármelo</span></a></li>
+      <li><a class="prenda" href="#visitanos" data-prenda="VM-03 (Negro con brillo)"><span class="arco"><img src="img/catalogo/VM-03.webp" width="720" height="964" alt="Vestido largo negro con brillo y tirantes finos" loading="lazy"></span><span class="prenda__nombre">Negro con brillo</span><span class="prenda__accion">Quiero probármelo</span></a></li>
+      <li><a class="prenda" href="#visitanos" data-prenda="VM-05 (Negro halter)"><span class="arco"><img src="img/catalogo/VM-05.webp" width="720" height="964" alt="Vestido largo negro con cuello halter" loading="lazy"></span><span class="prenda__nombre">Negro halter</span><span class="prenda__accion">Quiero probármelo</span></a></li>
+    </ul>
+  </section>
+
+  <section class="capitulo capitulo--oscuro" id="hombre" aria-labelledby="hombre-titulo">
+    <div class="envoltura capitulo__cabeza">
+      <h2 class="capitulo__titulo" id="hombre-titulo">Hombre</h2>
+      <p class="capitulo__cuenta">2 prendas en la web · trajes completos en el local</p>
+    </div>
+    <ul class="percha" aria-label="Prendas de hombre">
+      <li><a class="prenda" href="#visitanos" data-prenda="VH-01 (Saco bordó)"><span class="arco"><img src="img/catalogo/VH-01.webp" width="720" height="964" alt="Saco de traje bordó con camisa blanca" loading="lazy"></span><span class="prenda__nombre">Saco bordó</span><span class="prenda__accion">Quiero probármelo</span></a></li>
+      <li><a class="prenda" href="#visitanos" data-prenda="VH-02 (Saco azul)"><span class="arco"><img src="img/catalogo/VH-02.webp" width="720" height="964" alt="Saco de traje azul con camisa blanca" loading="lazy"></span><span class="prenda__nombre">Saco azul</span><span class="prenda__accion">Quiero probármelo</span></a></li>
+    </ul>
+  </section>
+
+  <!-- Sin prendas cargadas todavía: en lugar de una fila vacía, una invitación concreta -->
+  <section class="capitulo" id="ninas-ninos" aria-labelledby="ninos-titulo">
+    <div class="envoltura capitulo__cabeza">
+      <h2 class="capitulo__titulo" id="ninos-titulo">Niñas y niños</h2>
+      <p class="capitulo__cuenta">Las prendas de esta sección se cargan a medida que se alquilan</p>
+    </div>
+    <div class="envoltura capitulo__vacio">
+      <p>Vestidos de niña y trajes de niño para casamientos, comuniones y fiestas de fin de año: vení a verlos al local.</p>
+      <a class="btn btn--secundario" href="#visitanos" data-reserva>Reservá una prueba para tu hija o hijo</a>
+    </div>
+  </section>
+
+  <!-- Cómo funciona: los cuatro pasos en numerales grandes (la secuencia es información) -->
+  <section class="pasos-grandes" aria-labelledby="como-titulo">
+    <div class="envoltura">
+      <h2 class="seccion__titulo" id="como-titulo">Cómo funciona el alquiler</h2>
+      <ol class="pasos-grandes__lista">
+        <li><h3>Reservá tu prueba</h3><p>Elegí día y hora en la agenda: 30 minutos para vos.</p></li>
+        <li><h3>Probate con asesoramiento</h3><p>Te ayudamos a encontrar la prenda, el talle y el corte.</p></li>
+        <li><h3>Retirá tu prenda</h3><p>Antes de tu fiesta, con los ajustes que necesite.</p></li>
+        <li><h3>Devolvela</h3><p>La traés al local en la fecha acordada.</p></li>
+      </ol>
+      <a class="btn btn--principal" href="#visitanos" data-reserva>Reservá tu prueba</a>
+    </div>
+  </section>
+
+  <!-- Historia: 1940 a tamaño de tapa y la foto original en arco -->
+  <section class="historia-grande" id="historia" aria-labelledby="historia-titulo">
+    <div class="envoltura historia-grande__grilla">
+      <figure class="arco arco--historia">
+        <img src="img/historia/sastreria-original.jpg" width="230" height="300" alt="Fachada de la primera Sastrería Taya, con el cartel Calidad y perfección" loading="lazy">
+      </figure>
+      <div>
+        <p class="historia-grande__anio" aria-hidden="true">1940</p>
+        <h2 class="seccion__titulo" id="historia-titulo">Nuestra historia</h2>
+        <p>Sastrería Taya en Santa Lucía año 1940, desde entonces vistiendo siempre con el mejor gusto.</p>
+        <p class="historia-grande__acento">Todo dicho en Calidad</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="visitanos" id="visitanos" aria-labelledby="visitanos-titulo">
+    <div class="envoltura">
+      <h2 class="seccion__titulo" id="visitanos-titulo">Visitanos</h2>
+      <p class="visitanos__calle"><a href="https://www.google.com/maps/search/?api=1&amp;query=Calle+Rivera+Santa+Luc%C3%ADa+Canelones+Uruguay" target="_blank" rel="noopener">Calle Rivera, Santa Lucía</a></p>
+      <dl class="datos">
+        <div><dt>Horario</dt><dd>Lunes a sábado, de 10:00 a 12:00 y de 16:00 a 19:30</dd></div>
+        <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/sastreria_taya/" target="_blank" rel="noopener">@sastreria_taya</a></dd></div>
+      </dl>
+    </div>
+  </section>
+
+</main>
+
+<footer class="pie">
+  <div class="envoltura pie__fila">
+    <img class="pie__logo" src="img/marca/logo-taya.png" width="98" height="98" alt="Logo de Sastrería Taya">
+    <div>
+      <p class="pie__lema">Si es Taya, no falla.</p>
+      <p class="pie__nota">Sastrería Taya · Santa Lucía, Canelones · 2026</p>
+    </div>
+  </div>
+</footer>
+
+<script src="js/agenda.js"></script>
+<script src="js/menu.js"></script>
+</body>
+</html>

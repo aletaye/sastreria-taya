@@ -1,0 +1,118 @@
+/* Sastrería Taya — Propuesta 7 "Tu prenda en tres pasos"
+   ui-ux-pro-max: patrón embudo de 3 pasos con indicador de progreso, estilo suizo minimalista (grilla, aire, contraste),
+   EB Garamond (títulos) y Lato (texto). Colores de la marca Taya: esmeralda manda, bordó solo en la reserva. */
+
+:root {
+  --fondo: #fbf8f2; --superficie: #f3ede2; --tinta: #1e1b1c; --tinta-suave: #5c5250; --linea: #d9cfbf;
+  --esmeralda: #1f5e54; --bordo: #8e2436; --bordo-oscuro: #6e1a29;
+  --titulos: "EB Garamond", Georgia, serif; --texto: "Lato", system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: var(--fondo); color: var(--tinta); font: 17px/1.55 var(--texto); }
+img { max-width: 100%; height: auto; display: block; }
+h1, h2 { font-family: var(--titulos); font-weight: 500; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+p { margin: 0; text-wrap: pretty; }
+a { color: var(--esmeralda); }
+a, button { touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; }
+::selection { background: #e7a1b0; color: var(--tinta); }
+
+.caja { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
+
+/* Barra */
+.barra { position: sticky; top: 0; z-index: 10; background: var(--fondo); border-bottom: 1px solid var(--linea); }
+.barra__fila { display: flex; align-items: center; justify-content: space-between; min-height: 64px; }
+.barra__marca { display: flex; align-items: center; gap: 12px; font: 500 24px/1 var(--titulos); color: var(--tinta); text-decoration: none; }
+.barra__marca img { width: 40px; height: 40px; border-radius: 50%; }
+.barra__link { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; }
+
+/* Portada */
+.portada { display: grid; gap: 32px; padding-block: 32px 48px; }
+.portada h1 { font-size: 40px; line-height: 1.08; max-width: 16ch; }
+.portada__bajada { margin-top: 16px; color: var(--tinta-suave); max-width: 46ch; }
+.portada__foto { border-radius: 4px; }
+.progreso { list-style: none; margin: 24px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.progreso a {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px 0 8px;
+  border: 1px solid var(--linea); border-radius: 999px; color: var(--tinta); text-decoration: none; font-weight: 700; font-size: 15px;
+}
+.progreso span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--esmeralda); color: var(--fondo); }
+
+/* Pasos */
+.paso { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px; padding-block: 40px; border-top: 1px solid var(--linea); }
+.paso__numero { font: 500 40px/1 var(--titulos); color: var(--esmeralda); }
+.paso h2 { font-size: 32px; line-height: 1.15; }
+.paso__ayuda { margin-top: 8px; color: var(--tinta-suave); }
+
+/* Chips: se acomodan en varias líneas, nunca una fila cortada (ui-ux-pro-max: Chip Collection Reflow) */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.chips button {
+  min-height: 48px; padding: 0 18px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--linea); background: transparent; color: var(--tinta); font: 700 16px/1 var(--texto);
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms var(--ease-out);
+  user-select: none; -webkit-user-select: none;
+}
+.chips button:active { transform: scale(0.97); }
+.chips button[aria-pressed="true"] { background: var(--esmeralda); border-color: var(--esmeralda); color: var(--fondo); }
+.chips__n { font-weight: 400; opacity: 0.8; }
+
+/* Grilla de prendas */
+.grilla { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.tarjeta {
+  position: relative; display: grid; gap: 8px; width: 100%; padding: 0; text-align: left; cursor: pointer;
+  border: 0; background: none; color: var(--tinta); font: inherit;
+  transition: transform 160ms var(--ease-out);
+}
+.tarjeta:active { transform: scale(0.98); }
+.tarjeta img { aspect-ratio: 3 / 4; object-fit: cover; border-radius: 4px; outline: 2px solid transparent; outline-offset: 2px; transition: outline-color 160ms ease; }
+.tarjeta__nombre { font: 500 20px/1.2 var(--titulos); }
+.tarjeta__estado { font-size: 15px; font-weight: 700; color: var(--esmeralda); }
+.tarjeta[aria-pressed="true"] img { outline-color: var(--esmeralda); }
+.tarjeta[aria-pressed="true"] .tarjeta__estado { color: var(--tinta); }
+.vacio { margin-top: 24px; padding: 20px; background: var(--superficie); border-radius: 4px; max-width: 60ch; }
+
+.reserva { margin-top: 32px; display: grid; gap: 12px; justify-items: start; }
+.boton {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px;
+  background: var(--bordo); color: var(--fondo); font-weight: 700; text-decoration: none;
+  transition: background-color 160ms ease, transform 160ms var(--ease-out);
+  user-select: none; -webkit-user-select: none;
+}
+.boton:active { transform: scale(0.97); }
+.reserva__nota { font-size: 15px; color: var(--tinta-suave); max-width: 52ch; }
+
+/* Visitanos */
+.visitanos { padding-block: 48px; border-top: 1px solid var(--linea); }
+.visitanos h2 { font-size: 32px; }
+.visitanos dl { margin: 24px 0 0; display: grid; gap: 16px; }
+.visitanos dt { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tinta-suave); }
+.visitanos dd { margin: 0; overflow-wrap: anywhere; }
+.pie { padding-block: 32px calc(32px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--linea); color: var(--tinta-suave); font-size: 15px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .chips button:hover { border-color: var(--esmeralda); }
+  .boton:hover { background: var(--bordo-oscuro); }
+  .tarjeta:hover img { outline-color: var(--linea); }
+  .progreso a:hover { border-color: var(--esmeralda); }
+}
+
+@media (min-width: 600px) {
+  .grilla { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .visitanos dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .portada { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; padding-block: 64px; }
+  .portada h1 { font-size: 56px; }
+  .paso { grid-template-columns: 96px minmax(0, 1fr); padding-block: 64px; }
+  .paso__numero { font-size: 72px; }
+  .paso h2 { font-size: 40px; }
+  .grilla { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+  .visitanos dl { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .chips button, .tarjeta, .boton, .tarjeta img { transition: none; }
+}

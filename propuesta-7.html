@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sastrería Taya</title>
+<meta name="description" content="Encontrá tu ropa de fiesta en tres pasos y reservá tu prueba en Sastrería Taya, Santa Lucía.">
+<meta name="theme-color" content="#fbf8f2">
+<!-- Demo: pide a los buscadores que no muestren el sitio. Borrar al publicar de verdad. -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Lato:wght@400;700&display=swap">
+<!-- Propuesta 7 "Tu prenda en tres pasos" (ui-ux-pro-max: patrón embudo de 3 pasos, estilo suizo minimalista,
+     EB Garamond y Lato; brand: los colores de Taya). Una sola sección de prendas, con filtros por persona. -->
+<link rel="stylesheet" href="css/propuesta-7.css">
+</head>
+<body>
+
+<header class="barra">
+  <div class="caja barra__fila">
+    <a class="barra__marca" href="#inicio"><img src="img/marca/logo-taya.png" width="98" height="98" alt="">Sastrería Taya</a>
+    <a class="barra__link" href="#visitanos">Visitanos</a>
+  </div>
+</header>
+
+<main id="inicio">
+  <section class="portada caja" aria-labelledby="portada-titulo">
+    <div class="portada__texto">
+      <h1 id="portada-titulo">Encontrá tu ropa de fiesta en tres pasos</h1>
+      <p class="portada__bajada">Alquiler de vestidos, trajes y accesorios en calle Rivera, Santa Lucía. Elegí la fiesta y para quién: te mostramos las prendas y reservás tu prueba.</p>
+      <ol class="progreso" aria-label="Pasos">
+        <li><a href="#paso-fiesta"><span>1</span> La fiesta</a></li>
+        <li><a href="#paso-quien"><span>2</span> Para quién</a></li>
+        <li><a href="#paso-prendas"><span>3</span> Probártelas</a></li>
+      </ol>
+    </div>
+    <img class="portada__foto" src="img/portada/fiesta-horizontal-1344.jpg" width="1344" height="756" fetchpriority="high"
+         srcset="img/portada/fiesta-horizontal-800.jpg 800w, img/portada/fiesta-horizontal-1344.jpg 1344w" sizes="(min-width: 1024px) 50vw, 100vw"
+         alt="Siete personas bailando con ropa de fiesta: vestidos verde, celeste y amarillo, un mono rojo y trajes azul, bordó y negro">
+  </section>
+
+  <!-- Paso 1: la ocasión. No filtra prendas (todas sirven para cualquier fiesta): viaja en la nota de la reserva. -->
+  <section class="paso caja" id="paso-fiesta" aria-labelledby="fiesta-titulo">
+    <p class="paso__numero" aria-hidden="true">1</p>
+    <div>
+      <h2 id="fiesta-titulo">¿Para qué fiesta?</h2>
+      <p class="paso__ayuda">Así María y Nazarena preparan opciones antes de que llegues.</p>
+      <div class="chips" role="group" aria-labelledby="fiesta-titulo" data-grupo="fiesta">
+        <button type="button" aria-pressed="false" data-valor="Casamiento">Casamiento</button>
+        <button type="button" aria-pressed="false" data-valor="Quince">Quince</button>
+        <button type="button" aria-pressed="false" data-valor="Graduación">Graduación</button>
+        <button type="button" aria-pressed="false" data-valor="Fiesta de fin de año">Fin de año</button>
+        <button type="button" aria-pressed="false" data-valor="Otra fiesta">Otra</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Paso 2: para quién. Filtra el perchero de abajo. -->
+  <section class="paso caja" id="paso-quien" aria-labelledby="quien-titulo">
+    <p class="paso__numero" aria-hidden="true">2</p>
+    <div>
+      <h2 id="quien-titulo">¿Para quién?</h2>
+      <p class="paso__ayuda">Podés cambiarlo cuando quieras; las prendas se filtran al instante.</p>
+      <div class="chips" role="group" aria-labelledby="quien-titulo" data-grupo="persona">
+        <button type="button" aria-pressed="true" data-valor="todas">Todas <span class="chips__n" data-cuenta="todas"></span></button>
+        <button type="button" aria-pressed="false" data-valor="mujer">Mujer <span class="chips__n" data-cuenta="mujer"></span></button>
+        <button type="button" aria-pressed="false" data-valor="hombre">Hombre <span class="chips__n" data-cuenta="hombre"></span></button>
+        <button type="button" aria-pressed="false" data-valor="nina">Niña <span class="chips__n" data-cuenta="nina"></span></button>
+        <button type="button" aria-pressed="false" data-valor="nino">Niño <span class="chips__n" data-cuenta="nino"></span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Paso 3: las prendas (una sola sección, filtrada) y la reserva con la selección escrita -->
+  <section class="paso paso--prendas caja" id="paso-prendas" aria-labelledby="prendas-titulo">
+    <p class="paso__numero" aria-hidden="true">3</p>
+    <div>
+      <h2 id="prendas-titulo">Elegí las que te querés probar</h2>
+      <p class="paso__ayuda" id="resumen" aria-live="polite">Tocá una prenda para sumarla a tu prueba.</p>
+      <ul class="grilla" id="grilla" aria-label="Prendas"></ul>
+      <p class="vacio" id="vacio" hidden>Todavía no cargamos prendas de esta sección en la web: en el local hay. Reservá igual y te las mostramos.</p>
+      <div class="reserva">
+        <a class="boton" id="reservar" href="#visitanos" target="_blank" rel="noopener">Reservá tu prueba</a>
+        <p class="reserva__nota">Turnos de 30 minutos, de lunes a sábado. La agenda se abre en otra pestaña, con tu elección ya escrita.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="visitanos caja" id="visitanos" aria-labelledby="visitanos-titulo">
+    <h2 id="visitanos-titulo">Visitanos</h2>
+    <dl>
+      <div><dt>Dirección</dt><dd><a href="https://www.google.com/maps/search/?api=1&amp;query=Calle+Rivera+Santa+Luc%C3%ADa+Canelones+Uruguay" target="_blank" rel="noopener">Calle Rivera, Santa Lucía, Canelones</a></dd></div>
+      <div><dt>Horario</dt><dd>Lunes a sábado, de 10:00 a 12:00 y de 16:00 a 19:30</dd></div>
+      <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/sastreria_taya/" target="_blank" rel="noopener">@sastreria_taya</a></dd></div>
+      <div><dt>Desde</dt><dd>1940, vistiendo siempre con el mejor gusto</dd></div>
+    </dl>
+  </section>
+</main>
+
+<footer class="pie caja">
+  <p>Sastrería Taya · Si es Taya, no falla.</p>
+</footer>
+
+<script src="js/propuesta-7.js"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Sastrería Taya</title>
+<meta name="description" content="Alquiler de ropa de fiesta en Santa Lucía. Elegí para quién es la fiesta, mirá las prendas y reservá tu prueba desde el celular.">
+<meta name="theme-color" content="#f3ede2">
+<!-- Demo: pide a los buscadores que no muestren el sitio. Borrar al publicar de verdad. -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600&family=DM+Serif+Display&display=swap">
+<!-- Propuesta 8 "Taya en el bolsillo" (Emil Kowalski: mobile-native, choreograph, animate; banner-design: la portada
+     como afiche). Pensada como una app en el celular: barra de pestañas abajo, cuatro puertas por persona y una hoja
+     que sube con las prendas de cada una. -->
+<link rel="stylesheet" href="css/propuesta-8.css">
+</head>
+<body>
+
+<header class="arriba">
+  <a class="arriba__marca" href="#inicio"><img src="img/marca/logo-taya.png" width="98" height="98" alt="">Sastrería Taya</a>
+  <nav class="pestanas" aria-label="Principal">
+    <a href="#inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>Inicio</span></a>
+    <a href="#para-quien"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a2 2 0 0 1 2 2c0 1.2-2 1.6-2 3M12 9l-8 7h16z"/></svg><span>Prendas</span></a>
+    <a class="pestanas__turno" href="#local" data-reserva><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Turno</span></a>
+    <a href="#local"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg><span>Local</span></a>
+  </nav>
+</header>
+
+<main id="inicio">
+  <!-- Portada como afiche (banner-design: tipografía grande, una sola acción, la foto como protagonista) -->
+  <section class="afiche" aria-labelledby="afiche-titulo">
+    <div class="afiche__foto">
+      <img src="img/portada/fiesta-vertical-756.jpg" width="756" height="961" fetchpriority="high"
+           srcset="img/portada/fiesta-vertical-540.jpg 540w, img/portada/fiesta-vertical-756.jpg 756w" sizes="(min-width: 1024px) 40vw, 92vw"
+           alt="Siete personas bailando con ropa de fiesta: vestidos verde, celeste y amarillo, un mono rojo y trajes azul, bordó y negro">
+    </div>
+    <div class="afiche__texto">
+      <p class="afiche__lema" data-entra>Si es Taya,<br>no falla.</p>
+      <h1 id="afiche-titulo" data-entra>Alquiler de ropa de fiesta en Santa Lucía</h1>
+      <a class="boton" href="#local" data-reserva data-entra>Reservá tu prueba</a>
+      <p class="afiche__nota" data-entra>30 minutos, de lunes a sábado</p>
+    </div>
+  </section>
+
+  <!-- Cuatro puertas por persona: cada una abre una hoja con sus prendas -->
+  <section class="bloque" id="para-quien" aria-labelledby="quien-titulo">
+    <h2 id="quien-titulo">¿Para quién es la fiesta?</h2>
+    <ul class="puertas">
+      <li><button class="puerta" type="button" data-area="mujer" aria-haspopup="dialog"><img src="img/catalogo/VM-02.webp" width="720" height="964" alt="" loading="lazy"><span class="puerta__nombre">Mujer</span><span class="puerta__n">5 prendas</span></button></li>
+      <li><button class="puerta" type="button" data-area="hombre" aria-haspopup="dialog"><img src="img/catalogo/VH-01.webp" width="720" height="964" alt="" loading="lazy"><span class="puerta__nombre">Hombre</span><span class="puerta__n">2 prendas</span></button></li>
+      <li><button class="puerta puerta--menta" type="button" data-area="nina" aria-haspopup="dialog"><span class="puerta__nombre">Niña</span><span class="puerta__n">En el local</span></button></li>
+      <li><button class="puerta puerta--mostaza" type="button" data-area="nino" aria-haspopup="dialog"><span class="puerta__nombre">Niño</span><span class="puerta__n">En el local</span></button></li>
+    </ul>
+  </section>
+
+  <!-- Así de fácil: tarjetas que se deslizan con el dedo -->
+  <section class="bloque" aria-labelledby="facil-titulo">
+    <h2 id="facil-titulo">Así de fácil</h2>
+    <ol class="pasos">
+      <li><strong>Reservá</strong><span>Elegí día y hora desde el celular.</span></li>
+      <li><strong>Probate</strong><span>María y Nazarena te asesoran en el local.</span></li>
+      <li><strong>Retirá</strong><span>Con los ajustes hechos, antes de tu fiesta.</span></li>
+      <li><strong>Devolvé</strong><span>En la fecha acordada.</span></li>
+    </ol>
+  </section>
+
+  <section class="bloque" id="local" aria-labelledby="local-titulo">
+    <h2 id="local-titulo">El local</h2>
+    <div class="local">
+      <img src="img/historia/sastreria-original.jpg" width="230" height="300" alt="Fachada de la primera Sastrería Taya, con el cartel Calidad y perfección" loading="lazy">
+      <div>
+        <p class="local__calle"><a href="https://www.google.com/maps/search/?api=1&amp;query=Calle+Rivera+Santa+Luc%C3%ADa+Canelones+Uruguay" target="_blank" rel="noopener">Calle Rivera, Santa Lucía</a></p>
+        <p>Lunes a sábado, de 10:00 a 12:00 y de 16:00 a 19:30.</p>
+        <p class="local__desde">Vistiendo con el mejor gusto desde 1940.</p>
+        <a class="boton" href="#local" data-reserva>Reservá tu prueba</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- La hoja que sube con las prendas de cada área (<dialog>: el navegador maneja el foco y la tecla Esc) -->
+<dialog class="hoja" id="hoja" aria-labelledby="hoja-titulo">
+  <div class="hoja__asa" aria-hidden="true"></div>
+  <div class="hoja__cabeza">
+    <h2 id="hoja-titulo">Mujer</h2>
+    <button class="hoja__cerrar" type="button" data-cerrar>Cerrar</button>
+  </div>
+  <ul class="hoja__lista" id="hoja-lista"></ul>
+  <p class="hoja__vacio" id="hoja-vacio" hidden>Todavía no cargamos prendas de esta área en la web. En el local hay: reservá y te las mostramos.</p>
+  <a class="boton boton--ancho" id="hoja-reservar" href="#local">Reservá tu prueba</a>
+</dialog>
+
+<script src="js/propuesta-8.js"></script>
+</body>
+</html>

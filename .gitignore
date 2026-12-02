@@ -5,3 +5,6 @@ originales/
 
 # Impeccable (skill de diseño): capturas, configuración y estado local
 .impeccable/
+
+# Taste (skill de diseño): estado del control, historial y perfiles de Chrome de las pruebas
+.taste-skill/
