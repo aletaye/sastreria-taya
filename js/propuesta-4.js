@@ -154,18 +154,26 @@ function seguirCuerda() {
   siguiente.disabled = alFinal();
 }
 
+// Balanceo de las perchas al deslizar. Se escribe el giro directo en cada percha (no una variable en la pista,
+// que obligaba a recalcular los estilos de todas sus hijas en cada evento) y una vez por cuadro de pantalla.
 let ultimaX = pista.scrollLeft;
 let esperaBalanceo;
 let cuadro = 0;
+let grados = 0;
+const balancear = (g) => perchas.forEach((li) => { li.style.rotate = g ? `${g}deg` : ""; });
 pista.addEventListener("scroll", () => {
-  if (!cuadro) cuadro = requestAnimationFrame(() => { cuadro = 0; seguirCuerda(); });
-  if (sinMovimiento) return;
   const delta = pista.scrollLeft - ultimaX;
   ultimaX = pista.scrollLeft;
-  const grados = Math.max(-6, Math.min(6, -delta / 4));
-  pista.style.setProperty("--balanceo", grados.toFixed(2));
+  grados = sinMovimiento ? 0 : Math.max(-6, Math.min(6, -delta / 4));
+  if (!cuadro) cuadro = requestAnimationFrame(() => {
+    cuadro = 0;
+    seguirCuerda();
+    if (grados) balancear(grados.toFixed(2));
+  });
+  if (sinMovimiento) return;
   clearTimeout(esperaBalanceo);
-  esperaBalanceo = setTimeout(() => pista.style.setProperty("--balanceo", "0"), 120);
+  // al soltar, el giro se borra y la percha vuelve sola por la transición del CSS
+  esperaBalanceo = setTimeout(() => balancear(0), 120);
 }, { passive: true });
 window.addEventListener("resize", seguirCuerda);
 seguirCuerda();
@@ -248,7 +256,8 @@ if (reservaFija) {
     return r.bottom > 0 && r.top < window.innerHeight;
   });
   // son tres medidas por movimiento (los dos botones y el pie): no pesa
-  const actualizarBarra = () => { reservaFija.hidden = algunoAlaVista(); };
+  // la clase "visible" la hace subir (ver .reserva-fija en el CSS); sin ella baja y queda fuera de foco
+  const actualizarBarra = () => { reservaFija.classList.toggle("visible", !algunoAlaVista()); };
   window.addEventListener("scroll", actualizarBarra, { passive: true });
   window.addEventListener("resize", actualizarBarra);
   actualizarBarra();
