@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es" data-type="place" data-radius="soft" data-buttons="block" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sastrería Taya: armá tu probador y reservá tu prueba</title>
+<meta name="description" content="Alquiler de ropa de fiesta en calle Rivera, Santa Lucía. Elegí las prendas que te querés probar y reservá tu prueba con María y Nazarena.">
+<meta name="site-kind" content="other"><meta name="page-type" content="place"><meta name="page-kind" content="place">
+<meta property="og:title" content="Sastrería Taya: armá tu probador">
+<meta property="og:description" content="Ropa de fiesta en alquiler, con asesoramiento, en Santa Lucía.">
+<meta name="theme-color" content="#1f5e54">
+<!-- Demo: pide a los buscadores que no muestren el sitio. Borrar al publicar de verdad. -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="img/logo-taya.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400..600&family=Nunito+Sans:wght@400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<!-- colores de la marca (start.mjs brand): en esta propuesta manda el esmeralda de Taya; tipografías Lora y Nunito Sans -->
+<style>
+:root {
+  --p-bg: #f6f1e7; --p-surface: #ebe3d4; --p-ink: #1e1b1c; --p-muted: #574d47;
+  --p-accent: #1f5e54; --p-accent-ink: #f6f1e7; --p-action: #1f5e54; --p-action-ink: #f6f1e7;
+  --p-inv-bg: #1e1b1c; --p-inv-surface: #2a2728; --p-inv-ink: #f6f1e7; --p-inv-muted: #9c9892;
+  --p-inv-accent: #f6f1e7; --p-inv-accent-ink: #1e1b1c; --p-inv-action: #f6f1e7; --p-inv-action-ink: #1e1b1c;
+  --font-display: "Lora", Georgia, serif;
+  --font-text: "Nunito Sans", system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.015em;
+}
+</style>
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/word-highlight/moment.js">
+<style>
+  .nav__logo img { width: 32px; height: 32px; border-radius: 50%; }
+  .type-moment { font: var(--display-weight) clamp(44px, 6vw, 80px)/1.02 var(--font-display); letter-spacing: -0.03em; margin: 0 0 var(--s-6); }
+  .type-moment a { color: inherit; text-decoration: none; }
+  html .hero.hero--statement.ground-brand .hero__lead { color: var(--p-accent-ink); }
+  .type-moment a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 8px; }
+  .head-row { align-items: baseline; margin-bottom: 40px; }
+  /* Mi probador: el área como fila de botones, las prendas en una grilla, el probador abajo */
+  .areas-p { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  .areas-p button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-strong, #bdb3a4); background: transparent; color: var(--ink); font: 600 15px var(--font-text); cursor: pointer; }
+  .areas-p button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .prendas-p { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; }
+  .prendas-p button { display: grid; gap: 8px; width: 100%; padding: 0; border: 0; background: none; color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+  .prendas-p .foto { overflow: hidden; }
+  .prendas-p img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 30%; display: block; transition: scale 300ms cubic-bezier(0.23, 1, 0.32, 1); }
+  .prendas-p button:hover img { scale: 1.03; }
+  .prendas-p .nombre { font: 500 16px/24px var(--font-text); }
+  .prendas-p .estado { font-size: 15px; font-weight: 600; color: var(--accent); }
+  .prendas-p button[aria-pressed="true"] .estado { color: var(--ink); }
+  .prendas-p button[aria-pressed="true"] .foto { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .vacio-p { display: grid; grid-template-columns: 90px 1fr; gap: 20px; align-items: center; padding: 24px; background: var(--surface); }
+  .vacio-p img { height: 160px; width: auto; }
+  .probador { margin-top: 32px; display: grid; justify-items: start; gap: 12px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 1023px) { .prendas-p { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
+</style>
+</head>
+<body>
+<!-- type: place (alquiler de ropa de fiesta con local en calle Rivera)
+     deal: hero statement sobre ground-brand (sin foto de portada, por pedido), nav nav-split, footer footer-columns,
+     rhythm colour-band (el cierre sobre el esmeralda), buttons block, oferta pair → "Mi probador", momento tipográfico address,
+     moments: word-highlight en la frase de la historia.
+     Prendas: áreas (Mujer, Hombre, Niñas, Niños) como primer nivel de la sección, un solo listado debajo. -->
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Ir al contenido</a>
+    <a class="nav__logo" href="#top"><img src="img/logo-taya.png" alt="" width="32" height="32">Sastrería Taya</a>
+    <nav class="nav__links" aria-label="Principal">
+      <div class="nav__item"><a class="nav__link" href="#probador">Mi probador</a></div>
+      <div class="nav__item"><a class="nav__link" href="#historia">Historia</a></div>
+      <div class="nav__item"><a class="nav__link" href="#visit">Visitanos</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="#probador" data-reserva>Reservá tu prueba</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menú"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--statement ground-brand" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text hero__in">
+      <div>
+        <h1 id="hero-h">Ropa de fiesta en alquiler</h1>
+        <p class="hero__lead">María y Nazarena saben qué te queda bien antes de que te lo pruebes. Calle Rivera, Santa Lucía; turnos de 30 minutos.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="#probador" data-reserva>Reservá tu prueba<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a></div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="visit" data-place="visit" aria-labelledby="visit-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="visit-h">Visitanos</h2></div>
+      <p class="type-moment"><a href="https://www.openstreetmap.org/search?query=Calle%20Rivera%20Santa%20Luc%C3%ADa%20Canelones">Calle Rivera,<br>Santa Lucía</a></p>
+      <div class="grid grid--top">
+      <div class="visit visit--card span-6">
+        <div class="visit__cols">
+          <div class="visit__col stack-4">
+            <address class="visit__address">Calle Rivera<br>Santa Lucía, Canelones</address>
+            <a class="link" href="https://www.openstreetmap.org/search?query=Calle%20Rivera%20Santa%20Luc%C3%ADa%20Canelones">Cómo llegar</a>
+          </div>
+          <div class="visit__col">
+            <dl class="hours" data-tz="America/Montevideo"><dt>Lun a sáb</dt><dd>10 a 12</dd><dt>Lun a sáb</dt><dd>16 a 19:30</dd><dt>Dom</dt><dd>Cerrado</dd></dl>
+          </div>
+          <div class="visit__col">
+          </div>
+        </div>
+        <ul class="visit__rows"><li><span>Pruebas</span><span>Con turno: 30 minutos, dos personas a la vez</span></li></ul>
+      </div>
+      <figure class="pl-photo span-6 start-7" style="--pl-r: 1.333"><img src="img/VM-02.webp" alt="Vestido largo verde esmeralda de lentejuelas en percha" loading="lazy" data-source="client" data-subject="vestido" style="object-position: 50% 30%"></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section statement" id="historia" data-moment="word-highlight" aria-label="Historia">
+    <div class="wrap">
+      <p class="t-label">Desde 1940</p>
+      <p class="mo-wh__text">Sastrería Taya en Santa Lucía año 1940, desde entonces vistiendo siempre con el mejor gusto. Todo dicho en <strong>Calidad</strong>.</p>
+    </div>
+  </section>
+
+  <!-- Mi probador: elegís por área y sumás prendas; la reserva las lleva escritas -->
+  <section class="section section--alt" id="probador" aria-labelledby="probador-h" style="--hm: 2">
+    <div class="wrap">
+      <div class="section-head"><h2 id="probador-h">Armá tu probador</h2><p>Sumá lo que te querés probar; lo preparamos para tu turno.</p></div>
+      <div class="areas-p" role="group" aria-label="Área">
+        <button type="button" aria-pressed="true" data-area="mujer">Mujer</button>
+        <button type="button" aria-pressed="false" data-area="hombre">Hombre</button>
+        <button type="button" aria-pressed="false" data-area="nina">Niñas</button>
+        <button type="button" aria-pressed="false" data-area="nino">Niños</button>
+      </div>
+      <ul class="prendas-p" id="prendas" aria-label="Prendas"></ul>
+      <div class="vacio-p" id="vacio" hidden><img id="vacio-img" src="img/nina.svg" alt="" width="110" height="300"><p>Esta área todavía no está en la web: está en el local. Reservá y te mostramos las prendas.</p></div>
+      <div class="probador">
+        <p class="muted" id="contador" aria-live="polite">Tu probador está vacío.</p>
+        <a class="btn btn--primary" id="reservar" href="#probador">Reservá tu prueba</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer closing" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Reservá tu prueba</h2>
+        <p>Turnos de 30 minutos, de lunes a sábado.</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href="#probador" data-reserva>Reservá tu prueba<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><img src="img/logo-taya.png" alt="" width="32" height="32">Sastrería Taya</a>
+          <p class="footer__lede">Si es Taya, no falla.</p>
+        </div>
+        <div class="span-4 footer__col"><h3>Visitanos</h3><ul><li><a href="#visit">Calle Rivera, Santa Lucía</a></li><li><a href="#visit">Lunes a sábado</a></li></ul></div>
+        <div class="span-4 footer__col"><h3>Prendas</h3><ul><li><a href="#probador">Mi probador</a></li><li><a href="https://www.instagram.com/sastreria_taya/" target="_blank" rel="noopener">Instagram</a></li></ul></div>
+      </div>
+      <div class="footer__legal"><span>&copy; 2026 Sastrería Taya</span></div>
+    </div>
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="Acciones rápidas">
+  <a class="btn btn--primary" href="#probador" data-reserva>Reservá tu prueba</a>
+</nav>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+<script src="assets/agenda.js"></script>
+<script src="assets/probador.js"></script>
+</body>
+</html>

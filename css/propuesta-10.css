@@ -1,0 +1,131 @@
+/* Sastrería Taya — Propuesta 10 "Tienda clara"
+   Estilo de tienda de moda: fondo blanco, mucho aire, Cormorant (títulos) y Montserrat (texto), bordó solo en la reserva.
+   Departamentos arriba (primer nivel) y tipos de prenda como filtros (segundo nivel). */
+
+:root {
+  --fondo: #ffffff; --suave: #f6f2eb; --tinta: #1e1b1c; --tinta-suave: #5c5250; --linea: #e6dfd3;
+  --bordo: #8e2436; --bordo-oscuro: #6e1a29;
+  --titulos: "Cormorant", Georgia, serif; --texto: "Montserrat", system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; scroll-padding-top: 120px; }
+body { margin: 0; background: var(--fondo); color: var(--tinta); font: 16px/1.6 var(--texto); }
+img { max-width: 100%; height: auto; display: block; }
+h1, h2, h3 { margin: 0; font-family: var(--titulos); font-weight: 500; text-wrap: balance; letter-spacing: -0.01em; }
+p { margin: 0; text-wrap: pretty; }
+a, button { touch-action: manipulation; }
+button, .boton { user-select: none; -webkit-user-select: none; }
+:focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; }
+::selection { background: #e7a1b0; color: var(--tinta); }
+.caja { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
+[hidden] { display: none !important; }
+
+.aviso-arriba { background: var(--tinta); color: #fbf8f2; text-align: center; font-size: 13px; line-height: 18px; padding: 8px 16px; letter-spacing: 0.02em; }
+
+/* Cabecera y departamentos */
+.cab { position: sticky; top: 0; z-index: 10; background: var(--fondo); border-bottom: 1px solid var(--linea); }
+.cab__fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; }
+.cab__marca { display: flex; align-items: center; gap: 10px; font: 600 26px/1 var(--titulos); color: var(--tinta); text-decoration: none; }
+.cab__marca img { width: 36px; height: 36px; border-radius: 50%; }
+.cab__reserva { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 2px; background: var(--bordo); color: #fbf8f2; font-weight: 600; font-size: 14px; text-decoration: none; }
+.deptos { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.deptos::-webkit-scrollbar { display: none; }
+.deptos button {
+  position: relative; min-height: 48px; padding: 0 14px; border: 0; background: none; cursor: pointer;
+  font: 500 15px var(--texto); letter-spacing: 0.06em; text-transform: uppercase; color: var(--tinta-suave);
+}
+.deptos button::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 0; height: 2px; background: var(--tinta); transform: scaleX(0); transition: transform 200ms var(--ease-out); }
+.deptos button[aria-pressed="true"] { color: var(--tinta); font-weight: 600; }
+.deptos button[aria-pressed="true"]::after { transform: scaleX(1); }
+
+/* Cabecera del departamento */
+.depto { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 16px; align-items: center; padding-block: 28px; }
+.depto h1 { font-size: 34px; line-height: 1.05; }
+.depto__texto p { margin-top: 10px; color: var(--tinta-suave); font-size: 15px; }
+.depto__foto { aspect-ratio: 3 / 4; object-fit: cover; background: var(--suave); }
+
+/* Catálogo */
+.catalogo { padding-bottom: 48px; }
+.catalogo__barra { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-top: 1px solid var(--linea); padding-top: 20px; }
+.catalogo h2 { font-size: 28px; }
+.catalogo__cuenta { font-size: 14px; color: var(--tinta-suave); }
+.tipos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.tipos button {
+  min-height: 44px; padding: 0 16px; border: 1px solid var(--linea); border-radius: 2px; background: var(--fondo); cursor: pointer;
+  font: 500 14px var(--texto); color: var(--tinta); transition: background-color 160ms ease, border-color 160ms ease, transform 160ms var(--ease-out);
+}
+.tipos button:active { transform: scale(0.97); }
+.tipos button[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: #fbf8f2; }
+.grilla { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
+.prenda { display: grid; gap: 4px; color: var(--tinta); text-decoration: none; }
+.prenda__foto { overflow: hidden; background: var(--suave); }
+.prenda__foto img { aspect-ratio: 3 / 4; object-fit: cover; transition: scale 300ms var(--ease-out); }
+.prenda__nombre { margin-top: 6px; font: 600 20px/1.15 var(--titulos); }
+.prenda__tipo { font-size: 13px; color: var(--tinta-suave); }
+.prenda__accion { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--bordo); }
+.vacio { margin-top: 24px; display: grid; grid-template-columns: 80px 1fr; gap: 20px; align-items: center; padding: 24px; background: var(--suave); }
+.vacio img { height: 150px; width: auto; }
+.vacio h3 { font-size: 24px; }
+.vacio p { margin: 6px 0 14px; color: var(--tinta-suave); }
+.nota { margin-top: 20px; font-size: 13px; color: var(--tinta-suave); }
+
+.boton {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 2px;
+  background: var(--bordo); color: #fbf8f2; font-weight: 600; font-size: 15px; text-decoration: none;
+  transition: background-color 160ms ease, transform 160ms var(--ease-out);
+}
+.boton:active { transform: scale(0.97); }
+.boton--claro { background: transparent; color: var(--tinta); border: 1px solid var(--tinta); }
+
+/* Antes de venir */
+.saber { padding-block: 48px; border-top: 1px solid var(--linea); }
+.saber h2 { font-size: 28px; }
+.saber__lista { margin: 20px 0 0; display: grid; gap: 0; }
+.saber__lista div { display: grid; gap: 4px; padding: 16px 0; border-bottom: 1px solid var(--linea); }
+.saber__lista dt { font: 600 20px var(--titulos); }
+.saber__lista dd { margin: 0; color: var(--tinta-suave); }
+
+/* El local */
+.local { background: var(--suave); padding-block: 48px calc(48px + env(safe-area-inset-bottom, 0px)); }
+.local__grilla { display: grid; gap: 28px; }
+.local h2 { font-size: 34px; }
+.local__lema { margin: 4px 0 12px; font: 500 italic 26px var(--titulos); color: var(--bordo); }
+.local__acciones { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.local__ig { display: inline-flex; align-items: center; min-height: 48px; color: var(--tinta); font-weight: 600; }
+
+@media (hover: hover) and (pointer: fine) {
+  .deptos button:hover { color: var(--tinta); }
+  .tipos button:hover:not([aria-pressed="true"]) { border-color: var(--tinta); }
+  .prenda:hover .prenda__foto img { scale: 1.03; }
+  .boton:hover { background: var(--bordo-oscuro); }
+  .boton--claro:hover { background: var(--fondo); }
+  .cab__reserva:hover { background: var(--bordo-oscuro); }
+}
+@media (min-width: 600px) {
+  .grilla { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .depto { grid-template-columns: minmax(0, 1fr) 200px; }
+  .saber__lista { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+}
+@media (min-width: 1024px) {
+  .deptos { justify-content: center; gap: 24px; }
+  .depto { grid-template-columns: minmax(0, 1fr) 260px; padding-block: 48px; }
+  .depto h1 { font-size: 56px; }
+  .depto__texto p { font-size: 17px; max-width: 46ch; }
+  .grilla { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 24px; }
+  .local__grilla { grid-template-columns: 1fr auto; align-items: end; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .deptos button::after, .tipos button, .prenda__foto img, .boton { transition: none; }
+}
+
+/* Celular: la marca y la reserva en una línea, y los cuatro departamentos entran sin cortarse */
+@media (max-width: 599px) {
+  .cab__marca { font-size: 22px; white-space: nowrap; }
+  .cab__reserva { white-space: nowrap; padding: 0 12px; }
+  .deptos { justify-content: space-between; }
+  .deptos button { padding: 0 6px; font-size: 14px; letter-spacing: 0.03em; }
+  .deptos button::after { left: 6px; right: 6px; }
+}

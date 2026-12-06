@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 0 110 300" role="img"><title>Mujer con vestido largo bordó</title><defs><style>
+      .p1{fill:#8a5a3c}.p2{fill:#c68b63}.p3{fill:#e2b28f}.p4{fill:#5e3a26}.p5{fill:#b07850}
+      .pelo{fill:#1e1b1c}.zap{fill:#1e1b1c}.blanco{fill:#fbf8f2}
+    </style></defs><g>
+    <path class="pelo" d="M44 22c0-14 11-20 20-20s20 7 19 22c0 10-3 18-3 30H47c0-12-3-20-3-32z"/>
+    <circle class="p2" cx="63" cy="30" r="15"/>
+    <rect class="p2" x="58" y="42" width="10" height="12" rx="3"/>
+    <path class="p2" d="M80 60 L104 22 L110 26 L88 66z"/>
+    <path class="p2" d="M46 62 L34 112 L41 114 L54 66z"/>
+    <path fill="#8e2436" d="M46 54h34l6 70 22 166H18l22-166z"/>
+    <path fill="#6e1a29" d="M63 124l-8 166h-8l10-166z"/>
+    <path class="zap" d="M40 290h18l-2 8H38zM70 290h18l2 8H70z"/>
+  </g></svg>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sastrería Taya</title>
+<meta name="description" content="Alquiler de ropa de fiesta en Santa Lucía: vestidos, trajes y accesorios para mujer, hombre, niñas y niños.">
+<meta name="theme-color" content="#ffffff">
+<!-- Demo: pide a los buscadores que no muestren el sitio. Borrar al publicar de verdad. -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant:wght@500;600&family=Montserrat:wght@400;500;600&display=swap">
+<!-- Propuesta 10 "Tienda clara" (ui-ux-pro-max: tipografía "Luxury Serif" Cormorant + Montserrat, catálogo como tienda;
+     Impeccable: layout y clarify). Sigue el estándar de las tiendas de ropa (Baymard, Adidas, Zara):
+     los departamentos Mujer, Hombre, Niñas y Niños son el primer nivel del menú, y dentro de cada uno, filtros por tipo. -->
+<link rel="stylesheet" href="css/propuesta-10.css">
+</head>
+<body>
+
+<p class="aviso-arriba">Pruebas con turno · Lunes a sábado, de 10:00 a 12:00 y de 16:00 a 19:30</p>
+
+<header class="cab">
+  <div class="caja cab__fila">
+    <a class="cab__marca" href="#inicio"><img src="img/marca/logo-taya.png" width="98" height="98" alt="">Sastrería Taya</a>
+    <a class="cab__reserva" href="#local" data-reserva>Reservá</a>
+  </div>
+  <!-- primer nivel: los departamentos, siempre a la vista (también en el celular) -->
+  <nav class="caja deptos" aria-label="Departamentos">
+    <button type="button" aria-pressed="true" data-depto="mujer">Mujer</button>
+    <button type="button" aria-pressed="false" data-depto="hombre">Hombre</button>
+    <button type="button" aria-pressed="false" data-depto="nina">Niñas</button>
+    <button type="button" aria-pressed="false" data-depto="nino">Niños</button>
+  </nav>
+</header>
+
+<main id="inicio">
+  <!-- cabecera del departamento: cambia con la pestaña de arriba -->
+  <section class="caja depto" aria-labelledby="depto-titulo">
+    <div class="depto__texto">
+      <h1 id="depto-titulo">Vestidos de fiesta para alquilar</h1>
+      <p id="depto-bajada">Largos, cortos y monos para casamientos, quinces y graduaciones. Te los probás en el local con asesoramiento.</p>
+    </div>
+    <img class="depto__foto" id="depto-foto" src="img/catalogo/VM-02.webp" width="720" height="964" alt="Vestido largo verde esmeralda de lentejuelas">
+  </section>
+
+  <!-- segundo nivel: el tipo de prenda como filtro (no como páginas aparte) -->
+  <section class="caja catalogo" id="catalogo" aria-labelledby="catalogo-titulo">
+    <div class="catalogo__barra">
+      <h2 id="catalogo-titulo">Prendas</h2>
+      <p class="catalogo__cuenta" id="cuenta" aria-live="polite"></p>
+    </div>
+    <div class="tipos" id="tipos" role="group" aria-label="Tipo de prenda"></div>
+    <ul class="grilla" id="grilla" aria-label="Prendas"></ul>
+    <div class="vacio" id="vacio" hidden>
+      <img id="vacio-figura" src="img/ilustraciones/nina.svg" width="110" height="300" alt="">
+      <div>
+        <h3>Todavía no las subimos a la web</h3>
+        <p>Las prendas de este departamento están en el local. Reservá tu prueba y te ayudamos a elegir.</p>
+        <a class="boton" href="#local" data-reserva>Reservá tu prueba</a>
+      </div>
+    </div>
+    <p class="nota">Imágenes ilustrativas. Cada prenda se prueba en el local antes de alquilarla.</p>
+  </section>
+
+  <!-- lo que hay que saber antes, en filas claras (Impeccable: clarify) -->
+  <section class="caja saber" aria-labelledby="saber-titulo">
+    <h2 id="saber-titulo">Antes de venir</h2>
+    <dl class="saber__lista">
+      <div><dt>La prueba</dt><dd>30 minutos con María o Nazarena. Atendemos a dos personas por turno.</dd></div>
+      <div><dt>El retiro</dt><dd>Te llevás la prenda antes de tu fiesta, con los ajustes hechos.</dd></div>
+      <div><dt>La devolución</dt><dd>La traés al local en la fecha acordada.</dd></div>
+      <div><dt>Los ajustes</dt><dd>Si la prenda necesita arreglos, quedan hechos antes del retiro.</dd></div>
+    </dl>
+  </section>
+
+  <section class="local" id="local" aria-labelledby="local-titulo">
+    <div class="caja local__grilla">
+      <div>
+        <h2 id="local-titulo">Sastrería Taya</h2>
+        <p class="local__lema">Si es Taya, no falla.</p>
+        <p>Calle Rivera, Santa Lucía, Canelones. Desde 1940.</p>
+        <p>Lunes a sábado, de 10:00 a 12:00 y de 16:00 a 19:30.</p>
+      </div>
+      <div class="local__acciones">
+        <a class="boton" href="#local" data-reserva>Reservá tu prueba</a>
+        <a class="boton boton--claro" href="https://www.google.com/maps/search/?api=1&amp;query=Calle+Rivera+Santa+Luc%C3%ADa+Canelones+Uruguay" target="_blank" rel="noopener">Cómo llegar</a>
+        <a class="local__ig" href="https://www.instagram.com/sastreria_taya/" target="_blank" rel="noopener">@sastreria_taya</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="js/agenda.js"></script>
+<script src="js/propuesta-10.js"></script>
+</body>
+</html>

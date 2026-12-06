@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 0 110 300" role="img"><title>Niño con chaleco mostaza</title><defs><style>
+      .p1{fill:#8a5a3c}.p2{fill:#c68b63}.p3{fill:#e2b28f}.p4{fill:#5e3a26}.p5{fill:#b07850}
+      .pelo{fill:#1e1b1c}.zap{fill:#1e1b1c}.blanco{fill:#fbf8f2}
+    </style></defs><g>
+    <path class="pelo" d="M46 20c4-14 30-14 34 0l-2 10H48z"/>
+    <circle class="p5" cx="63" cy="30" r="15"/>
+    <rect class="p5" x="58" y="42" width="10" height="12" rx="3"/>
+    <path class="blanco" d="M38 54h50l6 90H32z"/>
+    <path fill="#d9a441" d="M46 58h34l4 86H42z"/>
+    <path class="blanco" d="M58 58h10l-5 30z"/>
+    <path class="blanco" d="M34 60l-12 74 8 2 14-70zM92 60l12 74-8 2-14-70z"/>
+    <path fill="#1e1b1c" d="M40 144h46l-4 130H68l-5-96-5 96H44z"/>
+    <path class="zap" d="M40 274h22v10H36zM66 274h22l4 10H66z"/>
+  </g></svg>

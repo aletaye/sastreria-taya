@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sastrería Taya</title>
+<meta name="description" content="Sastrería Taya, calle Rivera, Santa Lucía, desde 1940. Alquiler de ropa de fiesta: elegí la ocasión y reservá tu prueba.">
+<meta name="theme-color" content="#efe6d6">
+<!-- Demo: pide a los buscadores que no muestren el sitio. Borrar al publicar de verdad. -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400&family=Jost:wght@400;500&family=Pinyon+Script&display=swap">
+<!-- Propuesta 11 "Sastrería 1940" (Impeccable: typeset y delight; Emil Kowalski: choreograph para la única entrada;
+     ui-ux-pro-max: tipografía "Luxury Minimalist" Bodoni Moda + Jost). Papel, tinta y bordó, como una etiqueta de sastre.
+     Navegación por ocasión, como los sitios de alquiler de ropa de fiesta; la persona se elige adentro. -->
+<link rel="stylesheet" href="css/propuesta-11.css">
+</head>
+<body>
+
+<header class="cab">
+  <div class="caja cab__fila">
+    <a class="cab__marca" href="#inicio"><img src="img/marca/logo-taya.png" width="98" height="98" alt="">Sastrería Taya</a>
+    <a class="cab__link" href="#ocasiones">Ocasiones</a>
+    <a class="cab__link" href="#visitanos">Visitanos</a>
+  </div>
+</header>
+
+<main id="inicio">
+  <section class="portada caja" aria-labelledby="portada-titulo">
+    <figure class="foto-antigua">
+      <img src="img/historia/sastreria-original.jpg" width="230" height="300" alt="Fachada de la primera Sastrería Taya, con el cartel Calidad y perfección">
+    </figure>
+    <div class="portada__texto">
+      <h1 id="portada-titulo" data-entra>Calidad y perfección, ahora en alquiler de fiesta</h1>
+      <p class="portada__bajada" data-entra>Vestidos, trajes y accesorios para mujer, hombre, niñas y niños, con el asesoramiento de María y Nazarena. En calle Rivera, Santa Lucía, desde 1940.</p>
+      <a class="boton" href="#visitanos" data-reserva data-entra>Reservá tu prueba</a>
+    </div>
+  </section>
+
+  <!-- Ocasiones: la entrada principal. Cada una muestra sus sugerencias y arma la reserva con la ocasión escrita -->
+  <section class="ocasiones" id="ocasiones" aria-labelledby="ocasiones-titulo">
+    <div class="caja">
+      <h2 id="ocasiones-titulo">¿Qué celebrás?</h2>
+      <ul class="ocasiones__lista" role="list">
+        <li><button type="button" aria-pressed="true" data-ocasion="Casamiento">Casamiento</button></li>
+        <li><button type="button" aria-pressed="false" data-ocasion="Quince">Quince</button></li>
+        <li><button type="button" aria-pressed="false" data-ocasion="Graduación">Graduación</button></li>
+        <li><button type="button" aria-pressed="false" data-ocasion="Fiesta de fin de año">Fin de año</button></li>
+        <li><button type="button" aria-pressed="false" data-ocasion="Comunión o ceremonia">Ceremonia</button></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sugerencias caja" aria-labelledby="sug-titulo">
+    <div class="sugerencias__cabeza">
+      <h2 id="sug-titulo">Para tu casamiento</h2>
+      <div class="personas" role="group" aria-label="Para quién">
+        <button type="button" aria-pressed="true" data-persona="todas">Todas</button>
+        <button type="button" aria-pressed="false" data-persona="mujer">Mujer</button>
+        <button type="button" aria-pressed="false" data-persona="hombre">Hombre</button>
+        <button type="button" aria-pressed="false" data-persona="nina">Niña</button>
+        <button type="button" aria-pressed="false" data-persona="nino">Niño</button>
+      </div>
+    </div>
+    <ul class="sugerencias__lista" id="lista" aria-label="Prendas sugeridas"></ul>
+    <p class="sugerencias__vacio" id="vacio" hidden>Estas prendas todavía no están en la web: están en el local. Reservá y las preparamos para tu prueba.</p>
+    <a class="boton" id="reservar-ocasion" href="#visitanos" target="_blank" rel="noopener">Reservá tu prueba para el casamiento</a>
+  </section>
+
+  <section class="historia" aria-labelledby="historia-titulo">
+    <div class="caja historia__grilla">
+      <p class="historia__anio" aria-hidden="true">1940</p>
+      <div>
+        <h2 id="historia-titulo">Nuestra historia</h2>
+        <p>Sastrería Taya en Santa Lucía año 1940, desde entonces vistiendo siempre con el mejor gusto.</p>
+        <p class="historia__firma">Todo dicho en Calidad</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="visitanos caja" id="visitanos" aria-labelledby="visitanos-titulo">
+    <h2 id="visitanos-titulo">Visitanos</h2>
+    <div class="etiqueta-sastre">
+      <p class="etiqueta-sastre__marca">Sastrería Taya</p>
+      <p><a href="https://www.google.com/maps/search/?api=1&amp;query=Calle+Rivera+Santa+Luc%C3%ADa+Canelones+Uruguay" target="_blank" rel="noopener">Calle Rivera, Santa Lucía</a></p>
+      <p>Lunes a sábado · 10:00 a 12:00 · 16:00 a 19:30</p>
+      <p><a href="https://www.instagram.com/sastreria_taya/" target="_blank" rel="noopener">@sastreria_taya</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="pie caja"><p>Si es Taya, no falla.</p></footer>
+
+<script src="js/agenda.js"></script>
+<script src="js/propuesta-11.js"></script>
+</body>
+</html>

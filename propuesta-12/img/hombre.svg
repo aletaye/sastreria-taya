@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 0 110 300" role="img"><title>Hombre de traje azul con moño</title><defs><style>
+      .p1{fill:#8a5a3c}.p2{fill:#c68b63}.p3{fill:#e2b28f}.p4{fill:#5e3a26}.p5{fill:#b07850}
+      .pelo{fill:#1e1b1c}.zap{fill:#1e1b1c}.blanco{fill:#fbf8f2}
+    </style></defs><g>
+    <path class="pelo" d="M46 18c3-12 30-14 34 2l-2 8H48z"/>
+    <circle class="p1" cx="63" cy="30" r="15"/>
+    <rect class="p1" x="58" y="42" width="10" height="12" rx="3"/>
+    <path fill="#2b3f8c" d="M40 54h46l6 96H34z"/>
+    <path class="blanco" d="M54 54h18l-9 44z"/>
+    <path class="zap" d="M57 58h12l-6 5z"/>
+    <path fill="#2b3f8c" d="M34 60l-10 80 9 2 13-76zM92 60l10 80-9 2-13-76z"/>
+    <circle class="p1" cx="28" cy="146" r="5"/><circle class="p1" cx="98" cy="146" r="5"/>
+    <path fill="#1f2f6b" d="M38 150h50l-6 140H68l-5-110-5 110H44z"/>
+    <path class="zap" d="M40 290h22v8H36zM66 290h22l4 8H66z"/>
+  </g></svg>

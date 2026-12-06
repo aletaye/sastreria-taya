@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 0 110 300" role="img"><title>Mujer con mono rojo</title><defs><style>
+      .p1{fill:#8a5a3c}.p2{fill:#c68b63}.p3{fill:#e2b28f}.p4{fill:#5e3a26}.p5{fill:#b07850}
+      .pelo{fill:#1e1b1c}.zap{fill:#1e1b1c}.blanco{fill:#fbf8f2}
+    </style></defs><g>
+    <path class="pelo" d="M48 30c-4-18 6-28 16-28 12 0 20 10 16 26-2-6-6-10-16-10-8 0-14 4-16 12z"/>
+    <circle class="p4" cx="63" cy="32" r="15"/>
+    <rect class="p4" x="58" y="44" width="10" height="12" rx="3"/>
+    <path class="p4" d="M44 62 L26 104 L32 108 L50 70zM82 62 L100 104 L94 108 L76 70z"/>
+    <path fill="#c4302b" d="M44 56h38l4 84 14 150H70l-7-140-7 140H26l14-150z"/>
+    <path class="zap" d="M28 290h22v6H26zM76 290h22l2 6H76z"/>
+  </g></svg>

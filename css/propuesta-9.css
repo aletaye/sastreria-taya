@@ -1,0 +1,146 @@
+/* Sastrería Taya — Propuesta 9 "Probador ilustrado"
+   Paleta y tipografías de la marca (brand); afiche con ilustración plana propia (banner-design: una sola acción,
+   tipografía grande, la ilustración como protagonista); colores de categoría del sistema de diseño en cada área. */
+
+:root {
+  --crema: #f3ede2; --crema-claro: #fbf8f2; --tinta: #1e1b1c; --tinta-suave: #5c5250; --linea: #d9cfbf;
+  --bordo: #8e2436; --bordo-oscuro: #6e1a29; --esmeralda: #1f5e54; --azul: #2b3f8c;
+  --rosa: #e7a1b0; --menta: #8cceb5; --mostaza: #d9a441;
+  --display: "DM Serif Display", Georgia, serif; --sans: "DM Sans", system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: var(--crema); color: var(--tinta); font: 17px/1.55 var(--sans); }
+img { max-width: 100%; height: auto; display: block; }
+h1, h2, h3 { margin: 0; font-weight: 400; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+a { color: var(--esmeralda); }
+a, button { touch-action: manipulation; }
+button, .boton { user-select: none; -webkit-user-select: none; }
+:focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; }
+::selection { background: var(--rosa); color: var(--tinta); }
+.caja { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
+
+/* Cabecera: las áreas a la vista (en el celular, una fila que se desliza) */
+.cab { position: sticky; top: 0; z-index: 10; background: var(--crema); border-bottom: 1px solid var(--linea); }
+.cab__fila { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "marca boton" "areas areas"; align-items: center; column-gap: 12px; padding-block: 8px 0; }
+.cab__marca { grid-area: marca; display: flex; align-items: center; gap: 10px; font: 22px/1 var(--display); color: var(--tinta); text-decoration: none; }
+.cab__marca img { width: 40px; height: 40px; border-radius: 50%; }
+.cab__areas { grid-area: areas; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin-inline: -8px; }
+.cab__areas::-webkit-scrollbar { display: none; }
+.cab__areas a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 8px; color: var(--tinta); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.cab .boton { grid-area: boton; }
+
+/* Botones */
+.boton {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px;
+  background: var(--bordo); color: var(--crema-claro); font-weight: 600; text-decoration: none;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease;
+}
+.boton:active { transform: scale(0.97); }
+.boton--chico { min-height: 44px; padding: 0 18px; }
+
+/* Afiche */
+.afiche { padding-top: 40px; overflow: hidden; }
+.afiche__titulo { font: clamp(44px, 11vw, 104px)/0.98 var(--display); letter-spacing: -0.025em; max-width: 12ch; }
+.afiche__bajada { margin-top: 16px; max-width: 44ch; color: var(--tinta-suave); }
+.afiche__acciones { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.afiche__nota { font-size: 15px; color: var(--tinta-suave); }
+/* la escena: las personas paradas sobre una franja bordó, como una pasarela */
+.afiche__escena { margin-top: 32px; position: relative; padding-inline: 16px; }
+.afiche__escena::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 28px; background: var(--bordo); }
+.afiche__escena img { position: relative; z-index: 1; width: min(100%, 900px); margin-inline: auto; margin-bottom: 14px; }
+
+/* Bloques */
+.bloque { padding-block: 48px; }
+.bloque h2, .visitanos h2 { font: 34px/1.1 var(--display); }
+
+/* Áreas */
+.areas { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.area {
+  display: grid; grid-template-rows: 1fr auto auto; justify-items: center; gap: 4px; padding: 20px 12px 16px; border-radius: 16px;
+  color: var(--tinta); text-decoration: none; transition: transform 160ms var(--ease-out);
+}
+.area:active { transform: scale(0.97); }
+.area img { height: 150px; width: auto; }
+.area__nombre { font: 26px/1.1 var(--display); }
+.area__n { font-size: 14px; font-weight: 600; }
+.area--rosa { background: var(--rosa); }
+.area--azul { background: var(--azul); color: var(--crema-claro); }
+.area--menta { background: var(--menta); }
+.area--mostaza { background: var(--mostaza); }
+
+/* Filtros: se acomodan en varias líneas */
+.filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.filtros button {
+  min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--tinta-suave); background: transparent;
+  color: var(--tinta); font: 600 15px var(--sans); cursor: pointer; transition: background-color 160ms ease, transform 160ms var(--ease-out);
+}
+.filtros button:active { transform: scale(0.97); }
+.filtros button[aria-pressed="true"] { background: var(--tinta); color: var(--crema-claro); border-color: var(--tinta); }
+.resultado { margin-top: 12px; color: var(--tinta-suave); font-size: 15px; }
+
+/* Perchero: grilla de prendas */
+.perchero { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.prenda { display: grid; gap: 6px; color: var(--tinta); text-decoration: none; }
+.prenda img { aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; background: var(--crema-claro); transition: scale 300ms var(--ease-out); }
+.prenda__foto { overflow: hidden; border-radius: 12px; }
+.prenda__codigo { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; color: var(--tinta-suave); }
+.prenda__nombre { font: 20px/1.2 var(--display); }
+.prenda__accion { font-size: 15px; font-weight: 600; color: var(--esmeralda); text-decoration: underline; text-underline-offset: 3px; }
+.vacio { margin-top: 20px; display: grid; grid-template-columns: 70px 1fr; gap: 8px 16px; align-items: center; padding: 20px; border-radius: 16px; background: var(--crema-claro); }
+.vacio img { grid-row: span 2; height: 120px; width: auto; }
+.vacio .boton { justify-self: start; }
+.aviso { margin-top: 16px; font-size: 15px; color: var(--tinta-suave); }
+
+/* Pasos */
+.pasos { list-style: none; counter-reset: paso; margin: 24px 0 0; padding: 0; display: grid; gap: 20px; }
+.pasos li { counter-increment: paso; display: grid; grid-template-columns: 48px 1fr; column-gap: 16px; }
+.pasos li::before { content: counter(paso); grid-row: span 2; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--crema-claro); font: 24px var(--display); color: var(--bordo); }
+.pasos h3 { font: 22px/1.2 var(--display); }
+.pasos p { color: var(--tinta-suave); }
+
+/* Visitanos */
+.visitanos { background: var(--crema-claro); padding-block: 48px; }
+.visitanos__grilla { display: grid; gap: 32px; }
+.datos { margin: 20px 0 24px; display: grid; gap: 14px; }
+.datos dt { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tinta-suave); }
+.datos dd { margin: 0; overflow-wrap: anywhere; }
+.visitanos__historia { font: 24px/1.35 var(--display); max-width: 28ch; }
+.acento { display: block; margin-top: 12px; font-family: "Pinyon Script", cursive; font-size: 34px; color: var(--bordo); }
+.pie { background: var(--tinta); color: var(--crema); padding-block: 28px calc(28px + env(safe-area-inset-bottom, 0px)); }
+.pie__fila { display: flex; align-items: center; gap: 16px; font: 22px var(--display); }
+.pie img { width: 56px; height: 56px; border-radius: 50%; }
+
+@media (hover: hover) and (pointer: fine) {
+  .boton:hover { background: var(--bordo-oscuro); }
+  .area:hover { transform: translateY(-3px); }
+  .prenda:hover img { scale: 1.03; }
+  .prenda:hover .prenda__accion { color: var(--tinta); }
+  .filtros button:hover:not([aria-pressed="true"]) { background: var(--crema-claro); }
+  .cab__areas a:hover { text-decoration: underline; text-underline-offset: 4px; }
+}
+
+@media (min-width: 600px) {
+  .areas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .perchero { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pasos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .cab__fila { grid-template-columns: auto 1fr auto; grid-template-areas: "marca areas boton"; padding-block: 8px; }
+  .cab__areas { justify-content: center; gap: 16px; margin: 0; }
+  .afiche { padding-top: 64px; }
+  .bloque { padding-block: 72px; }
+  .bloque h2, .visitanos h2 { font-size: 44px; }
+  .area img { height: 200px; }
+  .perchero { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+  .pasos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .visitanos__grilla { grid-template-columns: 1fr 1fr; align-items: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .boton, .area, .filtros button, .prenda img { transition: none; }
+}
+[hidden] { display: none !important; }

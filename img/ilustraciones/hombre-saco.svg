@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 0 110 300" role="img"><title>Hombre con saco bordó</title><defs><style>
+      .p1{fill:#8a5a3c}.p2{fill:#c68b63}.p3{fill:#e2b28f}.p4{fill:#5e3a26}.p5{fill:#b07850}
+      .pelo{fill:#1e1b1c}.zap{fill:#1e1b1c}.blanco{fill:#fbf8f2}
+    </style></defs><g>
+    <path class="pelo" d="M44 26c0-16 10-24 20-24s20 8 18 24c-4-6-10-8-18-8s-14 2-20 8z"/>
+    <path class="pelo" d="M50 40c2 12 24 12 26 0 0 10-4 18-13 18s-13-8-13-18z"/>
+    <circle class="p2" cx="63" cy="30" r="15"/>
+    <rect class="p2" x="58" y="42" width="10" height="12" rx="3"/>
+    <path fill="#8e2436" d="M40 54h46l6 96H34z"/>
+    <path class="blanco" d="M54 54h18l-9 50z"/>
+    <path fill="#8e2436" d="M34 60l-6 82 9 1 9-77zM92 60l20 60-8 4-24-58z"/>
+    <circle class="p2" cx="32" cy="146" r="5"/><circle class="p2" cx="108" cy="124" r="5"/>
+    <path fill="#1e1b1c" d="M38 150h50l-4 140H70l-7-110-6 110H42z"/>
+    <path class="zap" d="M40 290h22v8H36zM66 290h22l4 8H66z"/>
+  </g></svg>
