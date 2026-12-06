@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hoy · Sastrería Taya</title>
+<meta name="description" content="Back-office de Sastrería Taya: lo que hay que hacer hoy.">
+<meta name="theme-color" content="#fbf8f2">
+<!-- Back-office: nunca debe aparecer en buscadores. -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../img/marca/logo-taya.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=DM+Serif+Display&display=swap">
+<!-- Prototipo de la pantalla "Hoy" (etapa 4). Funciona solo, con datos de prueba y sin base de datos.
+     Lo que se marca queda guardado en este navegador (localStorage) hasta que conectemos Supabase. -->
+<link rel="stylesheet" href="css/backoffice.css">
+</head>
+<body>
+
+<header class="barra">
+  <div class="caja barra__fila">
+    <img class="barra__logo" src="../img/marca/logo-taya.png" width="98" height="98" alt="">
+    <div class="barra__titulo">
+      <h1>Hoy</h1>
+      <p id="fecha" class="barra__fecha"></p>
+    </div>
+    <label class="quien">
+      <span>Te llamás</span>
+      <select id="quien" aria-describedby="quien-ayuda">
+        <option>María</option>
+        <option>Nazarena</option>
+      </select>
+    </label>
+  </div>
+  <p id="quien-ayuda" class="sr">Tu nombre va en la firma de los mensajes.</p>
+  <nav class="caja atajos" aria-label="Secciones de hoy">
+    <a href="#mensajes">Mensajes <span class="cuenta" id="n-mensajes"></span></a>
+    <a href="#pruebas">Pruebas <span class="cuenta" id="n-pruebas"></span></a>
+    <a href="#retiros">Retiros <span class="cuenta" id="n-retiros"></span></a>
+    <a href="#devoluciones">Devoluciones <span class="cuenta" id="n-devoluciones"></span></a>
+  </nav>
+</header>
+
+<div class="caja avisos-pagina">
+  <p class="nota-prueba"><strong>Datos de prueba.</strong> Nada se guarda en una base. WhatsApp se abre sin número y te pide elegir el contacto.</p>
+  <p class="nota-cerrado" id="cerrado" hidden></p>
+</div>
+
+<main class="caja tablero">
+
+  <section class="bloque buscar" id="buscar" aria-labelledby="buscar-titulo">
+    <h2 id="buscar-titulo">Buscar prenda</h2>
+    <form id="form-buscar" class="buscar__form" novalidate>
+      <label for="codigo">Código de la prenda</label>
+      <div class="buscar__fila">
+        <input id="codigo" name="codigo" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="search"
+               maxlength="9" placeholder="7 números" aria-describedby="codigo-ayuda resultado">
+        <button class="boton boton--oscuro" type="submit">Buscar</button>
+      </div>
+      <p id="codigo-ayuda" class="ayuda">Está en la grifa cosida. Para probar: 1000017.</p>
+    </form>
+    <div id="resultado" class="resultado" aria-live="polite"></div>
+  </section>
+
+  <section class="bloque mensajes" id="mensajes" aria-labelledby="mensajes-titulo">
+    <div class="bloque__cabeza">
+      <h2 id="mensajes-titulo" tabindex="-1">Mensajes para mandar</h2>
+      <p class="progreso" id="progreso" aria-live="polite"></p>
+    </div>
+    <p class="ayuda">Leé el mensaje, cambiá lo que quieras y tocá <strong>Abrir WhatsApp</strong>: se abre tu WhatsApp con el texto escrito y lo mandás vos.</p>
+    <ul class="lista-mensajes" id="lista-mensajes" role="list"></ul>
+    <p class="vacio" id="mensajes-vacio" hidden>No queda nada por mandar hoy.</p>
+    <details class="mandados" id="mandados" hidden>
+      <summary>Mandados hoy <span id="n-mandados"></span></summary>
+      <ul id="lista-mandados" role="list"></ul>
+    </details>
+  </section>
+
+  <section class="bloque pruebas" id="pruebas" aria-labelledby="pruebas-titulo">
+    <div class="bloque__cabeza">
+      <h2 id="pruebas-titulo">Pruebas</h2>
+      <p class="ayuda ayuda--chica" id="pruebas-resumen"></p>
+    </div>
+    <ol class="turnos" id="turnos" role="list"></ol>
+  </section>
+
+  <section class="bloque retiros" id="retiros" aria-labelledby="retiros-titulo">
+    <h2 id="retiros-titulo">Retiros</h2>
+    <ul class="filas" id="lista-retiros" role="list"></ul>
+  </section>
+
+  <section class="bloque devoluciones" id="devoluciones" aria-labelledby="devoluciones-titulo">
+    <h2 id="devoluciones-titulo">Devoluciones</h2>
+    <ul class="filas" id="lista-devoluciones" role="list"></ul>
+  </section>
+
+</main>
+
+<script src="js/codigo.js"></script>
+<script src="js/datos-prueba.js"></script>
+<script src="js/hoy.js"></script>
+</body>
+</html>
