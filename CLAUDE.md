@@ -7,7 +7,7 @@ Proyecto de práctica de Ale para aprender a construir y publicar un sitio desde
 
 ## Cómo trabaja el local (informado el 22/11/2026)
 - **Pruebas:** hasta 4 clientes por hora (2 probadores, turnos de 30 minutos).
-- **Pagos:** el día de la prueba se cobra una seña, obligatoria para apartar la prenda (confirmado 06/12/2026); el pago total se hace al retirar la prenda. Monto de la seña: a confirmar.
+- **Pagos:** el día de la prueba se cobra una seña, obligatoria para apartar la prenda (confirmado 06/12/2026); el pago total se hace al retirar la prenda. Monto de la seña: libre, lo escriben María o Nazarena en cada alquiler (06/12/2026).
 - **Prendas para entregar:** hoy llevan una etiqueta de papel escrita a mano con nombre y apellido del cliente, día en que la retira y arreglos a realizar. Esos tres datos van en la etiqueta adhesiva impresa y en la ficha de la prenda.
 - **Retiros y devoluciones:** el retiro generalmente es el día hábil antes de la fiesta, con excepciones; la devolución es el lunes siguiente (confirmado 06/12/2026). Se puede reservar una prenda que hoy está alquilada para otra fecha si no se pisan.
 - **Tintorería:** generalmente 2 días; la prenda queda disponible de nuevo a partir del martes. Son los valores por defecto de la configuración (días de bloqueo).
@@ -98,6 +98,7 @@ Cercano, voseo uruguayo ("buscás", "vení", "reservá"), sin emojis, sin estere
 - `backoffice/hoy.html` + `css/backoffice.css` + `js/codigo.js` (código y fechas; mismas reglas que el SQL) + `js/datos-prueba.js` + `js/hoy.js` — prototipo de la pantalla "Hoy" con datos de prueba (localStorage; WhatsApp sin número en modo prueba).
 - `backoffice/mapa.html` — mapa del recorrido de un alquiler, estados de la prenda y pantallas por etapa.
 - `docs/back-office.md` — diseño del back-office.
+- `supabase/002_equipo.sql` — alta de María y Nazarena con sus roles (correos reales solo en Supabase). `docs/guia-supabase.md` — guía para crear el proyecto.
 - Historia (en los dos modelos): "Sastrería Taya en Santa Lucía año 1940, desde entonces vistiendo siempre con el mejor gusto".
 
 ## Pendientes
@@ -111,4 +112,4 @@ Cercano, voseo uruguayo ("buscás", "vení", "reservá"), sin emojis, sin estere
 - Al publicar el sitio de verdad (deja de ser demo): borrar `<meta name="robots" content="noindex, nofollow">` y su comentario en el `<head>` de `index.html`.
 - Mostrar a María y Nazarena las 3 pruebas de publicación de Instagram (1080×1080) en `assets/banners/prueba-instagram/`: A "Todos bailan" (foto), B "Perchero" (editorial) y C "Si es Taya, no falla" (tipografía sobre bordó). Cada PNG tiene su HTML para editarlo. Las prendas de B son ilustrativas (Canva).
 - Revisar con ellas el manual de marca `docs/brand-guidelines.md`: colores de estado del back-office, palabras a evitar y texto base para imágenes con IA están marcados como propuesta.
-- Preguntas abiertas para María y Nazarena: monto de la seña, garantía, penalizaciones, días en depósito antes del evento, si el horario es el mismo los sábados, accesorios, dónde se cose la grifa para que no se vea al usar la prenda, si la etiqueta adhesiva va sobre la tela o en un marbete, quién inscribe la base en la URCDP, qué celulares usa el equipo, qué prendas de ejemplo van en cada carrusel.
+- Preguntas abiertas para María y Nazarena: garantía, penalizaciones, días en depósito antes del evento, si el horario es el mismo los sábados, accesorios, dónde se cose la grifa para que no se vea al usar la prenda, si la etiqueta adhesiva va sobre la tela o en un marbete, quién inscribe la base en la URCDP, qué celulares usa el equipo, qué prendas de ejemplo van en cada carrusel.

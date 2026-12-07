@@ -66,6 +66,7 @@ En modo prueba WhatsApp se abre **sin número**, para no escribirle por error a 
 ## Próximos pasos
 1. Mostrarles el prototipo a María y Nazarena y ajustar los textos de los mensajes.
 2. Crear el proyecto de Supabase (plan gratis), ejecutar el esquema y crear sus usuarias.
+2b. Dar de alta al equipo con `supabase/002_equipo.sql` (guía: `docs/guia-supabase.md`).
 3. Conectar "Hoy" a la base: inicio de sesión y lectura y escritura de datos.
 4. Pasar las reservas de Cal.com a la tabla `pruebas` con un webhook. Hay que confirmar si el plan gratis lo permite.
 5. Pantallas siguientes: Ficha de prenda, Inventario y Agenda de otros días (ver el mapa).
@@ -75,4 +76,4 @@ En modo prueba WhatsApp se abre **sin número**, para no escribirle por error a 
 - **Fechas:** el retiro generalmente es antes de la fiesta, pero puede haber excepciones; por eso el formulario propone el día hábil anterior y la fecha se puede cambiar a mano. La devolución es el lunes siguiente a la fiesta.
 - **Seña:** es obligatoria para apartar la prenda. La pantalla no deja guardar el alquiler sin precio ni seña, y la base de datos (`crear_alquiler`) lo rechaza también.
 
-Sigue abierto: el monto de la seña (fijo o un porcentaje del precio).
+- **Monto de la seña:** libre. María o Nazarena lo escriben en cada alquiler; el sistema no propone ninguno.
