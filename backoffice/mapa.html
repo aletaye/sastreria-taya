@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mapa del back-office · Sastrería Taya</title>
+<meta name="description" content="Recorrido de un alquiler, estados de la prenda y pantallas del back-office de Sastrería Taya, con su etapa.">
+<meta name="theme-color" content="#fbf8f2">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../img/marca/logo-taya.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=DM+Serif+Display&display=swap">
+<link rel="stylesheet" href="css/backoffice.css">
+<style>
+  .mapa { display: grid; gap: 40px; padding-block: 24px 64px; max-width: 920px; }
+  .mapa h1 { font: 400 clamp(32px, 7vw, 48px)/1.05 var(--titulos); }
+  .mapa h2 { font: 400 28px/1.15 var(--titulos); margin-bottom: 6px; }
+  .bajada { color: var(--tinta-suave); max-width: 60ch; margin-top: 8px; }
+  .leyenda { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; font-size: 14px; }
+  .sello { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .sello--listo { background: var(--esmeralda); color: var(--crema-claro); }
+  .sello--pend { border: 1px dashed var(--tinta-suave); color: var(--tinta-suave); }
+  .sello--hoy { background: var(--mostaza); color: var(--tinta); }
+
+  /* Recorrido: línea vertical con pasos */
+  .pasos { list-style: none; margin: 16px 0 0; padding: 0; counter-reset: paso; }
+  .paso { position: relative; padding: 0 0 22px 52px; counter-increment: paso; }
+  .paso::before { content: counter(paso); position: absolute; left: 0; top: 0; width: 36px; height: 36px; border-radius: 50%;
+    display: grid; place-items: center; background: var(--tinta); color: var(--crema-claro); font-weight: 600; }
+  .paso::after { content: ""; position: absolute; left: 17px; top: 40px; bottom: 4px; width: 2px; background: var(--dorado); }
+  .paso:last-child::after { display: none; }
+  .paso h3 { margin: 4px 0 6px; font-size: 19px; }
+  .paso__caja { display: grid; gap: 8px; padding: 14px; border-radius: 10px; background: var(--crema-claro); border: 1px solid var(--linea); }
+  .paso dl { margin: 0; display: grid; gap: 6px; font-size: 15px; }
+  .paso dl div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 8px; }
+  .paso dt { color: var(--tinta-suave); }
+  .paso dd { margin: 0; overflow-wrap: anywhere; }
+  .msj-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 13px; font-weight: 600; margin: 2px 4px 2px 0; }
+
+  /* Estados de la prenda */
+  .ciclo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+  .ciclo .estado { font-size: 15px; padding: 6px 14px; }
+  .flecha { color: var(--tinta-suave); font-size: 20px; }
+  .ciclo-notas { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; }
+
+  /* Tablas */
+  .tabla { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 15px; }
+  .tabla th, .tabla td { padding: 10px 8px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--linea); }
+  .tabla th { font-size: 13px; color: var(--tinta-suave); font-weight: 600; }
+  .tabla td:first-child { font-weight: 600; }
+  @media (max-width: 599px) {
+    .paso dl div { grid-template-columns: 1fr; gap: 0; }
+    .paso dt { font-size: 13px; }
+    .tabla thead { display: none; }
+    .tabla, .tabla tbody, .tabla tr, .tabla td { display: block; }
+    .tabla tr { padding: 10px 0; border-bottom: 1px solid var(--linea); }
+    .tabla td { border: 0; padding: 2px 0; }
+    .tabla td[data-t]::before { content: attr(data-t) ": "; color: var(--tinta-suave); font-weight: 400; }
+  }
+  .volver { display: inline-flex; align-items: center; min-height: 48px; font-weight: 600; }
+</style>
+</head>
+<body>
+<main class="caja mapa">
+  <header>
+    <a class="volver" href="hoy.html">← Volver a Hoy</a>
+    <h1>Mapa del back-office</h1>
+    <p class="bajada">Cómo pasa una clienta y una prenda por el sistema, en qué pantalla se hace cada cosa y en qué etapa se construye.</p>
+    <div class="leyenda">
+      <span><span class="sello sello--listo">Prototipo</span> se puede probar en Hoy</span>
+      <span><span class="sello sello--hoy">Funcionando</span> ya anda</span>
+      <span><span class="sello sello--pend">Pendiente</span> todavía no está</span>
+    </div>
+  </header>
+
+  <section aria-labelledby="t-recorrido">
+    <h2 id="t-recorrido">El recorrido de un alquiler</h2>
+    <p class="bajada">Todo pasa por la pantalla <strong>Hoy</strong>. Los mensajes los arma el sistema y los mandan María o Nazarena desde su WhatsApp.</p>
+    <ol class="pasos">
+      <li class="paso">
+        <h3>Reserva la prueba</h3>
+        <div class="paso__caja">
+          <dl>
+            <div><dt>Dónde</dt><dd>En la web, con "Reservá tu prueba" (Cal.com) <span class="sello sello--hoy">Funcionando</span>, o la anotan ellas en <b>Hoy › Pruebas › Anotar</b>, con nombre y celular, aunque el turno esté lleno <span class="sello sello--listo">Prototipo</span></dd></div>
+            <div><dt>Mensaje</dt><dd><span class="msj-tag etiqueta--recordatorio_prueba" style="border:1px solid var(--esmeralda);color:var(--esmeralda)">Recordatorio de prueba</span> el día hábil anterior</dd></div>
+            <div><dt>Falta</dt><dd>Que las reservas de Cal.com entren solas a la base (webhook) <span class="sello sello--pend">Pendiente</span></dd></div>
+          </dl>
+        </div>
+      </li>
+      <li class="paso">
+        <h3>Viene a probarse</h3>
+        <div class="paso__caja"><dl>
+          <div><dt>Dónde</dt><dd><b>Hoy › Pruebas</b>: "Vino" o "No vino" <span class="sello sello--listo">Prototipo</span></dd></div>
+        </dl></div>
+      </li>
+      <li class="paso">
+        <h3>Elige la prenda y deja la seña</h3>
+        <div class="paso__caja"><dl>
+          <div><dt>Dónde</dt><dd><b>Hoy › Pruebas › Eligió prenda</b>: se escribe el código de cada prenda; si es nueva, se le da de alta ahí mismo (nombre, foto y código para la grifa). Se anotan los ajustes, las fechas, el precio y la seña <span class="sello sello--listo">Prototipo</span></dd></div>
+          <div><dt>Prenda</dt><dd><span class="estado estado--disponible">Disponible</span> → <span class="estado estado--en_trastienda">En trastienda</span></dd></div>
+          <div><dt>Control</dt><dd>No deja alquilar una prenda que ya está comprometida en fechas que se pisan (contando los días de tintorería)</dd></div>
+        </dl></div>
+      </li>
+      <li class="paso">
+        <h3>Ajustes en la trastienda</h3>
+        <div class="paso__caja"><dl>
+          <div><dt>Dónde</dt><dd><b>Hoy › Trastienda</b>: "Marcar ajuste hecho" en cada prenda <span class="sello sello--listo">Prototipo</span></dd></div>
+          <div><dt>Alquiler</dt><dd>Esperando ajustes → Lista para retirar (si no lleva ajustes, queda lista directamente)</dd></div>
+          <div><dt>Mensaje</dt><dd><span class="msj-tag etiqueta--prenda_lista">Prenda lista para retirar</span> apenas se terminan los ajustes</dd></div>
+        </dl></div>
+      </li>
+      <li class="paso">
+        <h3>Retira</h3>
+        <div class="paso__caja"><dl>
+          <div><dt>Dónde</dt><dd><b>Hoy › Retiros</b>: "Cobré y entregué" o "Entregar sin cobrar" <span class="sello sello--listo">Prototipo</span></dd></div>
+          <div><dt>Prenda</dt><dd><span class="estado estado--en_trastienda">En trastienda</span> → <span class="estado estado--alquilada">Alquilada</span></dd></div>
+          <div><dt>Mensaje</dt><dd><span class="msj-tag etiqueta--recordatorio_devolucion">Recordatorio de devolución</span> el día hábil anterior a la devolución</dd></div>
+        </dl></div>
+      </li>
+      <li class="paso">
+        <h3>Devuelve</h3>
+        <div class="paso__caja"><dl>
+          <div><dt>Dónde</dt><dd><b>Hoy › Devoluciones</b>: "Recibida: a tintorería" o "Recibida: queda disponible" <span class="sello sello--listo">Prototipo</span></dd></div>
+          <div><dt>Mensaje</dt><dd>Si se atrasa: <span class="msj-tag etiqueta--devolucion_atrasada">Devolución atrasada</span></dd></div>
+        </dl></div>
+      </li>
+      <li class="paso">
+        <h3>Tintorería y de nuevo disponible</h3>
+        <div class="paso__caja"><dl>
+          <div><dt>Dónde</dt><dd><b>Hoy › Tintorería</b>: muestra cuándo vuelve cada prenda; al volver, "Volvió: disponible" <span class="sello sello--listo">Prototipo</span></dd></div>
+          <div><dt>Prenda</dt><dd><span class="estado estado--tintoreria">En tintorería</span> → <span class="estado estado--disponible">Disponible</span></dd></div>
+        </dl></div>
+      </li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="t-estados">
+    <h2 id="t-estados">Los estados de una prenda</h2>
+    <div class="ciclo" aria-label="Ciclo de la prenda">
+      <span class="estado estado--disponible">Disponible</span><span class="flecha" aria-hidden="true">→</span>
+      <span class="estado estado--en_trastienda">En trastienda</span><span class="flecha" aria-hidden="true">→</span>
+      <span class="estado estado--alquilada">Alquilada</span><span class="flecha" aria-hidden="true">→</span>
+      <span class="estado estado--tintoreria">En tintorería</span><span class="flecha" aria-hidden="true">→</span>
+      <span class="estado estado--disponible">Disponible</span>
+    </div>
+    <ul class="ciclo-notas">
+      <li>Si vuelve limpia, salta la tintorería: de Alquilada pasa directamente a Disponible.</li>
+      <li>Fuera del ciclo: <span class="estado estado--arreglo">En reparación</span> (un daño) y <span class="estado estado--baja">De baja</span>. Se cambian desde la Ficha de prenda, que todavía no está.</li>
+      <li>Una prenda puede estar alquilada hoy y reservada para otra fecha más adelante, si las fechas no se pisan.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="t-pantallas">
+    <h2 id="t-pantallas">Las pantallas y su etapa</h2>
+    <table class="tabla">
+      <thead><tr><th>Pantalla</th><th>Para qué</th><th>Etapa</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td>Web + Cal.com</td><td data-t="Para qué">Mostrar el local y reservar la prueba</td><td data-t="Etapa">1 y 2</td><td><span class="sello sello--hoy">Funcionando</span></td></tr>
+        <tr><td>Hoy</td><td data-t="Para qué">Todo lo del día: mensajes, pruebas, alquiler al terminar la prueba, retiros, devoluciones, trastienda, tintorería y buscar por código</td><td data-t="Etapa">4</td><td><span class="sello sello--listo">Prototipo</span></td></tr>
+        <tr><td>Ficha de prenda</td><td data-t="Para qué">Foto, datos, historial de alquileres y arreglos, notas, pasar a reparación o de baja</td><td data-t="Etapa">4</td><td><span class="sello sello--pend">Pendiente</span> (hoy solo el buscador)</td></tr>
+        <tr><td>Inventario</td><td data-t="Para qué">Listado con filtros (área, estado) y alta de prendas que todavía no se alquilaron</td><td data-t="Etapa">4</td><td><span class="sello sello--pend">Pendiente</span></td></tr>
+        <tr><td>Agenda de otros días</td><td data-t="Para qué">Ver y anotar pruebas de mañana o de la semana</td><td data-t="Etapa">4</td><td><span class="sello sello--pend">Pendiente</span></td></tr>
+        <tr><td>Configuración</td><td data-t="Para qué">Horario, probadores, días de tintorería, feriados, textos de los mensajes y equipo</td><td data-t="Etapa">4</td><td><span class="sello sello--pend">Pendiente</span></td></tr>
+        <tr><td>Clientas</td><td data-t="Para qué">Ficha, historial, cumpleaños y consentimiento</td><td data-t="Etapa">5</td><td><span class="sello sello--pend">Pendiente</span></td></tr>
+        <tr><td>Alquileres y pagos</td><td data-t="Para qué">Listado, cambiar fechas, cancelar, registrar pagos y ver la caja</td><td data-t="Etapa">5</td><td><span class="sello sello--pend">Pendiente</span></td></tr>
+        <tr><td>Mensajes automáticos</td><td data-t="Para qué">Los mismos 4 avisos, enviados solos, cuando haya número del local</td><td data-t="Etapa">6</td><td><span class="sello sello--pend">Pendiente</span> (segunda etapa)</td></tr>
+        <tr><td>Métricas</td><td data-t="Para qué">Prendas más alquiladas, pruebas que terminan en alquiler, ingresos</td><td data-t="Etapa">7</td><td><span class="sello sello--pend">Pendiente</span></td></tr>
+        <tr><td>Catálogo y asistente de fotos</td><td data-t="Para qué">Publicar en la web las prendas aprobadas, con foto mejorada</td><td data-t="Etapa">8</td><td><span class="sello sello--pend">Pendiente</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>

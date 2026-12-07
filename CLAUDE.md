@@ -33,7 +33,7 @@ Proyecto de práctica de Ale para aprender a construir y publicar un sitio desde
   - Piezas sueltas: Typebot (conversaciones guiadas; licencia no MIT, revisar), Easy!Appointments (agenda GPL; no hace falta con Cal.com), Botpress y Rasa (excesivos), Twenty y Odoo (demasiado grandes; en Odoo, alquiler y WhatsApp son pagos).
   - Evitar: WAHA, Whaticket y en general Evolution API, porque imitan WhatsApp Web (riesgo de bloqueo del número). Proyectos con menos de 10 estrellas: no para un negocio real.
   - **Camino sugerido:** 1) apenas esté el número, solo avisos: Cal.com + tarea programada (Supabase o n8n) con plantillas de Meta; 2) después, bandeja compartida en el celular (Chatwoot) o 3) asistente de IA que atiende y agenda (Vocero + Nea). Elegir entre 2 y 3 con un piloto corto de cada uno, con el número de prueba de Meta, y que María y Nazarena digan cuál les resulta más cómodo.
-- **Estado "En depósito":** la prenda elegida se cuelga en otra área y queda apartada para los ajustes hasta la entrega.
+- **Estado "En trastienda" (06/12/2026, antes "En depósito"):** la prenda elegida en la prueba se cuelga en la trastienda y queda apartada para los ajustes hasta la entrega. Se pasa ahí desde Hoy › Pruebas › "Eligió prenda" (que crea el alquiler); al devolver, la prenda va a tintorería o queda disponible, a elección. Las clientas extra se anotan en el local (Hoy › Pruebas › Anotar) con nombre y celular.
 - **Identificación de prendas (EN EVALUACIÓN, propuesta de Ale del 22/11/2026, falta aprobación de María y Nazarena):**
   - **Código numérico que se escribe con el teclado (06/12/2026, decidido por ellas):** las prendas se catalogan con un código de 7 números (6 correlativos desde 100001 + dígito de control de Luhn, que detecta un número cambiado o dos invertidos). **Sin QR por ahora.**
   - **Grifa cosida** con el logo del local y un código único: solo números, 6 cifras + dígito de control (7 en total), sin la categoría. Se cose en el alta, la primera vez que la prenda se alquila, y es el identificador permanente que guarda su historial (alquileres, arreglos, notas). Los códigos actuales (VM-02…) quedan como referencia interna. Consultar al proveedor la numeración correlativa (en tejidas suele ser cara; opción: logo tejido + número estampado) y que resista tintorería.
@@ -96,6 +96,7 @@ Cercano, voseo uruguayo ("buscás", "vení", "reservá"), sin emojis, sin estere
 - Propuesta 2: "Vos andá y bailá" y "Sastrería Taya te viste como nunca".
 - `supabase/001_esquema.sql` — esquema del back-office (tablas, Row Level Security, código con dígito de control, vista `avisos_de_hoy`). Probado en PGlite. Se ejecuta una vez en Supabase → SQL Editor.
 - `backoffice/hoy.html` + `css/backoffice.css` + `js/codigo.js` (código y fechas; mismas reglas que el SQL) + `js/datos-prueba.js` + `js/hoy.js` — prototipo de la pantalla "Hoy" con datos de prueba (localStorage; WhatsApp sin número en modo prueba).
+- `backoffice/mapa.html` — mapa del recorrido de un alquiler, estados de la prenda y pantallas por etapa.
 - `docs/back-office.md` — diseño del back-office.
 - Historia (en los dos modelos): "Sastrería Taya en Santa Lucía año 1940, desde entonces vistiendo siempre con el mejor gusto".
 

@@ -28,6 +28,12 @@
     return { ok: true, codigo, problema: null };
   }
 
+  // 1000017 → "1 000 017" (más fácil de leer y de dictar)
+  function verCodigo(codigo) {
+    const c = String(codigo).replace(/\D/g, "");
+    return [c.slice(0, 1), c.slice(1, 4), c.slice(4, 7)].filter(Boolean).join(" ");
+  }
+
   // ── Fechas (hora local del navegador = Uruguay) ──
   const DIAS_ABIERTOS = [1, 2, 3, 4, 5, 6]; // lunes a sábado
   const DIAS_CERRADOS = ["2026-12-25", "2027-01-01"];
@@ -69,7 +75,7 @@
   }
 
   window.Taya = {
-    digitoControl, crearCodigo, revisarCodigo,
+    digitoControl, crearCodigo, revisarCodigo, verCodigo,
     iso, sumarDias, estaAbierto, siguienteDiaAbierto, diaLargo, diaCorto, mismaFecha, cuando, diasEntre,
     pesos, celularLocal, esc, listaPrendas, rellenar,
   };

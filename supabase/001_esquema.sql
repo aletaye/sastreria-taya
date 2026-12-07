@@ -168,7 +168,8 @@ create table public.prendas (
   descripcion   text,                -- se completa después del alta
   foto_url      text,                -- Supabase Storage
   estado        text not null default 'disponible'
-                check (estado in ('disponible', 'en_deposito', 'alquilada', 'tintoreria', 'arreglo', 'baja')),
+                check (estado in ('disponible', 'en_trastienda', 'alquilada', 'tintoreria', 'arreglo', 'baja')),
+                -- en_trastienda: elegida en la prueba, apartada para ajustes y entrega
   disponible_desde date,             -- cuando vuelve de tintorería
   publicacion   text not null default 'sin_publicar'
                 check (publicacion in ('sin_publicar', 'propuesta_lista', 'publicada')),
@@ -207,10 +208,12 @@ create table public.alquileres (
   fecha_devolucion date not null,
   estado           text not null default 'reservado'
                    check (estado in ('reservado', 'listo', 'retirado', 'devuelto', 'cancelado')),
-                   -- reservado: seña cobrada, prendas apartadas (en depósito) para los ajustes
+                   -- reservado: seña cobrada, prendas en la trastienda esperando ajustes
                    -- listo: ajustes hechos, se puede retirar
   precio           int not null default 0 check (precio >= 0),   -- pesos uruguayos, sin centésimos
   notas            text,
+  retirado_en      timestamptz,      -- cuándo se entregó
+  devuelto_en      timestamptz,      -- cuándo volvió
   creado_en        timestamptz not null default now(),
   check (fecha_devolucion >= fecha_retiro)
 );
@@ -314,7 +317,151 @@ where a.estado = 'retirado' and a.fecha_devolucion < dia.hoy
                   where v.tipo = 'devolucion_atrasada' and v.referencia = a.id and v.para_dia = dia.hoy);
 
 -- ─────────────────────────────────────────────────────────────
--- 9. Seguridad (Row Level Security)
+-- 9. Los pasos del flujo, como funciones (cada una hace todo o nada)
+--    Corren con los permisos de quien las llama: las reglas de acceso siguen valiendo.
+--    Ver el mapa en backoffice/mapa.html.
+-- ─────────────────────────────────────────────────────────────
+
+-- Anotar una prueba en el local (clienta extra que entra en un turno). Si el celular ya existe, usa esa clienta.
+create or replace function public.anotar_prueba(
+  p_nombre text, p_celular text, p_inicio timestamptz, p_apellido text default null, p_notas text default null)
+returns uuid language plpgsql set search_path = public as $$
+declare v_clienta uuid; v_prueba uuid;
+begin
+  select id into v_clienta from clientas where celular = p_celular order by creado_en limit 1;
+  if v_clienta is null then
+    insert into clientas (nombre, apellido, celular)
+    values (trim(p_nombre), nullif(trim(p_apellido), ''), p_celular) returning id into v_clienta;
+  end if;
+  insert into pruebas (clienta_id, inicio, origen, estado, notas)
+  values (v_clienta, p_inicio, 'local', 'agendada', nullif(trim(p_notas), '')) returning id into v_prueba;
+  return v_prueba;
+end $$;
+
+-- Crear el alquiler al terminar la prueba. Recibe un JSON:
+-- { clienta_id, prueba_id, tipo_evento, fecha_evento, fecha_retiro, fecha_devolucion, precio, sena, medio,
+--   prendas: [ { prenda_id, arreglos } | { nueva: { nombre, area, foto_url }, arreglos } ] }
+-- Una prenda "nueva" se da de alta acá mismo, con el próximo código (es su primer alquiler).
+-- Las prendas pasan a la trastienda. Sin ajustes, el alquiler queda "listo" directamente.
+create or replace function public.crear_alquiler(p jsonb)
+returns uuid language plpgsql set search_path = public as $$
+declare
+  v_id uuid; v_item jsonb; v_prenda uuid; v_pendientes boolean; v_sena int;
+  v_retiro date := (p->>'fecha_retiro')::date;
+  v_devolucion date := (p->>'fecha_devolucion')::date;
+  v_tintoreria int;
+begin
+  if jsonb_array_length(coalesce(p->'prendas', '[]')) = 0 then
+    raise exception 'El alquiler necesita al menos una prenda';
+  end if;
+  select dias_tintoreria into v_tintoreria from configuracion;
+  select coalesce(bool_or(coalesce(trim(x->>'arreglos'), '') <> ''), false) into v_pendientes
+  from jsonb_array_elements(p->'prendas') x;
+
+  insert into alquileres (clienta_id, prueba_id, tipo_evento, fecha_evento, fecha_retiro, fecha_devolucion, estado, precio, notas)
+  values ((p->>'clienta_id')::uuid, (p->>'prueba_id')::uuid, nullif(p->>'tipo_evento', ''), (p->>'fecha_evento')::date,
+          v_retiro, v_devolucion, case when v_pendientes then 'reservado' else 'listo' end,
+          coalesce((p->>'precio')::int, 0), nullif(p->>'notas', ''))
+  returning id into v_id;
+
+  for v_item in select * from jsonb_array_elements(p->'prendas') loop
+    if v_item ? 'nueva' then
+      insert into prendas (codigo, nombre, area, foto_url, estado)
+      values (siguiente_codigo(), v_item->'nueva'->>'nombre', v_item->'nueva'->>'area', v_item->'nueva'->>'foto_url', 'en_trastienda')
+      returning id into v_prenda;
+    else
+      v_prenda := (v_item->>'prenda_id')::uuid;
+      -- ¿Ya está comprometida en esas fechas (contando los días de tintorería)?
+      if exists (
+        select 1 from alquiler_prendas ap join alquileres a on a.id = ap.alquiler_id
+        where ap.prenda_id = v_prenda and a.estado in ('reservado', 'listo', 'retirado')
+          and daterange(a.fecha_retiro, a.fecha_devolucion + v_tintoreria, '[]') && daterange(v_retiro, v_devolucion, '[]')
+      ) then
+        raise exception 'La prenda % ya está alquilada en esas fechas', (select codigo from prendas where id = v_prenda);
+      end if;
+      if (select estado from prendas where id = v_prenda) in ('baja', 'arreglo') then
+        raise exception 'La prenda % no se puede alquilar ahora', (select codigo from prendas where id = v_prenda);
+      end if;
+      -- Si hoy está libre, pasa a la trastienda; si está afuera (reservada para más adelante), queda como está.
+      update prendas set estado = 'en_trastienda', disponible_desde = null
+      where id = v_prenda and estado in ('disponible', 'tintoreria');
+    end if;
+    insert into alquiler_prendas (alquiler_id, prenda_id, arreglos)
+    values (v_id, v_prenda, nullif(trim(v_item->>'arreglos'), ''));
+  end loop;
+
+  v_sena := coalesce((p->>'sena')::int, 0);
+  if v_sena > 0 then
+    insert into pagos (alquiler_id, monto, tipo, medio) values (v_id, v_sena, 'sena', coalesce(p->>'medio', 'efectivo'));
+  end if;
+  if p->>'prueba_id' is not null then
+    update pruebas set estado = 'vino' where id = (p->>'prueba_id')::uuid;
+  end if;
+  -- Sin ajustes no hace falta el aviso de "prenda lista": queda registrado como no enviado.
+  if not v_pendientes then
+    insert into avisos (tipo, alquiler_id, clienta_id, estado, texto)
+    values ('prenda_lista', v_id, (p->>'clienta_id')::uuid, 'omitido', 'Sin ajustes');
+  end if;
+  return v_id;
+end $$;
+
+-- Marcar un ajuste como hecho (o deshacerlo). Cuando no queda ninguno pendiente, el alquiler pasa a "listo"
+-- y aparece el mensaje "Prenda lista para retirar".
+create or replace function public.marcar_ajuste(p_alquiler uuid, p_prenda uuid, p_hecho boolean default true)
+returns text language plpgsql set search_path = public as $$
+declare v_estado text;
+begin
+  update alquiler_prendas set arreglos_hechos = p_hecho where alquiler_id = p_alquiler and prenda_id = p_prenda;
+  update alquileres set estado = case when exists (
+      select 1 from alquiler_prendas where alquiler_id = p_alquiler and arreglos is not null and not arreglos_hechos)
+    then 'reservado' else 'listo' end
+  where id = p_alquiler and estado in ('reservado', 'listo')
+  returning estado into v_estado;
+  return v_estado;
+end $$;
+
+-- Entregar: el alquiler pasa a "retirado", las prendas a "alquilada" y, si se cobró, se registra el saldo.
+create or replace function public.entregar_alquiler(p_alquiler uuid, p_cobrar_saldo boolean, p_medio text default 'efectivo')
+returns void language plpgsql set search_path = public as $$
+declare v_saldo int;
+begin
+  update alquileres set estado = 'retirado', retirado_en = now()
+  where id = p_alquiler and estado in ('reservado', 'listo');
+  if not found then raise exception 'Ese alquiler no está para entregar'; end if;
+  update prendas set estado = 'alquilada'
+  where id in (select prenda_id from alquiler_prendas where alquiler_id = p_alquiler);
+  select saldo into v_saldo from alquileres_saldo where alquiler_id = p_alquiler;
+  if p_cobrar_saldo and v_saldo > 0 then
+    insert into pagos (alquiler_id, monto, tipo, medio) values (p_alquiler, v_saldo, 'saldo', p_medio);
+  end if;
+end $$;
+
+-- Recibir una devolución: las prendas van a tintorería (vuelven en N días) o quedan disponibles.
+create or replace function public.registrar_devolucion(p_alquiler uuid, p_destino text)
+returns void language plpgsql set search_path = public as $$
+begin
+  if p_destino not in ('tintoreria', 'disponible') then
+    raise exception 'Destino inválido: %', p_destino;
+  end if;
+  update alquileres set estado = 'devuelto', devuelto_en = now() where id = p_alquiler and estado = 'retirado';
+  if not found then raise exception 'Ese alquiler no está afuera'; end if;
+  update prendas set
+    estado = p_destino,
+    disponible_desde = case when p_destino = 'tintoreria'
+                            then hoy_uy() + (select dias_tintoreria from configuracion) end
+  where id in (select prenda_id from alquiler_prendas where alquiler_id = p_alquiler);
+end $$;
+
+-- Volvió de tintorería: queda disponible.
+create or replace function public.volver_de_tintoreria(p_prenda uuid)
+returns void language plpgsql set search_path = public as $$
+begin
+  update prendas set estado = 'disponible', disponible_desde = null where id = p_prenda and estado = 'tintoreria';
+  if not found then raise exception 'Esa prenda no está en tintorería'; end if;
+end $$;
+
+-- ─────────────────────────────────────────────────────────────
+-- 10. Seguridad (Row Level Security)
 --    Sin sesión del equipo no se ve nada. Borrar, solo administración.
 --    La clave "anon" del front no alcanza para leer datos: hace falta iniciar sesión.
 -- ─────────────────────────────────────────────────────────────
