@@ -354,6 +354,14 @@ begin
   if jsonb_array_length(coalesce(p->'prendas', '[]')) = 0 then
     raise exception 'El alquiler necesita al menos una prenda';
   end if;
+  -- La seña es obligatoria para apartar la prenda (confirmado por María y Nazarena, 06/12/2026).
+  v_sena := coalesce((p->>'sena')::int, 0);
+  if v_sena <= 0 then
+    raise exception 'Falta la seña: es obligatoria para apartar la prenda';
+  end if;
+  if coalesce((p->>'precio')::int, 0) < v_sena then
+    raise exception 'La seña no puede ser mayor que el precio';
+  end if;
   select dias_tintoreria into v_tintoreria from configuracion;
   select coalesce(bool_or(coalesce(trim(x->>'arreglos'), '') <> ''), false) into v_pendientes
   from jsonb_array_elements(p->'prendas') x;
@@ -390,10 +398,7 @@ begin
     values (v_id, v_prenda, nullif(trim(v_item->>'arreglos'), ''));
   end loop;
 
-  v_sena := coalesce((p->>'sena')::int, 0);
-  if v_sena > 0 then
-    insert into pagos (alquiler_id, monto, tipo, medio) values (v_id, v_sena, 'sena', coalesce(p->>'medio', 'efectivo'));
-  end if;
+  insert into pagos (alquiler_id, monto, tipo, medio) values (v_id, v_sena, 'sena', coalesce(p->>'medio', 'efectivo'));
   if p->>'prueba_id' is not null then
     update pruebas set estado = 'vino' where id = (p->>'prueba_id')::uuid;
   end if;

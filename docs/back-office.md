@@ -13,7 +13,7 @@ Archivos: `supabase/001_esquema.sql` (base de datos), `backoffice/hoy.html` (pro
 1. **En tintorería:** la prenda ya tenía ese estado. Ahora "Hoy" tiene una sección Tintorería que muestra cuándo vuelve cada prenda y un botón "Volvió: disponible".
 2. **Código como `1 000 017`:** se muestra y se escribe así; el campo agrupa los números solo. La ficha de la prenda muestra la foto, o "Foto pendiente" si no tiene.
 3. **Anotar pruebas en el local:** en Pruebas, el botón "Anotar una prueba en el local" o tocando un turno libre. Pide celular (si ya es clienta la reconoce), nombre y turno. Si el turno está lleno, entra como "Extra". Función `anotar_prueba`.
-4. **De la prueba a la trastienda:** "Vino" y después "Eligió prenda" abren el alquiler: el código de cada prenda (o el alta de una prenda nueva, con foto y su código para la grifa), los ajustes, las fechas (se completan con el día de la fiesta), el precio y la seña. Las prendas pasan al estado **En trastienda** (antes se llamaba "en depósito"). La sección Trastienda tiene "Marcar ajuste hecho"; cuando no queda ninguno, aparece el mensaje "Prenda lista". Funciones `crear_alquiler` y `marcar_ajuste`.
+4. **De la prueba a la trastienda:** "Vino" y después "Eligió prenda" abren el alquiler: el código de cada prenda (o el alta de una prenda nueva, con foto y su código para la grifa), los ajustes, las fechas (se completan con el día de la fiesta y se pueden cambiar), el precio y la seña, que es obligatoria. Las prendas pasan al estado **En trastienda** (antes se llamaba "en depósito"). La sección Trastienda tiene "Marcar ajuste hecho"; cuando no queda ninguno, aparece el mensaje "Prenda lista". Funciones `crear_alquiler` y `marcar_ajuste`.
 5. **Dos caminos al devolver:** "Recibida: a tintorería" o "Recibida: queda disponible". Función `registrar_devolucion`.
 
 Además: en Retiros, "Cobré y entregué" o "Entregar sin cobrar" (`entregar_alquiler`), y cada acción se puede deshacer en el día.
@@ -60,8 +60,8 @@ Además: en Retiros, "Cobré y entregué" o "Entregar sin cobrar" (`entregar_alq
 En modo prueba WhatsApp se abre **sin número**, para no escribirle por error a un número real.
 
 ## Pruebas hechas
-- El esquema se ejecutó en Postgres (PGlite) imitando Supabase y pasó 38 controles: códigos, días hábiles, avisos, saldo, reglas de acceso y el flujo completo (anotar, alquilar con alta nueva, choque de fechas, ajuste, entrega, devolución, tintorería).
-- El prototipo se recorrió entero en Chrome (28 controles, sin errores de JavaScript) y se revisó a 320, 375 y 1366 px.
+- El esquema se ejecutó en Postgres (PGlite) imitando Supabase y pasó 39 controles: códigos, días hábiles, avisos, saldo, reglas de acceso y el flujo completo (anotar, alquilar con alta nueva, choque de fechas, ajuste, entrega, devolución, tintorería).
+- El prototipo se recorrió entero en Chrome (29 controles, sin errores de JavaScript) y se revisó a 320, 375 y 1366 px.
 
 ## Próximos pasos
 1. Mostrarles el prototipo a María y Nazarena y ajustar los textos de los mensajes.
@@ -70,7 +70,9 @@ En modo prueba WhatsApp se abre **sin número**, para no escribirle por error a 
 4. Pasar las reservas de Cal.com a la tabla `pruebas` con un webhook. Hay que confirmar si el plan gratis lo permite.
 5. Pantallas siguientes: Ficha de prenda, Inventario y Agenda de otros días (ver el mapa).
 
-## Preguntas para María y Nazarena
-- ¿Reservan una prenda que hoy está alquilada para una fecha más adelante? El sistema lo permite si las fechas no se pisan.
-- ¿La devolución es siempre el lunes después de la fiesta, y el retiro el día hábil anterior?
-- ¿La seña es obligatoria para apartar la prenda?
+## Respuestas de María y Nazarena (06/12/2026)
+- **Reservar una prenda que hoy está alquilada para una fecha más adelante:** sí. El sistema lo permite si las fechas no se pisan (contando los días de tintorería).
+- **Fechas:** el retiro generalmente es antes de la fiesta, pero puede haber excepciones; por eso el formulario propone el día hábil anterior y la fecha se puede cambiar a mano. La devolución es el lunes siguiente a la fiesta.
+- **Seña:** es obligatoria para apartar la prenda. La pantalla no deja guardar el alquiler sin precio ni seña, y la base de datos (`crear_alquiler`) lo rechaza también.
+
+Sigue abierto: el monto de la seña (fijo o un porcentaje del precio).

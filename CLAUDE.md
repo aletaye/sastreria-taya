@@ -7,9 +7,9 @@ Proyecto de práctica de Ale para aprender a construir y publicar un sitio desde
 
 ## Cómo trabaja el local (informado el 22/11/2026)
 - **Pruebas:** hasta 4 clientes por hora (2 probadores, turnos de 30 minutos).
-- **Pagos:** el día de la prueba se cobra una seña; el pago total se hace al retirar la prenda. Monto de la seña: a confirmar.
+- **Pagos:** el día de la prueba se cobra una seña, obligatoria para apartar la prenda (confirmado 06/12/2026); el pago total se hace al retirar la prenda. Monto de la seña: a confirmar.
 - **Prendas para entregar:** hoy llevan una etiqueta de papel escrita a mano con nombre y apellido del cliente, día en que la retira y arreglos a realizar. Esos tres datos van en la etiqueta adhesiva impresa y en la ficha de la prenda.
-- **Devoluciones:** generalmente los lunes.
+- **Retiros y devoluciones:** el retiro generalmente es el día hábil antes de la fiesta, con excepciones; la devolución es el lunes siguiente (confirmado 06/12/2026). Se puede reservar una prenda que hoy está alquilada para otra fecha si no se pisan.
 - **Tintorería:** generalmente 2 días; la prenda queda disponible de nuevo a partir del martes. Son los valores por defecto de la configuración (días de bloqueo).
 - **Los vestidos no tienen etiqueta** (de tela, de talle o de cuidados): se evalúa coserles una grifa con logo y código (ver "Identificación de prendas").
 - Dueñas: María José Taya y su hija Nazarena Delgado. El nombre viene de la sastrería de Miguel Taya (padre de María), que hacía trajes de hombre en el mismo local.

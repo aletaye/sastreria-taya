@@ -456,13 +456,15 @@
     if (!borrador.items.length) return error("Agregá al menos una prenda.", "al-codigo");
     if (!retiro || !devolucion) return error("Faltan las fechas de retiro y devolución.", retiro ? "al-devolucion" : "al-retiro");
     if (devolucion < retiro) return error("La devolución no puede ser antes del retiro.", "al-devolucion");
-    if (sena > precio) return error("La seña no puede ser mayor que el precio.", "al-sena");
     // Igual que crear_alquiler: la prenda no puede estar comprometida en fechas que se pisan (contando tintorería).
     for (const it of borrador.items.filter((i) => i.prenda)) {
       const p = prenda(it.prenda);
       const choca = compromisos(p).find((a) => retiro <= T.iso(T.sumarDias(fecha(a.devolucion), DIAS_TINTORERIA)) && a.retiro <= devolucion);
       if (choca) return error("La prenda " + T.verCodigo(p.codigo) + " ya está alquilada a " + nombreCompleto(clienta(choca.clienta)) + " en esas fechas.");
     }
+    if (!precio) return error("Falta el precio total.", "al-precio");
+    if (!sena) return error("Falta la seña: es obligatoria para apartar la prenda.", "al-sena");
+    if (sena > precio) return error("La seña no puede ser mayor que el precio.", "al-sena");
 
     const t = borrador.prueba;
     const items = borrador.items.map((it) => {
@@ -479,7 +481,7 @@
     });
     const conAjustes = items.some((i) => i.arreglos);
     const a = { id: nuevoId("a"), clienta: t.clienta, prueba: t.id, items, estado: conAjustes ? "reservado" : "listo",
-      retiro, devolucion, precio, evento: $("al-evento").value || null, pagos: sena ? [{ monto: sena, tipo: "sena", medio: $("al-medio").value }] : [] };
+      retiro, devolucion, precio, evento: $("al-evento").value || null, pagos: [{ monto: sena, tipo: "sena", medio: $("al-medio").value }] };
     datos.alquileres.push(a);
     t.estado = "vino";
     if (!conAjustes) datos.avisos.push({ tipo: "prenda_lista", referencia: a.id, clienta: a.clienta, paraDia: "", quien, hora: horaAhora(), estado: "omitido", texto: "Sin ajustes" });
