@@ -95,7 +95,10 @@
     </section>
 
     <section class="bloque retiros" id="retiros" aria-labelledby="retiros-titulo">
-      <h2 id="retiros-titulo">Retiros</h2>
+      <div class="bloque__cabeza">
+        <h2 id="retiros-titulo">Retiros</h2>
+        <p class="ayuda ayuda--chica">Lo que está pronto para entregar: hoy y próximos días.</p>
+      </div>
       <ul class="filas" id="lista-retiros" role="list"></ul>
     </section>
 
@@ -107,7 +110,7 @@
     <section class="bloque trastienda" id="trastienda" aria-labelledby="trastienda-titulo">
       <div class="bloque__cabeza">
         <h2 id="trastienda-titulo">Trastienda</h2>
-        <p class="ayuda ayuda--chica">Prendas apartadas para ajustar y entregar</p>
+        <p class="ayuda ayuda--chica">Ajustes pendientes. Al terminarlos, pasa a Retiros.</p>
       </div>
       <ul class="filas" id="lista-trastienda" role="list"></ul>
     </section>
@@ -289,7 +292,7 @@
       <p class="hoja__error" id="al-error" role="alert"></p>
     </div>
     <div class="hoja__pie">
-      <button type="submit" class="boton boton--oscuro boton--ancho" id="al-guardar">Guardar y pasar a la trastienda</button>
+      <button type="submit" class="boton boton--oscuro boton--ancho" id="al-guardar">Guardar alquiler</button>
     </div>
   </form>
 </dialog>

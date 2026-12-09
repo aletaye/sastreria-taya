@@ -528,7 +528,7 @@ end $$;
 
 -- Entregar: el alquiler pasa a "retirado", las prendas a "alquilada" y, si se cobró, se registra el saldo.
 -- Cambiar el día de retiro antes de la entrega (09/12/2026). Sirve para "Retira hoy": la clienta viene antes de lo
--- agendado. Para adelantarlo, cada prenda tiene que estar en el local (no afuera con otra clienta ni en tintorería)
+-- agendado. Para adelantarlo, el alquiler tiene que estar listo (sin ajustes pendientes), cada prenda tiene que estar en el local (no afuera con otra clienta ni en tintorería)
 -- y no chocar con otro alquiler en las fechas nuevas. También sirve para volver a la fecha anterior.
 create or replace function public.cambiar_retiro(p_alquiler uuid, p_fecha date)
 returns void language plpgsql set search_path = public as $$
@@ -541,6 +541,7 @@ begin
   if p_fecha < hoy_uy() then raise exception 'El retiro no puede ser antes de hoy'; end if;
   if p_fecha > a.fecha_devolucion then raise exception 'El retiro no puede ser después de la devolución'; end if;
   if p_fecha < a.fecha_retiro then
+    if a.estado = 'reservado' then raise exception 'Tiene ajustes pendientes: no se puede adelantar el retiro'; end if;
     select p.codigo into v_codigo from alquiler_prendas ap join prendas p on p.id = ap.prenda_id
     where ap.alquiler_id = p_alquiler and not p.generico and p.estado in ('alquilada', 'tintoreria') limit 1;
     if v_codigo is not null then raise exception 'La prenda % todavía no está en el local', v_codigo; end if;
@@ -559,8 +560,12 @@ create or replace function public.entregar_alquiler(p_alquiler uuid, p_cobrar_sa
 returns void language plpgsql set search_path = public as $$
 declare v_saldo int;
 begin
+  -- Solo se entrega lo que está pronto (09/12/2026): con ajustes pendientes sigue en la trastienda.
+  if (select estado from alquileres where id = p_alquiler) = 'reservado' then
+    raise exception 'Tiene ajustes pendientes: primero hay que terminarlos';
+  end if;
   update alquileres set estado = 'retirado', retirado_en = now()
-  where id = p_alquiler and estado in ('reservado', 'listo');
+  where id = p_alquiler and estado = 'listo';
   if not found then raise exception 'Ese alquiler no está para entregar'; end if;
   update prendas set estado = 'alquilada'
   where id in (select prenda_id from alquiler_prendas where alquiler_id = p_alquiler) and not generico;

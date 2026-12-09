@@ -193,6 +193,8 @@ button, .boton, summary, .segmento { user-select: none; -webkit-user-select: non
 .cumple__fila { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px; }
 .cumple__fila select { min-width: 0; }
 /* Quién usa la prenda cuando el alquiler es de un adulto (un menor) */
+.filas__sub { display: grid; gap: 2px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--linea); }
+.filas__sub h3 { margin: 0; font-size: 17px; font-weight: 600; }
 .fila__usa { font-size: 15px; color: var(--tinta-suave); overflow-wrap: anywhere; }
 
 /* Fotos */

@@ -206,7 +206,7 @@
         const cumple = avisoCumple(c, t.fecha);
         let acciones;
         if (alq) {
-          acciones = `<p class="lugar__hecho">Alquiló · ${alq.items.length === 1 ? "1 prenda" : alq.items.length + " prendas"}${alq.estado === "retirado" ? " · ya retiró" : " en la trastienda"}</p>`;
+          acciones = `<p class="lugar__hecho">Alquiló · ${alq.items.length === 1 ? "1 prenda" : alq.items.length + " prendas"}${alq.estado === "retirado" ? " · ya retiró" : alq.estado === "listo" ? " · pronto en Retiros" : " · en la trastienda (ajustes)"}</p>`;
           if (["reservado", "listo"].includes(alq.estado)) acciones += `<button type="button" class="boton boton--borde boton--chico" data-agregar="${alq.id}">Agregar prenda</button>`;
         }
         else acciones = `<div class="segmento" role="group" aria-label="¿Vino ${esc(c.nombre)}?">
@@ -322,7 +322,7 @@
     llenarCumple("al-cumple-dia", "al-cumple-mes", cl);
     $("al-cumple-titulo").firstChild.textContent = "Cumpleaños de " + cl.nombre + " ";
     $("al-suma").hidden = nuevo;
-    $("al-guardar").textContent = nuevo ? "Guardar y pasar a la trastienda" : "Agregar al alquiler";
+    $("al-guardar").textContent = nuevo ? "Guardar alquiler" : "Agregar al alquiler";
     $("al-codigo-error").textContent = "";
     $("al-error").textContent = "";
     $("al-nueva").hidden = true;
@@ -549,7 +549,7 @@
       t.estado = "vino";
       if (!conAjustes) datos.avisos.push({ tipo: "prenda_lista", referencia: a.id, clienta: a.clienta, paraDia: "", quien, hora: horaAhora(), estado: "omitido", texto: "Sin ajustes" });
       guardar(); dlgAlq.close(); pintarTodo();
-      avisar("Alquiler guardado. Las prendas están en la trastienda.");
+      avisar(conAjustes ? "Alquiler guardado. Las prendas están en la trastienda para los ajustes." : "Alquiler guardado. Sin ajustes: está pronto en Retiros.");
     } else {
       // Igual que agregar_prendas: suma las prendas y, si alguna trae ajustes, el alquiler vuelve a "esperando ajustes".
       const a = borrador.alquiler;
@@ -659,33 +659,45 @@
       <p><strong>${esc(nombreCompleto(c))}</strong> <span class="tel">${esc(T.celularLocal(c.celular))}</span></p>${extra || ""}
     </div>${a && a.usaNombre ? `<p class="fila__usa">Lo usa: ${esc(a.usaNombre)}</p>` : ""}`;
 
+  // Retiros = el perchero de lo que está pronto (sin ajustes pendientes): primero lo de hoy, después los próximos días.
+  // Lo que tiene ajustes pendientes está en la Trastienda, aunque se retire hoy.
+  function filaRetiroHoy(a) {
+    const c = clienta(a.clienta);
+    if (a.retiradoHoy) {
+      return `<li class="fila fila--hecha" data-id="${a.id}">${cabezaFila(c, "", a)}
+        <ul class="fila__prendas" role="list">${lineasPrendas(a, false)}</ul>
+        <div class="fila__pie"><p>Entregado a las ${a.retiradoHoy.hora}${a.retiradoHoy.cobro ? " · cobrado " + T.pesos.format(a.retiradoHoy.cobro) : ""}</p>
+        <button type="button" class="boton boton--texto" data-deshacer-retiro>Deshacer</button></div></li>`;
+    }
+    const s = saldo(a);
+    const botones = s > 0
+      ? `<button type="button" class="boton boton--oscuro" data-entregar="cobrar">Cobré y entregué</button>
+         <button type="button" class="boton boton--borde" data-entregar="sin">Entregar sin cobrar</button>`
+      : `<button type="button" class="boton boton--oscuro" data-entregar="sin">Entregado</button>`;
+    return `<li class="fila" data-id="${a.id}">${cabezaFila(c, a.retiro < HOY ? `<span class="alerta alerta--fuerte">No vino a retirar (era ${esc(T.diaCorto.format(fecha(a.retiro)))})</span>` : "", a)}
+      <ul class="fila__prendas" role="list">${lineasPrendas(a, true, true)}</ul>
+      ${a.retiroAgendado ? `<div class="fila__pie"><p class="fila__cuando">Adelantado: era ${esc(T.cuando(fecha(a.retiroAgendado), DIA))}</p>
+        <button type="button" class="boton boton--texto" data-volver-fecha>Volver a esa fecha</button></div>` : ""}
+      <div class="fila__pie"><p class="saldo">${s > 0 ? "Saldo a cobrar: <b>" + T.pesos.format(s) + "</b>" : "Pagado"}</p>${botonAgregar(a)}</div>
+      ${regaloHtml(a)}
+      <div class="fila__acciones">${botones}</div></li>`;
+  }
+  function filaRetiroProximo(a) {
+    return `<li class="fila" data-id="${a.id}">${cabezaFila(clienta(a.clienta), '<span class="estado estado--listo">Lista para retirar</span>', a)}
+      <p class="fila__cuando">Retira ${esc(T.cuando(fecha(a.retiro), DIA))}${a.evento ? " · " + esc(a.evento) : ""}</p>
+      <ul class="fila__prendas" role="list">${lineasPrendas(a, true, true)}</ul>
+      ${regaloHtml(a)}
+      <div class="fila__pie">${botonAgregar(a)}<button type="button" class="boton boton--oscuro boton--chico" data-adelantar>Retira hoy</button></div></li>`;
+  }
   function pintarRetiros() {
-    // Los de hoy y los que no vinieron a retirar en su día (siguen esperando).
-    const lista = datos.alquileres.filter((a) => (a.retiro <= HOY && ["reservado", "listo"].includes(a.estado)) || a.retiradoHoy)
+    const hoy = datos.alquileres.filter((a) => (a.estado === "listo" && a.retiro <= HOY) || a.retiradoHoy)
       .sort((x, y) => x.retiro.localeCompare(y.retiro));
-    $("lista-retiros").innerHTML = lista.length ? lista.map((a) => {
-      const c = clienta(a.clienta);
-      if (a.retiradoHoy) {
-        return `<li class="fila fila--hecha" data-id="${a.id}">${cabezaFila(c, "", a)}
-          <ul class="fila__prendas" role="list">${lineasPrendas(a, false)}</ul>
-          <div class="fila__pie"><p>Entregado a las ${a.retiradoHoy.hora}${a.retiradoHoy.cobro ? " · cobrado " + T.pesos.format(a.retiradoHoy.cobro) : ""}</p>
-          <button type="button" class="boton boton--texto" data-deshacer-retiro>Deshacer</button></div></li>`;
-      }
-      const s = saldo(a);
-      const botones = s > 0
-        ? `<button type="button" class="boton boton--oscuro" data-entregar="cobrar">Cobré y entregué</button>
-           <button type="button" class="boton boton--borde" data-entregar="sin">Entregar sin cobrar</button>`
-        : `<button type="button" class="boton boton--oscuro" data-entregar="sin">Entregado</button>`;
-      return `<li class="fila" data-id="${a.id}">${cabezaFila(c, (a.retiro < HOY ? `<span class="alerta alerta--fuerte">No vino a retirar (era ${esc(T.diaCorto.format(fecha(a.retiro)))})</span>` : "")
-          + (a.estado === "reservado" ? '<span class="alerta">Ajustes sin terminar</span>' : ""), a)}
-        <ul class="fila__prendas" role="list">${lineasPrendas(a, true)}</ul>
-        ${a.retiroAgendado ? `<div class="fila__pie"><p class="fila__cuando">Adelantado: era ${esc(T.cuando(fecha(a.retiroAgendado), DIA))}</p>
-          <button type="button" class="boton boton--texto" data-volver-fecha>Volver a esa fecha</button></div>` : ""}
-        <div class="fila__pie"><p class="saldo">${s > 0 ? "Saldo a cobrar: <b>" + T.pesos.format(s) + "</b>" : "Pagado"}</p>${botonAgregar(a)}</div>
-        ${regaloHtml(a)}
-        <div class="fila__acciones">${botones}</div></li>`;
-    }).join("") : '<li class="vacio">No hay retiros para hoy.</li>';
-    $("n-retiros").textContent = lista.filter((a) => !a.retiradoHoy).length || "";
+    const proximos = datos.alquileres.filter((a) => a.estado === "listo" && a.retiro > HOY && !a.retiradoHoy)
+      .sort((x, y) => x.retiro.localeCompare(y.retiro));
+    $("lista-retiros").innerHTML = (hoy.length ? hoy.map(filaRetiroHoy).join("") : '<li class="vacio">No hay retiros para hoy.</li>')
+      + (proximos.length ? `<li class="filas__sub"><h3>Próximos días</h3><p class="ayuda ayuda--chica">Ya están prontas. Si viene antes, tocá «Retira hoy».</p></li>`
+        + proximos.map(filaRetiroProximo).join("") : "");
+    $("n-retiros").textContent = hoy.filter((a) => !a.retiradoHoy).length || "";
   }
   $("lista-retiros").addEventListener("click", (e) => {
     const fila = e.target.closest(".fila");
@@ -704,7 +716,7 @@
       a.retiro = a.retiroAgendado;
       delete a.retiroAgendado;
       guardar(); pintarTodo();
-      avisar("Vuelve a retirar " + T.cuando(fecha(a.retiro), DIA) + ". Sigue en la Trastienda.");
+      avisar("Vuelve a retirar " + T.cuando(fecha(a.retiro), DIA) + ": pasó a Próximos días.");
     }
     if (e.target.closest("[data-deshacer-retiro]")) {
       a.pagos = a.pagos.filter((p) => !p.hoy);
@@ -764,28 +776,25 @@
   });
 
   function pintarTrastienda() {
-    const lista = datos.alquileres.filter((a) => ["reservado", "listo"].includes(a.estado)).sort((x, y) => x.retiro.localeCompare(y.retiro));
+    // Trastienda = el perchero de los ajustes pendientes (cualquier fecha). Al terminar los ajustes, pasa a Retiros.
+    const lista = datos.alquileres.filter((a) => a.estado === "reservado").sort((x, y) => x.retiro.localeCompare(y.retiro));
     $("lista-trastienda").innerHTML = lista.length ? lista.map((a) => {
       const c = clienta(a.clienta);
-      const estado = a.estado === "listo" ? '<span class="estado estado--listo">Lista para retirar</span>' : '<span class="alerta">Esperando ajustes</span>';
-      // Retiros muestra solo los de hoy: se aclara cuándo pasa, y si viene antes se adelanta con "Retira hoy".
-      const hoy = a.retiro <= HOY;
-      const cuando = a.retiro === HOY ? "Retira hoy: ya está en Retiros"
-        : hoy ? "No vino a retirar el " + T.diaCorto.format(fecha(a.retiro)) + ": sigue en Retiros"
-        : "Retira " + T.cuando(fecha(a.retiro), DIA) + " · ese día pasa a Retiros";
-      return `<li class="fila" data-id="${a.id}">${cabezaFila(c, estado, a)}
-        <p class="fila__cuando">${esc(cuando)}${a.evento ? " · " + esc(a.evento) : ""}</p>
+      // Lo urgente se marca: retira hoy, o ya tendría que haber retirado.
+      const urgencia = a.retiro < HOY ? `<span class="alerta alerta--fuerte">Atrasado: era para el ${esc(T.diaCorto.format(fecha(a.retiro)))}</span>`
+        : a.retiro === HOY ? '<span class="alerta alerta--fuerte">Urgente: retira hoy</span>' : "";
+      return `<li class="fila" data-id="${a.id}">${cabezaFila(c, urgencia, a)}
+        <p class="fila__cuando">Retira ${esc(T.cuando(fecha(a.retiro), DIA))}${a.evento ? " · " + esc(a.evento) : ""}</p>
         <ul class="fila__prendas" role="list">${lineasPrendas(a, true, true)}</ul>
         ${regaloHtml(a)}
-        <div class="fila__pie">${botonAgregar(a)}${hoy
-          ? '<a class="boton boton--borde boton--chico" href="#retiros">Ir a Retiros</a>'
-          : '<button type="button" class="boton boton--oscuro boton--chico" data-adelantar>Retira hoy</button>'}</div></li>`;
-    }).join("") : '<li class="vacio">No hay prendas en la trastienda.</li>';
+        <div class="fila__pie">${botonAgregar(a)}</div></li>`;
+    }).join("") : '<li class="vacio">No hay prendas con ajustes pendientes.</li>';
     $("n-trastienda").textContent = lista.length || "";
   }
   // "Retira hoy": la clienta viene antes de lo agendado. Igual que cambiar_retiro: las prendas tienen que estar
   // en el local y no chocar con otro alquiler en las fechas nuevas.
   function adelantarRetiro(a) {
+    if (a.estado !== "listo") return "Todavía tiene ajustes pendientes: está en la Trastienda.";
     for (const i of a.items) {
       const p = prenda(i.prenda);
       if (p.generico) continue;
@@ -797,16 +806,19 @@
     a.retiro = HOY;
     return "";
   }
-  $("lista-trastienda").addEventListener("click", (e) => {
+  $("lista-retiros").addEventListener("click", (e) => {
     if (e.target.closest("[data-adelantar]")) {
       const a = datos.alquileres.find((x) => x.id === e.target.closest(".fila").dataset.id);
       const problema = adelantarRetiro(a);
       if (problema) return avisar(problema);
       guardar(); pintarTodo();
-      avisar(clienta(a.clienta).nombre + " retira hoy: pasó a Retiros.");
+      avisar(clienta(a.clienta).nombre + " retira hoy: pasó arriba, a los retiros de hoy.");
       $("lista-retiros").querySelector(`[data-id="${a.id}"] button`)?.focus();
       return;
     }
+  });
+  // "Ajuste hecho": en la Trastienda. Con el último ajuste el alquiler pasa a Retiros (y desmarcarlo en Retiros lo devuelve).
+  document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-ajuste]");
     if (!b) return;
     const a = datos.alquileres.find((x) => x.id === b.closest(".fila").dataset.id);
@@ -816,8 +828,9 @@
     const antes = a.estado;
     a.estado = a.items.some((i) => i.arreglos && !i.hechos) ? "reservado" : "listo";
     guardar(); pintarTodo();
-    $("lista-trastienda").querySelector(`[data-id="${a.id}"] [data-ajuste="${it.prenda}"]`)?.focus();
-    if (antes === "reservado" && a.estado === "listo") avisar("Todo listo. Tenés un mensaje para avisarle a " + clienta(a.clienta).nombre + ".");
+    document.querySelector(`.fila[data-id="${a.id}"] [data-ajuste="${it.prenda}"]`)?.focus();
+    if (antes === "reservado" && a.estado === "listo") avisar("Todo listo: pasó a Retiros. Tenés un mensaje para avisarle a " + clienta(a.clienta).nombre + ".");
+    if (antes === "listo" && a.estado === "reservado") avisar("Volvió a la Trastienda: tiene un ajuste pendiente.");
   });
 
   function pintarTintoreria() {
