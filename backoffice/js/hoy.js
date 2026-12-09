@@ -415,7 +415,10 @@
     }
     if (e.target.closest("[data-etiqueta-borrador]")) {
       const { retiro } = fechasBorrador();
+      // Numeración: al agregar, las prendas nuevas siguen a las que ya tiene el alquiler.
+      const yaTiene = borrador.modo === "nuevo" ? 0 : borrador.alquiler.items.length;
       mostrarEtiqueta({ clienta: clienta(borrador.clienta), retiro, prenda: datosDeItem(it), arreglos: it.arreglos,
+        numero: yaTiene + Number(li.dataset.i) + 1, total: yaTiene + borrador.items.length,
         evento: borrador.modo === "nuevo" ? $("al-evento").value : borrador.alquiler.evento,
         usa: borrador.modo === "nuevo" ? $("al-usa").value.trim() : borrador.alquiler.usaNombre });
     }
@@ -548,7 +551,9 @@
       a.precio += leerPesos("al-suma-precio");
       if (items.some((i) => i.arreglos)) a.estado = "reservado";
       guardar(); dlgAlq.close(); pintarTodo();
-      avisar((items.length === 1 ? "Prenda agregada" : items.length + " prendas agregadas") + " al alquiler de " + clienta(a.clienta).nombre + ".");
+      // Las etiquetas que ya estaban dicen "de N" con el total anterior: hay que reimprimirlas.
+      avisar((items.length === 1 ? "Prenda agregada" : items.length + " prendas agregadas") + " al alquiler de " + clienta(a.clienta).nombre + "."
+        + " Ahora son " + a.items.length + ": reimprimí las etiquetas desde la Trastienda.");
     }
   });
 
@@ -567,6 +572,7 @@
       <p class="etq__nombre">${esc(nombreCompleto(e.clienta))}</p>
       ${e.usa ? `<p class="etq__usa">Lo usa: ${esc(e.usa)}</p>` : ""}
       <p class="etq__retira"><span>Retira</span> ${esc(diaEtiqueta(e.retiro))}</p>
+      ${e.total > 1 ? `<p class="etq__parte">Prenda ${e.numero} de ${e.total}</p>` : ""}
       ${e.arreglos && e.arreglos.trim()
         ? `<div class="etq__ajustes"><b>Ajustes</b> ${esc(e.arreglos.trim())}</div>`
         : '<p class="etq__sin">Sin ajustes</p>'}
@@ -596,7 +602,8 @@
     const [aId, pId] = b.dataset.etiqueta.split("|");
     const a = datos.alquileres.find((x) => x.id === aId);
     const it = a.items.find((i) => i.prenda === pId);
-    mostrarEtiqueta({ clienta: clienta(a.clienta), retiro: a.retiro, prenda: prenda(pId), arreglos: it.arreglos, evento: a.evento, usa: a.usaNombre });
+    mostrarEtiqueta({ clienta: clienta(a.clienta), retiro: a.retiro, prenda: prenda(pId), arreglos: it.arreglos, evento: a.evento, usa: a.usaNombre,
+      numero: a.items.indexOf(it) + 1, total: a.items.length });
   });
 
   // ══════════════ Retiros, devoluciones, trastienda y tintorería ══════════════
@@ -842,4 +849,50 @@
     pintarTintoreria();
   }
   pintarTodo();
+
+  // ══════════════ Barra de secciones: marca dónde está parada ══════════════
+  // Con listas largas en el celular, la sección actual queda resaltada en la barra de arriba (que siempre está a la vista).
+  const barra = document.querySelector(".barra");
+  const atajos = [...document.querySelectorAll(".atajos a")];
+  const secciones = atajos.map((a) => document.getElementById(a.hash.slice(1)));
+  // Al tocar un atajo, esa sección queda marcada hasta que la persona se mueve por la página
+  // (la última sección no siempre puede subir hasta la barra, porque la página se termina).
+  let forzada = null;
+  function marcarSeccion(i) {
+    atajos.forEach((a, j) => { if (j === i) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current"); });
+    // Si la barra está corrida (celular), se desliza para que el botón marcado se vea entero.
+    const nav = atajos[i].parentElement, b = atajos[i];
+    if (b.offsetLeft < nav.scrollLeft || b.offsetLeft + b.offsetWidth > nav.scrollLeft + nav.clientWidth) {
+      nav.scrollLeft = b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2;
+    }
+  }
+  function seccionActual() {
+    if (forzada !== null) return forzada;
+    const linea = barra.getBoundingClientRect().bottom + 24;
+    const tops = secciones.map((s) => s.getBoundingClientRect().top);
+    // Al final de la página: la última sección que se ve (la de más abajo).
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) {
+      let mejor = 0;
+      tops.forEach((t, i) => { if (t < innerHeight && t > tops[mejor]) mejor = i; });
+      return mejor;
+    }
+    // Si no, la sección cuyo comienzo pasó la barra más recientemente (sirve también con dos columnas en la compu).
+    let actual = 0, mejorTop = -Infinity;
+    tops.forEach((t, i) => { if (t <= linea && t > mejorTop) { mejorTop = t; actual = i; } });
+    return actual;
+  }
+  let pendiente = false;
+  const actualizar = () => { pendiente = false; marcarSeccion(seccionActual()); };
+  const pedir = () => { if (!pendiente) { pendiente = true; requestAnimationFrame(actualizar); } };
+  addEventListener("scroll", pedir, { passive: true });
+  addEventListener("resize", pedir);
+  const soltar = () => { if (forzada !== null) { forzada = null; pedir(); } };
+  // Se suelta al desplazarse a mano: rueda del mouse, arrastrar el dedo o teclas de desplazamiento (no al tocar un botón ni al escribir).
+  for (const ev of ["wheel", "touchmove"]) addEventListener(ev, soltar, { passive: true });
+  addEventListener("keydown", (e) => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(e.key)) soltar();
+  });
+  atajos.forEach((a, i) => a.addEventListener("click", () => { forzada = i; marcarSeccion(i); }));
+  actualizar();
 })();

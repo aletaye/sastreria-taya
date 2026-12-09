@@ -56,6 +56,7 @@ Además: en Retiros, "Cobré y entregué" o "Entregar sin cobrar" (`entregar_alq
 1. **Mensaje de agradecimiento:** el mismo día en que la clienta devuelve, aparece en Mensajes "Gracias por elegirnos": *"Hola {nombre}, te escribe {quien}, de Sastrería Taya. Gracias por elegirnos para vestirte en un gran momento. Esperamos que lo hayas disfrutado. ¡Te esperamos cuando quieras!"* Se puede editar antes de mandar. Si se deshace la devolución, desaparece. Plantilla `agradecimiento`.
 2. **Cumpleaños (opcional, día y mes, sin año):** se pide al anotar la prueba en el local y en el alquiler (viene cargado si ya se sabe). Si cumple en los próximos 30 días de la prueba o cumplió en la última semana, la prueba lo avisa ("Cumple el 13/12 (en 5 días) · ofrecé una atención"). Solo se ve en pantalla; mandarle una promo por WhatsApp necesita su consentimiento (`acepta_promos`). Columnas `clientas.cumple_dia` y `cumple_mes` (ya existían; ahora se controla que estén los dos y que la fecha exista), funciones `dias_al_cumple` y `cumple_cerca`. Hay que incluirlo en la política de privacidad.
 3. **Menores:** el menor no se da de alta. Todo se tramita con la ficha del adulto responsable: el alquiler es suyo (firma, paga y recibe los mensajes). En el alquiler se anota, opcional, quién usa la prenda ("Lo usa: Tomás (8 años)"); se ve en Retiros, Devoluciones, Trastienda, la etiqueta y Clientas. Columna `alquileres.usa_nombre`. Así no hace falta repetir celulares.
+4. **Etiqueta "Prenda 1 de 3" (09/12/2026):** si el alquiler tiene más de una prenda o accesorio, cada etiqueta lo dice en un recuadro negro ("PRENDA 2 DE 3"), para que en la trastienda se sepa que hay que juntar todo para la entrega. Con una sola prenda no aparece. Si después se agregan prendas, la pantalla avisa que hay que reimprimir las etiquetas anteriores desde la Trastienda (el total cambió).
 
 ## Qué avisar cada día (vista `avisos_de_hoy`)
 | Mensaje | Cuándo aparece |
@@ -75,11 +76,13 @@ Además: en Retiros, "Cobré y entregué" o "Entregar sin cobrar" (`entregar_alq
 4. **Retiros:** prendas con sus ajustes (y aviso si no están terminados) y el saldo a cobrar.
 5. **Devoluciones:** las atrasadas primero.
 
+La barra de arriba (Mensajes, Pruebas, Retiros…) queda siempre a la vista y **marca en oscuro la sección donde está parada** (09/12/2026), para no perderse con listas largas en el celular. Al tocar un botón queda marcado; al desplazarse, la marca sigue la posición. En el celular la barra se corre sola para que el botón marcado se vea entero.
+
 En modo prueba WhatsApp se abre **sin número**, para no escribirle por error a un número real.
 
 ## Pruebas hechas
 - El esquema se ejecutó en Postgres (PGlite) imitando Supabase y pasó 66 controles: códigos por área, días hábiles, avisos, saldo, reglas de acceso y el flujo completo (anotar con cumpleaños, alquilar con alta nueva por número de grifa y quién la usa, código repetido, regalo, agregar prendas antes y después de la entrega, choque de fechas, ajuste, entrega, devolución, agradecimiento, tintorería) y el cálculo del cumpleaños (cambio de año, 29 de febrero, fechas imposibles).
-- El prototipo se recorrió entero en Chrome (66 controles en Hoy e Inventario, sin errores de JavaScript) y se revisó a 320, 375 y 1366 px.
+- El prototipo se recorrió entero en Chrome (82 controles en Hoy e Inventario, sin errores de JavaScript) y se revisó a 320, 375 y 1366 px.
 
 ## Próximos pasos
 1. Mostrarles el prototipo a María y Nazarena y ajustar los textos de los mensajes.

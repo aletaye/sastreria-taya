@@ -275,6 +275,9 @@ button, .boton, summary, .segmento { user-select: none; -webkit-user-select: non
 .etq__ajustes { padding: 1.5mm; border: 0.6mm solid #d40000; color: #d40000; font-size: 10pt; font-weight: 600; overflow-wrap: anywhere; }
 .etq__ajustes b { display: block; font-size: 8pt; letter-spacing: 0.1em; text-transform: uppercase; }
 .etq__sin { font-size: 8pt; }
+/* "Prenda 1 de 3": el alquiler tiene más cosas para preparar */
+.etq__parte { justify-self: start; padding: 0.6mm 2mm; background: #000; color: #fff; font-size: 11pt; font-weight: 700;
+  letter-spacing: 0.04em; text-transform: uppercase; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 .etq__usa { font-size: 9pt; font-weight: 600; overflow-wrap: anywhere; }
 .etq__prenda { padding-top: 1mm; border-top: 0.3mm solid #000; font-size: 8pt; overflow-wrap: anywhere; }
 .etq__codigo { display: block; font-size: 14pt; font-weight: 700; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
@@ -282,8 +285,9 @@ button, .boton, summary, .segmento { user-select: none; -webkit-user-select: non
 
 /* ── Inventario ── */
 .inv { display: grid; gap: 16px; padding-block: 12px calc(32px + env(safe-area-inset-bottom, 0px)); }
-.atajos a[aria-current="page"] { background: var(--tinta); color: var(--crema-claro); }
-.atajos a[aria-current="page"] .cuenta { background: var(--crema-claro); color: var(--tinta); }
+/* La sección donde está parada (Hoy) o la vista elegida (Inventario): siempre a la vista en la barra */
+.atajos a[aria-current] { background: var(--tinta); color: var(--crema-claro); }
+.atajos a[aria-current] .cuenta { background: var(--crema-claro); color: var(--tinta); }
 .inv-busca { display: grid; gap: 8px; }
 .inv-areas { display: flex; flex-wrap: wrap; gap: 6px; }
 .inv-areas button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--tinta-suave);
@@ -316,7 +320,7 @@ button, .boton, summary, .segmento { user-select: none; -webkit-user-select: non
   .boton--oscuro:hover { background: #000; }
   .boton--borde:hover:not([aria-pressed="true"]) { background: var(--crema); }
   .boton--texto:hover { color: var(--tinta); }
-  .atajos a:hover { background: var(--linea); }
+  .atajos a:not([aria-current]):hover { background: var(--linea); }
   .segmento button:hover:not([aria-pressed="true"]) { background: var(--crema); }
 }
 
