@@ -127,6 +127,7 @@ button, .boton, summary, .segmento { user-select: none; -webkit-user-select: non
 .etiqueta--prenda_lista { background: var(--menta); }
 .etiqueta--recordatorio_devolucion { background: var(--mostaza); }
 .etiqueta--devolucion_atrasada { background: var(--bordo); color: var(--crema-claro); }
+.etiqueta--agradecimiento { border: 1px solid var(--bordo); color: var(--bordo); }
 
 .mandados summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--tinta-suave); }
 .mandados ul { display: grid; gap: 4px; }
@@ -184,6 +185,14 @@ button, .boton, summary, .segmento { user-select: none; -webkit-user-select: non
 .lugar__marcas { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .lugar__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .lugar__hecho { font-size: 14px; font-weight: 600; color: var(--esmeralda); }
+/* Cumpleaños cerca de la prueba: para ofrecer una atención */
+.cumple-aviso { display: block; margin-top: 4px; font-size: 14px; font-weight: 600; color: var(--bordo); overflow-wrap: anywhere; }
+.cumple { margin: 0; padding: 0; border: 0; min-width: 0; }
+.cumple legend { padding: 0; margin-bottom: 4px; font-weight: 500; font-size: 15px; }
+.cumple__fila { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px; }
+.cumple__fila select { min-width: 0; }
+/* Quién usa la prenda cuando el alquiler es de un adulto (un menor) */
+.fila__usa { font-size: 15px; color: var(--tinta-suave); overflow-wrap: anywhere; }
 
 /* Fotos */
 .mini, .al-prenda__foto, .ficha__foto { flex-shrink: 0; object-fit: cover; border-radius: 6px; background: var(--crema); }
@@ -237,6 +246,62 @@ button, .boton, summary, .segmento { user-select: none; -webkit-user-select: non
 .al-prenda__nota { font-size: 14px; color: var(--bordo); }
 .al-prenda .boton--texto { min-height: 40px; padding: 0 4px; }
 
+/* ── Prendas del alquiler: botones de cada una ── */
+.al-prenda__botones { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.linea-prenda .boton--texto.boton--chico { min-height: 40px; padding: 0; }
+
+/* ── Regalo o cortesía ── */
+.regalo { display: grid; gap: 6px; }
+.regalo__check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; font-weight: 500; cursor: pointer; }
+.regalo__check input { width: 22px; height: 22px; margin: 0; accent-color: var(--esmeralda); flex-shrink: 0; }
+.regalo__detalle, .inv-campo, .inv-busca input, .inv-busca select {
+  width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid var(--tinta-suave); border-radius: 8px;
+  background: var(--blanco); font: 16px var(--texto); color: var(--tinta); }
+.regalo__antes { font-size: 14px; color: var(--esmeralda); font-weight: 500; overflow-wrap: anywhere; }
+#al-regalos-antes:empty { display: none; }
+#al-regalos-antes { color: var(--esmeralda); font-weight: 500; }
+
+/* ── Etiqueta adhesiva (rollo continuo de 62 mm, impresora de negro y rojo) ── */
+.hoja--chica .hoja__cuerpo { justify-items: center; }
+.etiqueta-vista { padding: 16px; border-radius: 8px; background: var(--crema); max-width: 100%; overflow-x: auto; }
+.etq { width: 62mm; padding: 3mm; background: #fff; color: #000; font-family: var(--texto); line-height: 1.15;
+  box-shadow: 0 1px 4px rgb(30 27 28 / 0.25); display: grid; gap: 1.6mm; }
+.etq p { margin: 0; }
+.etq__cabeza { display: flex; justify-content: space-between; gap: 2mm; padding-bottom: 1mm; border-bottom: 0.4mm solid #000;
+  font-size: 7pt; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.etq__nombre { font-size: 14pt; font-weight: 700; overflow-wrap: anywhere; }
+.etq__retira { font-size: 20pt; font-weight: 700; letter-spacing: 0.02em; }
+.etq__retira span { display: block; font-size: 7pt; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.etq__ajustes { padding: 1.5mm; border: 0.6mm solid #d40000; color: #d40000; font-size: 10pt; font-weight: 600; overflow-wrap: anywhere; }
+.etq__ajustes b { display: block; font-size: 8pt; letter-spacing: 0.1em; text-transform: uppercase; }
+.etq__sin { font-size: 8pt; }
+.etq__usa { font-size: 9pt; font-weight: 600; overflow-wrap: anywhere; }
+.etq__prenda { padding-top: 1mm; border-top: 0.3mm solid #000; font-size: 8pt; overflow-wrap: anywhere; }
+.etq__codigo { display: block; font-size: 14pt; font-weight: 700; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
+.zona-impresion { display: none; }
+
+/* ── Inventario ── */
+.inv { display: grid; gap: 16px; padding-block: 12px calc(32px + env(safe-area-inset-bottom, 0px)); }
+.atajos a[aria-current="page"] { background: var(--tinta); color: var(--crema-claro); }
+.atajos a[aria-current="page"] .cuenta { background: var(--crema-claro); color: var(--tinta); }
+.inv-busca { display: grid; gap: 8px; }
+.inv-areas { display: flex; flex-wrap: wrap; gap: 6px; }
+.inv-areas button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--tinta-suave);
+  border-radius: 999px; background: var(--blanco); font: 500 15px var(--texto); color: var(--tinta); cursor: pointer; }
+.inv-areas button[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--crema-claro); }
+.cuenta-chica { font-size: 13px; opacity: 0.75; font-variant-numeric: tabular-nums; }
+.inv-grilla { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 10px; }
+.inv-prenda { display: grid; gap: 8px; align-content: start; padding: 8px; border-radius: 8px; background: var(--blanco); border: 1px solid var(--linea); min-width: 0; }
+.inv-prenda__foto { width: 100%; aspect-ratio: 3 / 4; height: auto; object-fit: cover; border-radius: 6px; background: var(--crema); }
+.inv-prenda__texto { display: grid; gap: 4px; min-width: 0; }
+.inv-prenda__nombre { font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
+.inv-prenda__sit { font-size: 13px; color: var(--tinta-suave); line-height: 1.3; }
+.inv-alquileres { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 14px; color: var(--tinta-suave); }
+.inv-codigo { font-weight: 600 !important; font-size: 20px !important; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
+.creditos { font-size: 14px; color: var(--tinta-suave); }
+.creditos summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.creditos ul { display: grid; gap: 4px; margin: 8px 0 0; padding-left: 18px; overflow-wrap: anywhere; }
+
 /* Aviso flotante abajo */
 .flotante { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 20;
   width: max-content; max-width: calc(100% - 32px); padding: 12px 16px; border-radius: 10px;
@@ -255,7 +320,12 @@ button, .boton, summary, .segmento { user-select: none; -webkit-user-select: non
   .segmento button:hover:not([aria-pressed="true"]) { background: var(--crema); }
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .inv-areas button:hover:not([aria-pressed="true"]) { background: var(--crema); }
+}
+
 @media (min-width: 600px) {
+  .inv-busca { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
   .campos-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .turno { grid-template-columns: 80px minmax(0, 1fr); }
   .turno__lugares { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -266,10 +336,20 @@ button, .boton, summary, .segmento { user-select: none; -webkit-user-select: non
 @media (min-width: 1024px) {
   .tablero { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
   .hoja { width: min(640px, calc(100% - 48px)); max-height: calc(100dvh - 48px); margin: auto; border-radius: 14px; }
+  .hoja--chica { width: min(440px, calc(100% - 48px)); height: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .boton { transition: none; }
   .boton:active { transform: none; }
   .flotante { transition: opacity 200ms ease; translate: -50% 0; }
+}
+
+/* Imprimir: solo la etiqueta, del tamaño del rollo */
+@media print {
+  @page { size: 62mm 90mm; margin: 0; }
+  html.imprimiendo body { background: #fff; }
+  html.imprimiendo body > *:not(#zona-impresion) { display: none !important; }
+  html.imprimiendo .zona-impresion { display: block; }
+  html.imprimiendo .etq { box-shadow: none; }
 }

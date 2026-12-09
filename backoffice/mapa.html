@@ -82,7 +82,7 @@
         <h3>Reserva la prueba</h3>
         <div class="paso__caja">
           <dl>
-            <div><dt>Dónde</dt><dd>En la web, con "Reservá tu prueba" (Cal.com) <span class="sello sello--hoy">Funcionando</span>, o la anotan ellas en <b>Hoy › Pruebas › Anotar</b>, con nombre y celular, aunque el turno esté lleno <span class="sello sello--listo">Prototipo</span></dd></div>
+            <div><dt>Dónde</dt><dd>En la web, con "Reservá tu prueba" (Cal.com) <span class="sello sello--hoy">Funcionando</span>, o la anotan ellas en <b>Hoy › Pruebas › Anotar</b>, con nombre, celular y, si quiere, el cumpleaños (día y mes), aunque el turno esté lleno <span class="sello sello--listo">Prototipo</span></dd></div>
             <div><dt>Mensaje</dt><dd><span class="msj-tag etiqueta--recordatorio_prueba" style="border:1px solid var(--esmeralda);color:var(--esmeralda)">Recordatorio de prueba</span> el día hábil anterior</dd></div>
             <div><dt>Falta</dt><dd>Que las reservas de Cal.com entren solas a la base (webhook) <span class="sello sello--pend">Pendiente</span></dd></div>
           </dl>
@@ -91,13 +91,13 @@
       <li class="paso">
         <h3>Viene a probarse</h3>
         <div class="paso__caja"><dl>
-          <div><dt>Dónde</dt><dd><b>Hoy › Pruebas</b>: "Vino" o "No vino" <span class="sello sello--listo">Prototipo</span></dd></div>
+          <div><dt>Dónde</dt><dd><b>Hoy › Pruebas</b>: "Vino" o "No vino". Si cumple en los próximos 30 días (o cumplió en la última semana), la prueba lo avisa para ofrecerle una atención <span class="sello sello--listo">Prototipo</span></dd></div>
         </dl></div>
       </li>
       <li class="paso">
         <h3>Elige la prenda y deja la seña</h3>
         <div class="paso__caja"><dl>
-          <div><dt>Dónde</dt><dd><b>Hoy › Pruebas › Eligió prenda</b>: se escribe el código de cada prenda; si es nueva, se le da de alta ahí mismo (nombre, foto y código para la grifa). Se anotan los ajustes, las fechas, el precio y la seña <span class="sello sello--listo">Prototipo</span></dd></div>
+          <div><dt>Dónde</dt><dd><b>Hoy › Pruebas › Eligió prenda</b>: se escribe el código de cada prenda; si es nueva, se le da de alta ahí mismo con el número de la grifa que se le cose (la primera cifra es el área), su nombre y su foto. Se anotan los ajustes, las fechas, el precio, la seña y el regalo o cortesía, si hubo. Si la prenda es para un menor, el alquiler queda a nombre del adulto y se anota quién la usa ("Lo usa"). Cada prenda tiene "Imprimir etiqueta" (vista previa de la etiqueta adhesiva) <span class="sello sello--listo">Prototipo</span></dd></div>
           <div><dt>Prenda</dt><dd><span class="estado estado--disponible">Disponible</span> → <span class="estado estado--en_trastienda">En trastienda</span></dd></div>
           <div><dt>Control</dt><dd>No deja alquilar una prenda que ya está comprometida en fechas que se pisan (contando los días de tintorería)</dd></div>
         </dl></div>
@@ -105,7 +105,7 @@
       <li class="paso">
         <h3>Ajustes en la trastienda</h3>
         <div class="paso__caja"><dl>
-          <div><dt>Dónde</dt><dd><b>Hoy › Trastienda</b>: "Marcar ajuste hecho" en cada prenda <span class="sello sello--listo">Prototipo</span></dd></div>
+          <div><dt>Dónde</dt><dd><b>Hoy › Trastienda</b>: "Marcar ajuste hecho" e "Imprimir etiqueta" en cada prenda; "Agregar prenda" suma un accesorio, zapatos o un abrigo hasta la entrega (también desde Pruebas y Retiros) <span class="sello sello--listo">Prototipo</span></dd></div>
           <div><dt>Alquiler</dt><dd>Esperando ajustes → Lista para retirar (si no lleva ajustes, queda lista directamente)</dd></div>
           <div><dt>Mensaje</dt><dd><span class="msj-tag etiqueta--prenda_lista">Prenda lista para retirar</span> apenas se terminan los ajustes</dd></div>
         </dl></div>
@@ -113,7 +113,7 @@
       <li class="paso">
         <h3>Retira</h3>
         <div class="paso__caja"><dl>
-          <div><dt>Dónde</dt><dd><b>Hoy › Retiros</b>: "Cobré y entregué" o "Entregar sin cobrar" <span class="sello sello--listo">Prototipo</span></dd></div>
+          <div><dt>Dónde</dt><dd><b>Hoy › Retiros</b>: "Cobré y entregué" o "Entregar sin cobrar"; se puede marcar el regalo o cortesía <span class="sello sello--listo">Prototipo</span></dd></div>
           <div><dt>Prenda</dt><dd><span class="estado estado--en_trastienda">En trastienda</span> → <span class="estado estado--alquilada">Alquilada</span></dd></div>
           <div><dt>Mensaje</dt><dd><span class="msj-tag etiqueta--recordatorio_devolucion">Recordatorio de devolución</span> el día hábil anterior a la devolución</dd></div>
         </dl></div>
@@ -122,7 +122,7 @@
         <h3>Devuelve</h3>
         <div class="paso__caja"><dl>
           <div><dt>Dónde</dt><dd><b>Hoy › Devoluciones</b>: "Recibida: a tintorería" o "Recibida: queda disponible" <span class="sello sello--listo">Prototipo</span></dd></div>
-          <div><dt>Mensaje</dt><dd>Si se atrasa: <span class="msj-tag etiqueta--devolucion_atrasada">Devolución atrasada</span></dd></div>
+          <div><dt>Mensaje</dt><dd>El mismo día: <span class="msj-tag etiqueta--agradecimiento">Gracias por elegirnos</span>. Si se atrasa: <span class="msj-tag etiqueta--devolucion_atrasada">Devolución atrasada</span></dd></div>
         </dl></div>
       </li>
       <li class="paso">
@@ -159,7 +159,7 @@
         <tr><td>Web + Cal.com</td><td data-t="Para qué">Mostrar el local y reservar la prueba</td><td data-t="Etapa">1 y 2</td><td><span class="sello sello--hoy">Funcionando</span></td></tr>
         <tr><td>Hoy</td><td data-t="Para qué">Todo lo del día: mensajes, pruebas, alquiler al terminar la prueba, retiros, devoluciones, trastienda, tintorería y buscar por código</td><td data-t="Etapa">4</td><td><span class="sello sello--listo">Prototipo</span></td></tr>
         <tr><td>Ficha de prenda</td><td data-t="Para qué">Foto, datos, historial de alquileres y arreglos, notas, pasar a reparación o de baja</td><td data-t="Etapa">4</td><td><span class="sello sello--pend">Pendiente</span> (hoy solo el buscador)</td></tr>
-        <tr><td>Inventario</td><td data-t="Para qué">Listado con filtros (área, estado) y alta de prendas que todavía no se alquilaron</td><td data-t="Etapa">4</td><td><span class="sello sello--pend">Pendiente</span></td></tr>
+        <tr><td><a href="inventario.html">Inventario</a></td><td data-t="Para qué">Prendas con filtros (área, estado), alta con el número de la grifa y lista de clientas con sus alquileres y regalos</td><td data-t="Etapa">4</td><td><span class="sello sello--listo">Prototipo</span></td></tr>
         <tr><td>Agenda de otros días</td><td data-t="Para qué">Ver y anotar pruebas de mañana o de la semana</td><td data-t="Etapa">4</td><td><span class="sello sello--pend">Pendiente</span></td></tr>
         <tr><td>Configuración</td><td data-t="Para qué">Horario, probadores, días de tintorería, feriados, textos de los mensajes y equipo</td><td data-t="Etapa">4</td><td><span class="sello sello--pend">Pendiente</span></td></tr>
         <tr><td>Clientas</td><td data-t="Para qué">Ficha, historial, cumpleaños y consentimiento</td><td data-t="Etapa">5</td><td><span class="sello sello--pend">Pendiente</span></td></tr>

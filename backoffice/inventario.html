@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inventario · Sastrería Taya</title>
+<meta name="description" content="Back-office de Sastrería Taya: prendas dadas de alta y clientas.">
+<meta name="theme-color" content="#fbf8f2">
+<!-- Back-office: nunca debe aparecer en buscadores. -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../img/marca/logo-taya.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=DM+Serif+Display&display=swap">
+<!-- Prototipo de la pantalla "Inventario" (etapa 4). Usa los mismos datos de prueba que "Hoy" (este navegador). -->
+<link rel="stylesheet" href="css/backoffice.css">
+</head>
+<body>
+
+<header class="barra">
+  <div class="caja barra__fila">
+    <img class="barra__logo" src="../img/marca/logo-taya.png" width="98" height="98" alt="">
+    <div class="barra__titulo">
+      <h1>Inventario</h1>
+      <p class="barra__fecha">Prendas y clientas</p>
+    </div>
+    <a class="boton boton--borde boton--chico" href="hoy.html">Volver a Hoy</a>
+  </div>
+  <nav class="caja atajos" aria-label="Qué mostrar">
+    <a href="#prendas" data-vista="prendas">Prendas <span class="cuenta" id="n-prendas"></span></a>
+    <a href="#clientas" data-vista="clientas">Clientas <span class="cuenta" id="n-clientas"></span></a>
+  </nav>
+</header>
+
+<div class="caja avisos-pagina">
+  <div class="nota-prueba">
+    <p><strong>Datos de prueba.</strong> Son los mismos que ves en "Hoy" y quedan solo en este navegador. Los códigos de prueba son correlativos por área para ubicarlos fácil.</p>
+    <button type="button" class="boton boton--texto" id="reiniciar">Empezar de nuevo</button>
+  </div>
+</div>
+
+<main class="caja inv">
+  <section class="bloque" id="prendas" aria-labelledby="prendas-titulo">
+    <div class="bloque__cabeza">
+      <h2 id="prendas-titulo">Prendas</h2>
+      <p class="ayuda ayuda--chica" id="prendas-resumen" aria-live="polite"></p>
+    </div>
+    <button type="button" class="boton boton--oscuro boton--ancho" id="alta-abrir">Dar de alta una prenda</button>
+    <div class="inv-busca">
+      <label for="buscar-prenda" class="sr">Buscar por código o nombre</label>
+      <input id="buscar-prenda" type="search" autocomplete="off" placeholder="Buscar por código o nombre" enterkeyhint="search">
+      <label for="filtro-estado" class="sr">Estado</label>
+      <select id="filtro-estado">
+        <option value="">Todos los estados</option>
+        <option value="disponible">Disponible</option><option value="en_trastienda">En trastienda</option>
+        <option value="alquilada">Alquilada</option><option value="tintoreria">En tintorería</option>
+        <option value="arreglo">En reparación</option><option value="baja">De baja</option>
+      </select>
+    </div>
+    <div class="inv-areas" id="filtro-area" role="group" aria-label="Área"></div>
+    <ul class="inv-grilla" id="lista-prendas" role="list"></ul>
+    <p class="vacio" id="prendas-vacio" hidden>No hay prendas con ese filtro.</p>
+  </section>
+
+  <section class="bloque" id="clientas" aria-labelledby="clientas-titulo" hidden>
+    <div class="bloque__cabeza">
+      <h2 id="clientas-titulo">Clientas</h2>
+      <p class="ayuda ayuda--chica" id="clientas-resumen"></p>
+    </div>
+    <label for="buscar-clienta" class="sr">Buscar por nombre o celular</label>
+    <input id="buscar-clienta" class="inv-campo" type="search" autocomplete="off" placeholder="Buscar por nombre o celular" enterkeyhint="search">
+    <ul class="filas" id="lista-clientas" role="list"></ul>
+  </section>
+
+  <details class="creditos">
+    <summary>Créditos de las fotos de prueba</summary>
+    <p class="ayuda ayuda--chica">Fotos con licencia libre (Wikimedia Commons y Flickr, vía Openverse), recortadas a 3:4. Las recortadas de obras CC BY-SA quedan bajo la misma licencia. Las de la web (códigos viejos VM y VH) son ilustrativas de Canva.</p>
+    <ul id="lista-creditos" role="list"></ul>
+  </details>
+</main>
+
+<!-- Alta de una prenda (sin alquiler: por ejemplo, al catalogar lo que ya está en el local) -->
+<dialog class="hoja" id="dlg-alta" aria-labelledby="dlg-alta-titulo">
+  <form id="form-alta" novalidate>
+    <div class="hoja__cabeza">
+      <h2 id="dlg-alta-titulo">Dar de alta una prenda</h2>
+      <button type="button" class="cerrar" data-cerrar aria-label="Cerrar">&times;</button>
+    </div>
+    <div class="hoja__cuerpo">
+      <p class="ayuda">Sacá una grifa de la bolsa del área, escribí su número y cosela en la prenda.</p>
+      <div class="campo">
+        <label for="alta-codigo">Código de la grifa</label>
+        <input id="alta-codigo" type="text" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="1 000 001" class="campo-codigo inv-codigo">
+      </div>
+      <div class="campo">
+        <label for="alta-nombre">Nombre de la prenda</label>
+        <input id="alta-nombre" type="text" autocomplete="off" placeholder="Vestido largo azul de raso">
+      </div>
+      <div class="campo">
+        <label for="alta-area">Para <span class="opcional">(sale del primer número; se puede cambiar)</span></label>
+        <select id="alta-area">
+          <option value="mujer">Mujer</option><option value="hombre">Hombre</option>
+          <option value="nina">Niña</option><option value="nino">Niño</option><option value="accesorio">Accesorio</option>
+        </select>
+      </div>
+      <div class="campo" id="alta-generico-campo" hidden>
+        <label class="regalo__check"><input type="checkbox" id="alta-generico"> Accesorio genérico</label>
+        <p class="ayuda ayuda--chica">Un código para un tipo de accesorio (collar, anillos, zapatos) sin catalogar cada pieza: no se controla si está en otro alquiler.</p>
+      </div>
+      <div class="campo">
+        <label for="alta-foto">Foto <span class="opcional">(se puede sacar después)</span></label>
+        <input id="alta-foto" type="file" accept="image/*" capture="environment">
+      </div>
+      <p class="hoja__error" id="alta-error" role="alert"></p>
+    </div>
+    <div class="hoja__pie">
+      <button type="submit" class="boton boton--oscuro boton--ancho">Dar de alta</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="flotante" id="flotante" role="status" aria-live="polite"></div>
+
+<script src="js/codigo.js"></script>
+<script src="js/datos-prueba.js"></script>
+<script src="js/comun.js"></script>
+<script src="js/inventario.js"></script>
+</body>
+</html>

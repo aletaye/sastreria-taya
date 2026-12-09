@@ -1,31 +1,33 @@
 /* Sastrería Taya — back-office: utilidades compartidas.
-   El código de prenda y el cálculo de avisos son IGUALES a los de supabase/001_esquema.sql:
+   Las reglas del código de prenda y el cálculo de avisos son IGUALES a los de supabase/001_esquema.sql:
    si se cambia uno, hay que cambiar el otro. */
 (function () {
   "use strict";
 
-  // ── Código de prenda: 6 cifras + dígito de control (Luhn) ──
-  function digitoControl(base) {
-    let suma = 0;
-    for (let i = 0; i < base.length; i++) {
-      let d = Number(base[base.length - 1 - i]);
-      if (i % 2 === 0) { d *= 2; if (d > 9) d -= 9; }
-      suma += d;
-    }
-    return (10 - (suma % 10)) % 10;
-  }
-  function crearCodigo(numero) {
-    const base = String(numero);
-    return base + digitoControl(base);
-  }
+  // ── Código de prenda: 7 cifras, el número impreso en la grifa (08/12/2026) ──
+  // La primera cifra dice el área: 1 mujer, 2 hombre, 3 niñas, 4 niños, 5 accesorios.
+  // Las grifas vienen impresas en bolsas (una por área) con números que no se repiten: no son correlativos
+  // y no tienen dígito de control. La única regla es que el código no exista ya en el catálogo.
+  const AREAS = { 1: "mujer", 2: "hombre", 3: "nina", 4: "nino", 5: "accesorio" };
+  const NOMBRE_AREA = { mujer: "Mujer", hombre: "Hombre", nina: "Niña", nino: "Niño", accesorio: "Accesorio" };
+  const areaDeCodigo = (codigo) => AREAS[String(codigo).charAt(0)] || null;
   // Devuelve { ok, codigo, problema } para lo que se escribió en el teclado.
   function revisarCodigo(texto) {
     const codigo = String(texto).replace(/\D/g, "");
     if (codigo.length === 0) return { ok: false, codigo, problema: "vacio" };
     if (codigo.length < 7) return { ok: false, codigo, problema: "corto" };
     if (codigo.length > 7) return { ok: false, codigo, problema: "largo" };
-    if (digitoControl(codigo.slice(0, 6)) !== Number(codigo[6])) return { ok: false, codigo, problema: "control" };
+    if (!areaDeCodigo(codigo)) return { ok: false, codigo, problema: "area" };
     return { ok: true, codigo, problema: null };
+  }
+  // Mensaje para cada problema (iguales en todas las pantallas).
+  function problemaCodigo(r) {
+    return {
+      vacio: "Escribí el código de 7 números.",
+      corto: "Faltan números: escribiste " + r.codigo.length + " y el código tiene 7.",
+      largo: "Sobran números: el código tiene 7.",
+      area: "El código empieza con 1, 2, 3, 4 o 5 (el área). Revisá el primer número.",
+    }[r.problema];
   }
 
   // 1000017 → "1 000 017" (más fácil de leer y de dictar)
@@ -75,7 +77,7 @@
   }
 
   window.Taya = {
-    digitoControl, crearCodigo, revisarCodigo, verCodigo,
+    AREAS, NOMBRE_AREA, areaDeCodigo, revisarCodigo, problemaCodigo, verCodigo,
     iso, sumarDias, estaAbierto, siguienteDiaAbierto, diaLargo, diaCorto, mismaFecha, cuando, diasEntre,
     pesos, celularLocal, esc, listaPrendas, rellenar,
   };

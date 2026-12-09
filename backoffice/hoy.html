@@ -47,7 +47,7 @@
 
 <div class="caja avisos-pagina">
   <div class="nota-prueba">
-    <p><strong>Datos de prueba.</strong> Lo que hagas queda solo en este navegador. WhatsApp se abre sin número y te pide elegir el contacto. <a href="mapa.html">Ver el mapa del recorrido</a>.</p>
+    <p><strong>Datos de prueba.</strong> Lo que hagas queda solo en este navegador. WhatsApp se abre sin número y te pide elegir el contacto. <a href="inventario.html">Ver prendas y clientas</a> · <a href="mapa.html">Mapa del recorrido</a>.</p>
     <button type="button" class="boton boton--texto" id="reiniciar">Empezar de nuevo</button>
   </div>
   <p class="nota-cerrado" id="cerrado" hidden></p>
@@ -61,10 +61,10 @@
         <label for="codigo">Código de la prenda</label>
         <div class="buscar__fila">
           <input id="codigo" name="codigo" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="search"
-                 maxlength="9" placeholder="1 000 017" class="campo-codigo" aria-describedby="codigo-ayuda resultado">
+                 maxlength="9" placeholder="1 000 001" class="campo-codigo" aria-describedby="codigo-ayuda resultado">
           <button class="boton boton--oscuro" type="submit">Buscar</button>
         </div>
-        <p id="codigo-ayuda" class="ayuda">Los 7 números de la grifa cosida.</p>
+        <p id="codigo-ayuda" class="ayuda">Los 7 números de la grifa cosida. El primero es el área: 1 mujer, 2 hombre, 3 niñas, 4 niños, 5 accesorios.</p>
       </form>
       <div id="resultado" class="resultado" aria-live="polite"></div>
     </section>
@@ -140,6 +140,13 @@
         <label for="ap-apellido">Apellido <span class="opcional">(opcional)</span></label>
         <input id="ap-apellido" type="text" autocomplete="off" autocapitalize="words">
       </div>
+      <fieldset class="campo cumple">
+        <legend>Cumpleaños <span class="opcional">(opcional, sin año)</span></legend>
+        <div class="cumple__fila">
+          <label for="ap-cumple-dia" class="sr">Día del cumpleaños</label><select id="ap-cumple-dia"></select>
+          <label for="ap-cumple-mes" class="sr">Mes del cumpleaños</label><select id="ap-cumple-mes"></select>
+        </div>
+      </fieldset>
       <div class="campo">
         <label for="ap-hora">Turno</label>
         <select id="ap-hora"></select>
@@ -171,25 +178,33 @@
         <legend>Prendas que eligió</legend>
         <label for="al-codigo" class="sr">Código de la prenda</label>
         <div class="buscar__fila">
-          <input id="al-codigo" type="text" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="1 000 017"
+          <input id="al-codigo" type="text" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="1 000 001"
                  class="campo-codigo" aria-describedby="al-codigo-error">
           <button type="button" class="boton boton--borde" id="al-agregar">Agregar</button>
         </div>
         <p class="campo__error" id="al-codigo-error" aria-live="polite"></p>
         <ul class="al-prendas" id="al-prendas" role="list"></ul>
-        <button type="button" class="boton boton--texto" id="al-nueva-abrir" aria-expanded="false" aria-controls="al-nueva">Es una prenda nueva, todavía sin código</button>
+        <button type="button" class="boton boton--texto" id="al-nueva-abrir" aria-expanded="false" aria-controls="al-nueva">Es una prenda nueva, todavía no está en el catálogo</button>
         <div class="sub" id="al-nueva" hidden>
-          <p class="ayuda">Es su primer alquiler: se le da de alta con el próximo código. Anotalo para coserle la grifa.</p>
+          <p class="ayuda">Sacá una grifa de la bolsa del área y escribí su número: con ese código queda dada de alta.</p>
+          <div class="campo">
+            <label for="al-nueva-codigo">Código de la grifa</label>
+            <input id="al-nueva-codigo" type="text" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="1 000 001" class="campo-codigo">
+          </div>
           <div class="campo">
             <label for="al-nueva-nombre">Nombre de la prenda</label>
             <input id="al-nueva-nombre" type="text" autocomplete="off" placeholder="Vestido largo azul de raso">
           </div>
           <div class="campo">
-            <label for="al-nueva-area">Para</label>
+            <label for="al-nueva-area">Para <span class="opcional">(sale del primer número; se puede cambiar)</span></label>
             <select id="al-nueva-area">
               <option value="mujer">Mujer</option><option value="hombre">Hombre</option>
               <option value="nina">Niña</option><option value="nino">Niño</option><option value="accesorio">Accesorio</option>
             </select>
+          </div>
+          <div class="campo" id="al-nueva-generico-campo" hidden>
+            <label class="regalo__check"><input type="checkbox" id="al-nueva-generico"> Accesorio genérico</label>
+            <p class="ayuda ayuda--chica">Un código para un tipo de accesorio (collar, anillos, zapatos) sin catalogar cada pieza: no se controla si está en otro alquiler.</p>
           </div>
           <div class="campo">
             <label for="al-nueva-foto">Foto <span class="opcional">(se puede sacar después)</span></label>
@@ -199,7 +214,7 @@
         </div>
       </fieldset>
 
-      <fieldset class="grupo">
+      <fieldset class="grupo" id="al-fechas">
         <legend>Fechas</legend>
         <div class="campos-2">
           <div class="campo">
@@ -225,7 +240,7 @@
         <p class="ayuda ayuda--chica" id="al-fechas-ayuda">Con el día de la fiesta se completan solas: retira el día hábil anterior y devuelve el lunes siguiente. Podés cambiarlas.</p>
       </fieldset>
 
-      <fieldset class="grupo">
+      <fieldset class="grupo" id="al-dinero">
         <legend>Dinero</legend>
         <div class="campos-2">
           <div class="campo">
@@ -242,18 +257,67 @@
           </div>
         </div>
       </fieldset>
+
+      <fieldset class="grupo" id="al-persona">
+        <legend>Quién la usa <span class="opcional">(opcional)</span></legend>
+        <div class="campo">
+          <label for="al-usa">Lo usa otra persona</label>
+          <input id="al-usa" type="text" autocomplete="off" autocapitalize="words" maxlength="80" placeholder="Nombre y edad: Tomás (8 años)" aria-describedby="al-usa-ayuda">
+          <p class="ayuda ayuda--chica" id="al-usa-ayuda">Para un menor: el alquiler queda a nombre del adulto, que firma, paga y recibe los mensajes.</p>
+        </div>
+        <fieldset class="campo cumple">
+          <legend id="al-cumple-titulo">Cumpleaños de la clienta <span class="opcional">(sin año)</span></legend>
+          <div class="cumple__fila">
+            <label for="al-cumple-dia" class="sr">Día del cumpleaños</label><select id="al-cumple-dia"></select>
+            <label for="al-cumple-mes" class="sr">Mes del cumpleaños</label><select id="al-cumple-mes"></select>
+          </div>
+        </fieldset>
+      </fieldset>
+
+      <fieldset class="grupo" id="al-regalo">
+        <legend>Regalo o cortesía <span class="opcional">(opcional)</span></legend>
+        <p class="ayuda ayuda--chica" id="al-regalos-antes"></p>
+        <label class="regalo__check"><input type="checkbox" id="al-regalo-si"> Recibió regalo o cortesía</label>
+        <label for="al-regalo-detalle" class="sr">Qué se le regaló</label>
+        <input id="al-regalo-detalle" class="regalo__detalle" type="text" autocomplete="off" placeholder="¿Qué se le regaló? (opcional)" hidden>
+      </fieldset>
+
+      <div class="campo" id="al-suma" hidden>
+        <label for="al-suma-precio">Suma al precio ($) <span class="opcional">(opcional)</span></label>
+        <input id="al-suma-precio" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+      </div>
       <p class="hoja__error" id="al-error" role="alert"></p>
     </div>
     <div class="hoja__pie">
-      <button type="submit" class="boton boton--oscuro boton--ancho">Guardar y pasar a la trastienda</button>
+      <button type="submit" class="boton boton--oscuro boton--ancho" id="al-guardar">Guardar y pasar a la trastienda</button>
     </div>
   </form>
 </dialog>
+
+<!-- Etiqueta adhesiva: vista previa e impresión con el diálogo del navegador hasta que esté la impresora -->
+<dialog class="hoja hoja--chica" id="dlg-etiqueta" aria-labelledby="dlg-etiqueta-titulo">
+  <div class="hoja__cabeza">
+    <div>
+      <h2 id="dlg-etiqueta-titulo">Etiqueta adhesiva</h2>
+      <p class="ayuda ayuda--chica">Vista previa en tamaño real aproximado (rollo de 62 mm).</p>
+    </div>
+    <button type="button" class="cerrar" data-cerrar aria-label="Cerrar">&times;</button>
+  </div>
+  <div class="hoja__cuerpo">
+    <div id="etiqueta-vista" class="etiqueta-vista"></div>
+    <p class="hoja__error" id="etiqueta-falta"></p>
+  </div>
+  <div class="hoja__pie">
+    <button type="button" class="boton boton--oscuro boton--ancho" id="etiqueta-imprimir">Imprimir etiqueta</button>
+  </div>
+</dialog>
+<div id="zona-impresion" class="zona-impresion" aria-hidden="true"></div>
 
 <div class="flotante" id="flotante" role="status" aria-live="polite"></div>
 
 <script src="js/codigo.js"></script>
 <script src="js/datos-prueba.js"></script>
+<script src="js/comun.js"></script>
 <script src="js/hoy.js"></script>
 </body>
 </html>

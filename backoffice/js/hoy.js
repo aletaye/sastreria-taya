@@ -1,80 +1,32 @@
 /* Sastrería Taya — pantalla "Hoy" (prototipo con datos de prueba).
    Cada acción imita una función de supabase/001_esquema.sql:
-     anotar prueba → anotar_prueba · alquilar → crear_alquiler · ajuste hecho → marcar_ajuste
-     entregar → entregar_alquiler · recibir → registrar_devolucion · volvió → volver_de_tintoreria
-   Los mensajes siguen las reglas de la vista avisos_de_hoy. */
+     anotar prueba → anotar_prueba · alquilar → crear_alquiler · agregar prenda → agregar_prendas
+     ajuste hecho → marcar_ajuste · entregar → entregar_alquiler · recibir → registrar_devolucion
+     volvió → volver_de_tintoreria
+   Los mensajes siguen las reglas de la vista avisos_de_hoy. Los datos y utilidades comunes están en comun.js. */
 (function () {
   "use strict";
   const T = window.Taya;
+  const D = window.TayaDatos;
   const $ = (id) => document.getElementById(id);
+  const { ahora, DIA, HOY, PROXIMO, esHoyReal, notaCerrado, datos, guardar, fecha, clienta, prenda, prendaPorCodigo,
+    nombreCompleto, compromisos, chocaFechas, regalosDe, cambiarEstado, NOMBRE_ESTADO, avisar, fotoHtml,
+    avisoCumple, llenarCumple, leerCumple } = D;
 
   // En modo prueba, WhatsApp se abre SIN número: así nunca le escribimos a un desconocido.
   const MODO_PRUEBA = true;
   const LUGARES_POR_TURNO = 2;
   const HORARIO = [["10:00", "12:00"], ["16:00", "19:30"]];
   const DURACION = 30;
-  const DIAS_TINTORERIA = 2;
-
-  // ── El día que se muestra: hoy, o el próximo día abierto si hoy el local cierra ──
-  const ahora = new Date();
-  let DIA = new Date(ahora); DIA.setHours(0, 0, 0, 0);
-  let notaCerrado = "";
-  if (!T.estaAbierto(DIA)) {
-    const cerrado = DIA;
-    DIA = T.siguienteDiaAbierto(DIA);
-    notaCerrado = "Hoy " + T.diaCorto.format(cerrado) + " el local está cerrado. Te mostramos el " + T.diaCorto.format(DIA) + ".";
-  }
-  const esHoyReal = T.mismaFecha(DIA, ahora);
-  const PROXIMO = T.siguienteDiaAbierto(DIA);
-  const HOY = T.iso(DIA);
-  const fecha = (s) => new Date(s + "T00:00:00");
+  const DIAS_TINTORERIA = D.DIAS_TINTORERIA;
   const horaAhora = () => new Date().toTimeString().slice(0, 5);
-
-  // ── Datos: se guardan enteros en este navegador (try/catch: puede no haber almacenamiento) ──
-  const CLAVE = "taya-hoy:v2:" + HOY;
-  let datos = null;
-  try { datos = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) { /* sin almacenamiento */ }
-  if (!datos || datos.version !== 2) datos = window.crearDatosDePrueba(DIA);
-  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch (e) { /* nada */ } };
   let quien = "María";
   try { quien = localStorage.getItem("taya-hoy:quien") || quien; } catch (e) { /* nada */ }
 
-  const clienta = (id) => datos.clientas.find((c) => c.id === id);
-  const prenda = (id) => datos.prendas.find((p) => p.id === id);
-  const nombreCompleto = (c) => c.nombre + (c.apellido ? " " + c.apellido : "");
   const pagado = (a) => a.pagos.reduce((s, p) => s + p.monto, 0);
   const saldo = (a) => a.precio - pagado(a);
   const nuevoId = (letra) => letra + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   const esc = T.esc;
-
-  // ── Utilidades de pantalla ──
-  let temporizador = 0;
-  function avisar(texto) {
-    const f = $("flotante");
-    f.textContent = texto;
-    f.classList.add("visible");
-    clearTimeout(temporizador);
-    temporizador = setTimeout(() => f.classList.remove("visible"), 3500);
-  }
-  const fotoHtml = (p, clase) => p.foto
-    ? `<img class="${clase}" src="${esc(p.foto)}" alt="" loading="lazy" data-foto>`
-    : `<span class="${clase} foto--falta">${clase === "mini" ? "Sin foto" : "Foto pendiente"}</span>`;
-  // Si una foto no carga (por ejemplo, una sacada en otra sesión), se muestra "Foto pendiente".
-  document.addEventListener("error", (e) => {
-    const img = e.target;
-    if (img.tagName === "IMG" && "foto" in img.dataset) {
-      const s = document.createElement("span");
-      s.className = img.className + " foto--falta";
-      s.textContent = img.classList.contains("mini") ? "Sin foto" : "Foto pendiente";
-      img.replaceWith(s);
-    }
-  }, true);
-  // Los campos de código se escriben solos con el formato 1 000 017.
-  document.addEventListener("input", (e) => {
-    if (!e.target.classList.contains("campo-codigo")) return;
-    const solo = e.target.value.replace(/\D/g, "").slice(0, 7);
-    e.target.value = T.verCodigo(solo);
-  });
 
   // ── Cabecera ──
   const tituloDia = T.diaLargo.format(DIA).replace(",", "");
@@ -86,10 +38,7 @@
     try { localStorage.setItem("taya-hoy:quien", quien); } catch (err) { /* nada */ }
     pintarMensajes();
   });
-  $("reiniciar").addEventListener("click", () => {
-    try { localStorage.removeItem(CLAVE); } catch (e) { /* nada */ }
-    location.reload();
-  });
+  $("reiniciar").addEventListener("click", D.reiniciar);
 
   // ══════════════ Mensajes ══════════════
   function calcularAvisos() {
@@ -107,9 +56,12 @@
         lista.push({ tipo: "recordatorio_devolucion", ref: a.id, clienta: a.clienta, fecha: a.devolucion, items });
       if (a.estado === "retirado" && a.devolucion < HOY && !registrado("devolucion_atrasada", a.id, true))
         lista.push({ tipo: "devolucion_atrasada", ref: a.id, clienta: a.clienta, fecha: a.devolucion, items });
+      // Agradecimiento: el mismo día en que devuelve.
+      if (a.devueltoHoy && !registrado("agradecimiento", a.id))
+        lista.push({ tipo: "agradecimiento", ref: a.id, clienta: a.clienta, fecha: HOY, items });
     }
     // Lo más urgente primero.
-    const orden = ["devolucion_atrasada", "prenda_lista", "recordatorio_devolucion", "recordatorio_prueba"];
+    const orden = ["devolucion_atrasada", "prenda_lista", "recordatorio_devolucion", "recordatorio_prueba", "agradecimiento"];
     lista.sort((a, b) => orden.indexOf(a.tipo) - orden.indexOf(b.tipo));
     return lista.map((v) => Object.assign(v, { clave: v.tipo + ":" + v.ref }));
   }
@@ -132,6 +84,7 @@
     if (v.tipo === "recordatorio_prueba") return "Prueba " + T.cuando(f, DIA) + " a las " + v.hora;
     if (v.tipo === "prenda_lista") return "Retira " + T.cuando(f, DIA) + " · " + v.items.join(", ");
     if (v.tipo === "recordatorio_devolucion") return "Devuelve " + T.cuando(f, DIA) + " · " + v.items.join(", ");
+    if (v.tipo === "agradecimiento") return "Devolvió hoy · " + v.items.join(", ");
     const dias = T.diasEntre(f, DIA);
     return "Era para el " + T.diaCorto.format(f) + " (" + dias + (dias === 1 ? " día" : " días") + " de atraso) · " + v.items.join(", ");
   }
@@ -242,8 +195,13 @@
           i >= LUGARES_POR_TURNO ? '<span class="marca">Extra</span>' : "",
           t.origen === "local" ? '<span class="marca">Anotada en el local</span>' : "",
         ].join("");
+        // Cumpleaños cerca: para ofrecerle una atención o un descuento.
+        const cumple = avisoCumple(c, t.fecha);
         let acciones;
-        if (alq) acciones = `<p class="lugar__hecho">Alquiló · ${alq.items.length === 1 ? "1 prenda" : alq.items.length + " prendas"} en la trastienda</p>`;
+        if (alq) {
+          acciones = `<p class="lugar__hecho">Alquiló · ${alq.items.length === 1 ? "1 prenda" : alq.items.length + " prendas"}${alq.estado === "retirado" ? " · ya retiró" : " en la trastienda"}</p>`;
+          if (["reservado", "listo"].includes(alq.estado)) acciones += `<button type="button" class="boton boton--borde boton--chico" data-agregar="${alq.id}">Agregar prenda</button>`;
+        }
         else acciones = `<div class="segmento" role="group" aria-label="¿Vino ${esc(c.nombre)}?">
             <button type="button" data-marca="vino" aria-pressed="${t.estado === "vino"}">Vino</button>
             <button type="button" data-marca="no_vino" aria-pressed="${t.estado === "no_vino"}">No vino</button>
@@ -255,6 +213,7 @@
             <span class="tel">${esc(T.celularLocal(c.celular))}</span>
             ${t.notas ? `<span class="lugar__nota">${esc(t.notas)}</span>` : ""}
             ${marcas ? `<span class="lugar__marcas">${marcas}</span>` : ""}
+            ${cumple ? `<span class="cumple-aviso">${esc(cumple)} · ofrecé una atención</span>` : ""}
           </div>
           <div class="lugar__acciones">${acciones}</div>
         </li>`;
@@ -309,6 +268,7 @@
     $("ap-hora").value = sugerido;
     $("ap-existe").textContent = "";
     $("ap-error").textContent = "";
+    llenarCumple("ap-cumple-dia", "ap-cumple-mes", null);
     dlgPrueba.showModal();
     $("ap-celular").focus();
   });
@@ -317,6 +277,7 @@
     const c = cel && datos.clientas.find((x) => x.celular === cel);
     $("ap-existe").textContent = c ? "Ya es clienta: " + nombreCompleto(c) + "." : "";
     if (c) { $("ap-nombre").value = c.nombre; $("ap-apellido").value = c.apellido || ""; }
+    if (c && c.cumpleDia) llenarCumple("ap-cumple-dia", "ap-cumple-mes", c);
   });
   $("form-prueba").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -324,11 +285,13 @@
     const nombre = $("ap-nombre").value.trim();
     if (!cel) { $("ap-error").textContent = "Revisá el celular: tiene que ser como 099 123 456."; $("ap-celular").focus(); return; }
     if (!nombre) { $("ap-error").textContent = "Falta el nombre."; $("ap-nombre").focus(); return; }
+    const cu = leerCumple("ap-cumple-dia", "ap-cumple-mes");
+    if (cu.error) { $("ap-error").textContent = cu.error; $(cu.foco).focus(); return; }
     let c = datos.clientas.find((x) => x.celular === cel);
     if (!c) {
-      c = { id: nuevoId("c"), nombre, apellido: $("ap-apellido").value.trim() || null, celular: cel };
+      c = { id: nuevoId("c"), nombre, apellido: $("ap-apellido").value.trim() || null, celular: cel, cumpleDia: cu.dia, cumpleMes: cu.mes };
       datos.clientas.push(c);
-    }
+    } else if (cu.dia) Object.assign(c, { cumpleDia: cu.dia, cumpleMes: cu.mes });
     const t = { id: nuevoId("t"), clienta: c.id, fecha: HOY, hora: $("ap-hora").value, estado: "agendada", origen: "local", notas: $("ap-notas").value.trim() };
     datos.pruebas.push(t);
     guardar(); dlgPrueba.close(); pintarTodo();
@@ -336,65 +299,100 @@
     $("turnos").querySelector(`[data-id="${t.id}"] button`)?.focus();
   });
 
-  // ══════════════ Alquiler al terminar la prueba ══════════════
+  // ══════════════ Hoja de alquiler: crear (al terminar la prueba) o agregar prendas (hasta la entrega) ══════════════
   const dlgAlq = $("dlg-alquiler");
-  let borrador = null; // { prueba, items: [{ prenda | nueva, arreglos }] }
+  // { modo: "nuevo" | "agregar", prueba, alquiler, clienta, items: [{ prenda | nueva: {codigo, nombre, area, foto}, arreglos }] }
+  let borrador = null;
 
-  function abrirAlquiler(pruebaId) {
-    const t = datos.pruebas.find((x) => x.id === pruebaId);
-    borrador = { prueba: t, items: [] };
+  function abrirHoja(b) {
+    borrador = b;
+    const nuevo = b.modo === "nuevo";
     $("form-alquiler").reset();
-    $("al-clienta").textContent = nombreCompleto(clienta(t.clienta));
+    $("dlg-alquiler-titulo").textContent = nuevo ? "Nuevo alquiler" : "Agregar al alquiler";
+    $("al-clienta").textContent = nombreCompleto(clienta(b.clienta)) + (nuevo ? "" : " · retira " + T.cuando(fecha(b.alquiler.retiro), DIA));
+    for (const id of ["al-fechas", "al-dinero", "al-persona", "al-regalo"]) $(id).hidden = !nuevo;
+    const cl = clienta(b.clienta);
+    llenarCumple("al-cumple-dia", "al-cumple-mes", cl);
+    $("al-cumple-titulo").firstChild.textContent = "Cumpleaños de " + cl.nombre + " ";
+    $("al-suma").hidden = nuevo;
+    $("al-guardar").textContent = nuevo ? "Guardar y pasar a la trastienda" : "Agregar al alquiler";
     $("al-codigo-error").textContent = "";
     $("al-error").textContent = "";
     $("al-nueva").hidden = true;
     $("al-nueva-abrir").setAttribute("aria-expanded", "false");
-    // La ocasión, si vino escrita en la reserva ("Ocasión: Casamiento").
-    const ocasion = /Ocasión: ([^.]+)/.exec(t.notas || "");
-    if (ocasion) $("al-evento").value = [...$("al-evento").options].some((o) => o.value === ocasion[1]) ? ocasion[1] : "";
+    $("al-regalo-detalle").hidden = true;
+    mostrarGenerico("al-nueva");
+    const antes = regalosDe(b.clienta, b.alquiler && b.alquiler.id);
+    $("al-regalos-antes").textContent = antes.length ? "Ya recibió antes: " + antes.join("; ") + "." : "";
+    if (nuevo) {
+      // La ocasión, si vino escrita en la reserva ("Ocasión: Casamiento").
+      const ocasion = /Ocasión: ([^.]+)/.exec(b.prueba.notas || "");
+      if (ocasion) $("al-evento").value = [...$("al-evento").options].some((o) => o.value === ocasion[1]) ? ocasion[1] : "";
+    }
     pintarBorrador();
     dlgAlq.showModal();
     $("al-codigo").focus();
   }
+  function abrirAlquiler(pruebaId) {
+    const t = datos.pruebas.find((x) => x.id === pruebaId);
+    abrirHoja({ modo: "nuevo", prueba: t, clienta: t.clienta, items: [] });
+  }
+  function abrirAgregar(alquilerId) {
+    const a = datos.alquileres.find((x) => x.id === alquilerId);
+    abrirHoja({ modo: "agregar", alquiler: a, clienta: a.clienta, items: [] });
+  }
+  // Desde Pruebas, Retiros o Trastienda: "Agregar prenda" (un accesorio, zapatos, un abrigo…).
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-agregar]");
+    if (b) abrirAgregar(b.dataset.agregar);
+  });
 
-  // ¿La prenda ya está comprometida? (alquileres activos que la incluyen)
-  const compromisos = (p) => datos.alquileres.filter((a) => ["reservado", "listo", "retirado"].includes(a.estado) && a.items.some((i) => i.prenda === p.id));
+  // Fechas del borrador: las del formulario (alquiler nuevo) o las del alquiler al que se agrega.
+  const fechasBorrador = () => borrador.modo === "nuevo"
+    ? { retiro: $("al-retiro").value, devolucion: $("al-devolucion").value }
+    : { retiro: borrador.alquiler.retiro, devolucion: borrador.alquiler.devolucion };
+  const datosDeItem = (it) => (it.prenda ? prenda(it.prenda) : it.nueva);
 
   function pintarBorrador() {
+    const exceptoId = borrador.alquiler && borrador.alquiler.id;
     $("al-prendas").innerHTML = borrador.items.map((it, i) => {
-      const p = it.prenda ? prenda(it.prenda) : it.nueva;
-      const ocupada = it.prenda ? compromisos(p) : [];
+      const p = datosDeItem(it);
+      const ocupada = it.prenda ? compromisos(p).filter((a) => a.id !== exceptoId) : [];
       const nota = ocupada.length
         ? `<span class="al-prenda__nota">Ojo: ${ocupada.map((a) => (a.estado === "retirado" ? "afuera hasta " : "reservada del ") + T.diaCorto.format(fecha(a.estado === "retirado" ? a.devolucion : a.retiro))).join("; ")}. Se controla al guardar.</span>`
         : "";
       return `<li class="al-prenda" data-i="${i}">
         ${fotoHtml(p, "al-prenda__foto")}
         <div class="al-prenda__datos">
-          <p><span class="codigo">${it.prenda ? T.verCodigo(p.codigo) : "Código nuevo " + T.verCodigo(it.nueva.codigo)}</span>${it.nueva ? ' <span class="marca">Alta nueva</span>' : ""}</p>
+          <p><span class="codigo">${T.verCodigo(p.codigo)}</span>${it.nueva ? ' <span class="marca">Alta nueva</span>' : ""}${p.generico ? ' <span class="marca">Genérico</span>' : ""}</p>
           <p>${esc(p.nombre)}</p>
           ${nota}
           <label class="sr" for="al-aj-${i}">Ajustes para ${esc(p.nombre)}</label>
           <input id="al-aj-${i}" type="text" class="al-prenda__ajuste" placeholder="Ajustes (si hace falta)" value="${esc(it.arreglos)}" autocomplete="off">
+          <div class="al-prenda__botones">
+            <button type="button" class="boton boton--borde boton--chico" data-etiqueta-borrador>Imprimir etiqueta</button>
+            <button type="button" class="boton boton--texto" data-quitar>Quitar</button>
+          </div>
         </div>
-        <button type="button" class="boton boton--texto" data-quitar>Quitar</button>
       </li>`;
     }).join("");
   }
+
+  // ¿El código ya está en el catálogo, en este borrador o en el alquiler al que se agrega?
+  const enBorrador = (codigo) => borrador.items.some((i) => datosDeItem(i).codigo === codigo);
 
   $("al-agregar").addEventListener("click", agregarPorCodigo);
   $("al-codigo").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); agregarPorCodigo(); } });
   function agregarPorCodigo() {
     const r = T.revisarCodigo($("al-codigo").value);
     const err = $("al-codigo-error");
-    if (!r.ok) {
-      err.textContent = r.problema === "control" ? "Ese código no existe: revisá los números." : "El código tiene 7 números.";
-      $("al-codigo").setAttribute("aria-invalid", "true");
-      return;
-    }
-    const p = datos.prendas.find((x) => x.codigo === r.codigo);
-    if (!p) { err.textContent = "No hay ninguna prenda con ese código. Si es nueva, usá «Es una prenda nueva»."; return; }
-    if (borrador.items.some((i) => i.prenda === p.id)) { err.textContent = "Esa prenda ya está en la lista."; return; }
-    if (p.estado === "baja" || p.estado === "arreglo") { err.textContent = "Esa prenda no se puede alquilar ahora (" + NOMBRE_ESTADO[p.estado].toLowerCase() + ")."; return; }
+    const mal = (msg) => { err.textContent = msg; $("al-codigo").setAttribute("aria-invalid", "true"); };
+    if (!r.ok) return mal(T.problemaCodigo(r));
+    const p = prendaPorCodigo(r.codigo);
+    if (!p) return mal("No hay ninguna prenda con el código " + T.verCodigo(r.codigo) + ". Si es nueva, usá «Es una prenda nueva».");
+    if (enBorrador(r.codigo)) return mal("Esa prenda ya está en la lista.");
+    if (borrador.alquiler && borrador.alquiler.items.some((i) => i.prenda === p.id)) return mal("Esa prenda ya es parte de este alquiler.");
+    if (p.estado === "baja" || p.estado === "arreglo") return mal("Esa prenda no se puede alquilar ahora (" + NOMBRE_ESTADO[p.estado].toLowerCase() + ").");
     err.textContent = "";
     $("al-codigo").removeAttribute("aria-invalid");
     $("al-codigo").value = "";
@@ -407,31 +405,70 @@
     if (li) borrador.items[Number(li.dataset.i)].arreglos = e.target.value;
   });
   $("al-prendas").addEventListener("click", (e) => {
-    if (!e.target.closest("[data-quitar]")) return;
-    borrador.items.splice(Number(e.target.closest(".al-prenda").dataset.i), 1);
-    pintarBorrador();
-    $("al-codigo").focus();
+    const li = e.target.closest(".al-prenda");
+    if (!li) return;
+    const it = borrador.items[Number(li.dataset.i)];
+    if (e.target.closest("[data-quitar]")) {
+      borrador.items.splice(Number(li.dataset.i), 1);
+      pintarBorrador();
+      $("al-codigo").focus();
+    }
+    if (e.target.closest("[data-etiqueta-borrador]")) {
+      const { retiro } = fechasBorrador();
+      mostrarEtiqueta({ clienta: clienta(borrador.clienta), retiro, prenda: datosDeItem(it), arreglos: it.arreglos,
+        evento: borrador.modo === "nuevo" ? $("al-evento").value : borrador.alquiler.evento,
+        usa: borrador.modo === "nuevo" ? $("al-usa").value.trim() : borrador.alquiler.usaNombre });
+    }
   });
+
+  // ── Alta de una prenda nueva: se escribe el número de la grifa que se le va a coser ──
   $("al-nueva-abrir").addEventListener("click", (e) => {
-    const abierto = $("al-nueva").hidden;
-    $("al-nueva").hidden = !abierto;
-    e.target.setAttribute("aria-expanded", String(abierto));
-    if (abierto) $("al-nueva-nombre").focus();
+    const abrir = $("al-nueva").hidden;
+    $("al-nueva").hidden = !abrir;
+    e.target.setAttribute("aria-expanded", String(abrir));
+    if (abrir) $("al-nueva-codigo").focus();
   });
+  // La primera cifra propone el área (se puede cambiar: a veces se usa una grifa de otra bolsa).
+  $("al-nueva-codigo").addEventListener("input", (e) => {
+    const area = T.areaDeCodigo(e.target.value.replace(/\D/g, ""));
+    if (area) $("al-nueva-area").value = area;
+    mostrarGenerico("al-nueva");
+  });
+  $("al-nueva-area").addEventListener("change", () => mostrarGenerico("al-nueva"));
+  // La casilla "genérico" solo tiene sentido para accesorios.
+  function mostrarGenerico(prefijo) {
+    const es = $(prefijo + "-area").value === "accesorio";
+    $(prefijo + "-generico-campo").hidden = !es;
+    if (!es) $(prefijo + "-generico").checked = false;
+  }
   $("al-nueva-agregar").addEventListener("click", () => {
+    const err = $("al-codigo-error");
+    const mal = (msg, foco) => { err.textContent = msg; $(foco).focus(); };
+    const r = T.revisarCodigo($("al-nueva-codigo").value);
+    if (!r.ok) return mal(T.problemaCodigo(r) + " (código de la grifa)", "al-nueva-codigo");
+    const existe = prendaPorCodigo(r.codigo);
+    if (existe) return mal("El código " + T.verCodigo(r.codigo) + " ya es de «" + existe.nombre + "». Sacá otra grifa de la bolsa.", "al-nueva-codigo");
+    if (enBorrador(r.codigo)) return mal("Ese código ya está en la lista.", "al-nueva-codigo");
     const nombre = $("al-nueva-nombre").value.trim();
-    if (!nombre) { $("al-nueva-nombre").focus(); $("al-codigo-error").textContent = "Escribí el nombre de la prenda nueva."; return; }
+    if (!nombre) return mal("Escribí el nombre de la prenda nueva.", "al-nueva-nombre");
     const archivo = $("al-nueva-foto").files[0];
-    // El código se reserva al guardar; acá mostramos el que le va a tocar.
-    const yaNuevas = borrador.items.filter((i) => i.nueva).length;
+    const area = $("al-nueva-area").value;
     borrador.items.push({
-      nueva: { nombre, area: $("al-nueva-area").value, foto: archivo ? URL.createObjectURL(archivo) : null, codigo: T.crearCodigo(datos.siguienteNumero + yaNuevas) },
+      nueva: { codigo: r.codigo, nombre, area, foto: archivo ? URL.createObjectURL(archivo) : null,
+        generico: area === "accesorio" && $("al-nueva-generico").checked },
       arreglos: "",
     });
-    $("al-nueva-nombre").value = ""; $("al-nueva-foto").value = "";
+    for (const id of ["al-nueva-codigo", "al-nueva-nombre", "al-nueva-foto"]) $(id).value = "";
+    $("al-nueva-generico").checked = false;
     $("al-nueva").hidden = true; $("al-nueva-abrir").setAttribute("aria-expanded", "false");
-    $("al-codigo-error").textContent = "";
+    err.textContent = "";
     pintarBorrador();
+  });
+
+  // ── Regalo o cortesía (opcional) ──
+  $("al-regalo-si").addEventListener("change", (e) => {
+    $("al-regalo-detalle").hidden = !e.target.checked;
+    if (e.target.checked) $("al-regalo-detalle").focus();
   });
 
   // Con el día de la fiesta: retira el día hábil anterior (nunca antes de hoy) y devuelve el lunes siguiente.
@@ -447,56 +484,150 @@
     $("al-devolucion").value = T.iso(devolucion);
   });
 
+  // Igual que la base (sumar_prenda): da de alta las nuevas y pasa las elegidas a la trastienda.
+  function guardarItems() {
+    return borrador.items.map((it) => {
+      let id = it.prenda;
+      if (it.nueva) {
+        id = nuevoId("p");
+        const generico = !!it.nueva.generico;
+        datos.prendas.push({ id, codigo: it.nueva.codigo, nombre: it.nueva.nombre, area: it.nueva.area, foto: it.nueva.foto,
+          codigoViejo: null, generico, estado: generico ? "disponible" : "en_trastienda", disponibleDesde: null });
+      } else {
+        const p = prenda(id);
+        if (p.estado === "disponible" || p.estado === "tintoreria") cambiarEstado(p, { estado: "en_trastienda", disponibleDesde: null });
+      }
+      return { prenda: id, arreglos: it.arreglos.trim(), hechos: false };
+    });
+  }
+
   const leerPesos = (id) => Number($(id).value.replace(/\D/g, "") || 0);
   $("form-alquiler").addEventListener("submit", (e) => {
     e.preventDefault();
     const error = (msg, foco) => { $("al-error").textContent = msg; if (foco) $(foco).focus(); };
-    const retiro = $("al-retiro").value, devolucion = $("al-devolucion").value;
-    const precio = leerPesos("al-precio"), sena = leerPesos("al-sena");
+    const nuevo = borrador.modo === "nuevo";
+    const { retiro, devolucion } = fechasBorrador();
     if (!borrador.items.length) return error("Agregá al menos una prenda.", "al-codigo");
-    if (!retiro || !devolucion) return error("Faltan las fechas de retiro y devolución.", retiro ? "al-devolucion" : "al-retiro");
-    if (devolucion < retiro) return error("La devolución no puede ser antes del retiro.", "al-devolucion");
-    // Igual que crear_alquiler: la prenda no puede estar comprometida en fechas que se pisan (contando tintorería).
+    if (nuevo) {
+      if (!retiro || !devolucion) return error("Faltan las fechas de retiro y devolución.", retiro ? "al-devolucion" : "al-retiro");
+      if (devolucion < retiro) return error("La devolución no puede ser antes del retiro.", "al-devolucion");
+    }
+    // Igual que la base: la prenda no puede estar comprometida en fechas que se pisan (contando tintorería).
     for (const it of borrador.items.filter((i) => i.prenda)) {
       const p = prenda(it.prenda);
-      const choca = compromisos(p).find((a) => retiro <= T.iso(T.sumarDias(fecha(a.devolucion), DIAS_TINTORERIA)) && a.retiro <= devolucion);
+      const choca = chocaFechas(p, retiro, devolucion, borrador.alquiler && borrador.alquiler.id);
       if (choca) return error("La prenda " + T.verCodigo(p.codigo) + " ya está alquilada a " + nombreCompleto(clienta(choca.clienta)) + " en esas fechas.");
     }
-    if (!precio) return error("Falta el precio total.", "al-precio");
-    if (!sena) return error("Falta la seña: es obligatoria para apartar la prenda.", "al-sena");
-    if (sena > precio) return error("La seña no puede ser mayor que el precio.", "al-sena");
 
-    const t = borrador.prueba;
-    const items = borrador.items.map((it) => {
-      let id = it.prenda;
-      if (it.nueva) {
-        id = nuevoId("p");
-        datos.prendas.push({ id, nombre: it.nueva.nombre, area: it.nueva.area, foto: it.nueva.foto, codigoViejo: null,
-          codigo: T.crearCodigo(datos.siguienteNumero++), estado: "en_trastienda", disponibleDesde: null });
-      } else {
-        const p = prenda(id);
-        if (p.estado === "disponible" || p.estado === "tintoreria") Object.assign(p, { estado: "en_trastienda", disponibleDesde: null });
-      }
-      return { prenda: id, arreglos: it.arreglos.trim(), hechos: false };
-    });
-    const conAjustes = items.some((i) => i.arreglos);
-    const a = { id: nuevoId("a"), clienta: t.clienta, prueba: t.id, items, estado: conAjustes ? "reservado" : "listo",
-      retiro, devolucion, precio, evento: $("al-evento").value || null, pagos: [{ monto: sena, tipo: "sena", medio: $("al-medio").value }] };
-    datos.alquileres.push(a);
-    t.estado = "vino";
-    if (!conAjustes) datos.avisos.push({ tipo: "prenda_lista", referencia: a.id, clienta: a.clienta, paraDia: "", quien, hora: horaAhora(), estado: "omitido", texto: "Sin ajustes" });
-    guardar(); dlgAlq.close(); pintarTodo();
-    const nuevas = items.filter((i) => borrador.items[items.indexOf(i)].nueva).map((i) => T.verCodigo(prenda(i.prenda).codigo));
-    avisar("Alquiler guardado." + (nuevas.length ? " Código para la grifa: " + nuevas.join(", ") + "." : "") + " Está en la trastienda.");
+    if (nuevo) {
+      const precio = leerPesos("al-precio"), sena = leerPesos("al-sena");
+      if (!precio) return error("Falta el precio total.", "al-precio");
+      if (!sena) return error("Falta la seña: es obligatoria para apartar la prenda.", "al-sena");
+      if (sena > precio) return error("La seña no puede ser mayor que el precio.", "al-sena");
+      const t = borrador.prueba;
+      const items = guardarItems();
+      const conAjustes = items.some((i) => i.arreglos);
+      const cu = leerCumple("al-cumple-dia", "al-cumple-mes");
+      if (cu.error) return error(cu.error, cu.foco);
+      const regalo = $("al-regalo-si").checked;
+      const a = { id: nuevoId("a"), clienta: t.clienta, prueba: t.id, items, estado: conAjustes ? "reservado" : "listo",
+        retiro, devolucion, precio, evento: $("al-evento").value || null,
+        regalo, regaloDetalle: regalo ? $("al-regalo-detalle").value.trim() : "", usaNombre: $("al-usa").value.trim(),
+        pagos: [{ monto: sena, tipo: "sena", medio: $("al-medio").value }] };
+      datos.alquileres.push(a);
+      if (cu.dia) Object.assign(clienta(t.clienta), { cumpleDia: cu.dia, cumpleMes: cu.mes });
+      t.estado = "vino";
+      if (!conAjustes) datos.avisos.push({ tipo: "prenda_lista", referencia: a.id, clienta: a.clienta, paraDia: "", quien, hora: horaAhora(), estado: "omitido", texto: "Sin ajustes" });
+      guardar(); dlgAlq.close(); pintarTodo();
+      avisar("Alquiler guardado. Las prendas están en la trastienda.");
+    } else {
+      // Igual que agregar_prendas: suma las prendas y, si alguna trae ajustes, el alquiler vuelve a "esperando ajustes".
+      const a = borrador.alquiler;
+      const items = guardarItems();
+      a.items.push(...items);
+      a.precio += leerPesos("al-suma-precio");
+      if (items.some((i) => i.arreglos)) a.estado = "reservado";
+      guardar(); dlgAlq.close(); pintarTodo();
+      avisar((items.length === 1 ? "Prenda agregada" : items.length + " prendas agregadas") + " al alquiler de " + clienta(a.clienta).nombre + ".");
+    }
   });
 
+  // ══════════════ Etiqueta adhesiva (vista previa hasta que esté la impresora) ══════════════
+  // Rollo continuo de 62 mm (Brother DK-22251, negro y rojo): nombre, día de retiro grande, AJUSTES en rojo y el código.
+  const diaEtiqueta = (iso) => {
+    if (!iso) return "A definir";
+    const f = fecha(iso);
+    const sem = new Intl.DateTimeFormat("es-UY", { weekday: "short" }).format(f).replace(".", "");
+    const mes = new Intl.DateTimeFormat("es-UY", { month: "short" }).format(f).replace(".", "");
+    return (sem + " " + f.getDate() + " " + mes).toUpperCase();
+  };
+  function etiquetaHtml(e) {
+    return `<div class="etq">
+      <div class="etq__cabeza"><span>Sastrería Taya</span><span>${esc(e.evento || "")}</span></div>
+      <p class="etq__nombre">${esc(nombreCompleto(e.clienta))}</p>
+      ${e.usa ? `<p class="etq__usa">Lo usa: ${esc(e.usa)}</p>` : ""}
+      <p class="etq__retira"><span>Retira</span> ${esc(diaEtiqueta(e.retiro))}</p>
+      ${e.arreglos && e.arreglos.trim()
+        ? `<div class="etq__ajustes"><b>Ajustes</b> ${esc(e.arreglos.trim())}</div>`
+        : '<p class="etq__sin">Sin ajustes</p>'}
+      <p class="etq__prenda"><span class="etq__codigo">${T.verCodigo(e.prenda.codigo)}</span> ${esc(e.prenda.nombre)}</p>
+    </div>`;
+  }
+  const dlgEtq = $("dlg-etiqueta");
+  function mostrarEtiqueta(e) {
+    $("etiqueta-vista").innerHTML = etiquetaHtml(e);
+    $("etiqueta-falta").textContent = e.retiro ? "" : "Todavía no está el día de retiro: completalo antes de imprimir.";
+    dlgEtq.showModal();
+  }
+  $("etiqueta-imprimir").addEventListener("click", () => {
+    // Se imprime solo la etiqueta: se copia a una zona aparte y el resto de la página se oculta al imprimir.
+    $("zona-impresion").innerHTML = $("etiqueta-vista").innerHTML;
+    document.documentElement.classList.add("imprimiendo");
+    window.print();
+  });
+  window.addEventListener("afterprint", () => {
+    document.documentElement.classList.remove("imprimiendo");
+    $("zona-impresion").innerHTML = "";
+  });
+  // Etiquetas de prendas que ya están en la trastienda (para reimprimir).
   document.addEventListener("click", (e) => {
-    if (e.target.closest("[data-cerrar]")) e.target.closest("dialog").close();
+    const b = e.target.closest("[data-etiqueta]");
+    if (!b) return;
+    const [aId, pId] = b.dataset.etiqueta.split("|");
+    const a = datos.alquileres.find((x) => x.id === aId);
+    const it = a.items.find((i) => i.prenda === pId);
+    mostrarEtiqueta({ clienta: clienta(a.clienta), retiro: a.retiro, prenda: prenda(pId), arreglos: it.arreglos, evento: a.evento, usa: a.usaNombre });
   });
 
   // ══════════════ Retiros, devoluciones, trastienda y tintorería ══════════════
-  const NOMBRE_ESTADO = { disponible: "Disponible", en_trastienda: "En trastienda", alquilada: "Alquilada", tintoreria: "En tintorería", arreglo: "En reparación", baja: "De baja" };
-  const NOMBRE_AREA = { mujer: "Mujer", hombre: "Hombre", nina: "Niña", nino: "Niño", accesorio: "Accesorio" };
+  // Regalo o cortesía del alquiler (opcional), con los que ya recibió antes para no repetir.
+  const regaloHtml = (a) => {
+    const antes = regalosDe(a.clienta, a.id);
+    return `<div class="regalo">
+      <label class="regalo__check"><input type="checkbox" data-regalo${a.regalo ? " checked" : ""}> Recibió regalo o cortesía</label>
+      <input type="text" class="regalo__detalle" data-regalo-detalle aria-label="Qué se le regaló a ${esc(clienta(a.clienta).nombre)}"
+             placeholder="¿Qué se le regaló? (opcional)" value="${esc(a.regaloDetalle || "")}" autocomplete="off"${a.regalo ? "" : " hidden"}>
+      ${antes.length ? `<p class="regalo__antes">Ya recibió antes: ${esc(antes.join("; "))}</p>` : ""}
+    </div>`;
+  };
+  // Los cambios del regalo se guardan sin volver a pintar la lista (así no se pierde el foco al escribir).
+  for (const lista of ["lista-retiros", "lista-trastienda"]) {
+    $(lista).addEventListener("change", (e) => {
+      if (!e.target.matches("[data-regalo]")) return;
+      const a = datos.alquileres.find((x) => x.id === e.target.closest(".fila").dataset.id);
+      a.regalo = e.target.checked;
+      const det = e.target.closest(".regalo").querySelector("[data-regalo-detalle]");
+      det.hidden = !a.regalo;
+      if (a.regalo) det.focus();
+      guardar();
+    });
+    $(lista).addEventListener("input", (e) => {
+      if (!e.target.matches("[data-regalo-detalle]")) return;
+      datos.alquileres.find((x) => x.id === e.target.closest(".fila").dataset.id).regaloDetalle = e.target.value;
+      guardar();
+    });
+  }
+  const botonAgregar = (a) => `<button type="button" class="boton boton--borde boton--chico" data-agregar="${a.id}">Agregar prenda</button>`;
 
   const lineasPrendas = (a, conAjustes, conBotones) => a.items.map((it) => {
     const p = prenda(it.prenda);
@@ -505,19 +636,21 @@
       ajuste = `<span class="ajuste ${it.hechos ? "ajuste--hecho" : "ajuste--pendiente"}"><b>Ajustes</b> ${esc(it.arreglos)}${conBotones ? "" : it.hechos ? " · hechos" : " · sin terminar"}</span>`;
       if (conBotones) ajuste += `<button type="button" class="boton boton--borde boton--chico" data-ajuste="${it.prenda}" aria-pressed="${it.hechos}">${it.hechos ? "Ajuste hecho" : "Marcar ajuste hecho"}</button>`;
     }
-    return `<li class="linea-prenda">${fotoHtml(p, "mini")}<div><span class="codigo">${T.verCodigo(p.codigo)}</span> ${esc(p.nombre)}${ajuste}</div></li>`;
+    const etiqueta = conBotones ? `<button type="button" class="boton boton--texto boton--chico" data-etiqueta="${a.id}|${it.prenda}">Imprimir etiqueta</button>` : "";
+    return `<li class="linea-prenda">${fotoHtml(p, "mini")}<div><span class="codigo">${T.verCodigo(p.codigo)}</span> ${esc(p.nombre)}${ajuste}${etiqueta}</div></li>`;
   }).join("");
 
-  const cabezaFila = (c, extra) => `<div class="fila__cabeza">
+  // Cabecera de cada fila: la clienta (o el adulto responsable) y, si la usa otra persona, quién.
+  const cabezaFila = (c, extra, a) => `<div class="fila__cabeza">
       <p><strong>${esc(nombreCompleto(c))}</strong> <span class="tel">${esc(T.celularLocal(c.celular))}</span></p>${extra || ""}
-    </div>`;
+    </div>${a && a.usaNombre ? `<p class="fila__usa">Lo usa: ${esc(a.usaNombre)}</p>` : ""}`;
 
   function pintarRetiros() {
     const lista = datos.alquileres.filter((a) => a.retiro === HOY && (["reservado", "listo"].includes(a.estado) || a.retiradoHoy));
     $("lista-retiros").innerHTML = lista.length ? lista.map((a) => {
       const c = clienta(a.clienta);
       if (a.retiradoHoy) {
-        return `<li class="fila fila--hecha" data-id="${a.id}">${cabezaFila(c)}
+        return `<li class="fila fila--hecha" data-id="${a.id}">${cabezaFila(c, "", a)}
           <ul class="fila__prendas" role="list">${lineasPrendas(a, false)}</ul>
           <div class="fila__pie"><p>Entregado a las ${a.retiradoHoy.hora}${a.retiradoHoy.cobro ? " · cobrado " + T.pesos.format(a.retiradoHoy.cobro) : ""}</p>
           <button type="button" class="boton boton--texto" data-deshacer-retiro>Deshacer</button></div></li>`;
@@ -527,9 +660,10 @@
         ? `<button type="button" class="boton boton--oscuro" data-entregar="cobrar">Cobré y entregué</button>
            <button type="button" class="boton boton--borde" data-entregar="sin">Entregar sin cobrar</button>`
         : `<button type="button" class="boton boton--oscuro" data-entregar="sin">Entregado</button>`;
-      return `<li class="fila" data-id="${a.id}">${cabezaFila(c, a.estado === "reservado" ? '<span class="alerta">Ajustes sin terminar</span>' : "")}
+      return `<li class="fila" data-id="${a.id}">${cabezaFila(c, a.estado === "reservado" ? '<span class="alerta">Ajustes sin terminar</span>' : "", a)}
         <ul class="fila__prendas" role="list">${lineasPrendas(a, true)}</ul>
-        <p class="saldo">${s > 0 ? "Saldo a cobrar: <b>" + T.pesos.format(s) + "</b>" : "Pagado"}</p>
+        <div class="fila__pie"><p class="saldo">${s > 0 ? "Saldo a cobrar: <b>" + T.pesos.format(s) + "</b>" : "Pagado"}</p>${botonAgregar(a)}</div>
+        ${regaloHtml(a)}
         <div class="fila__acciones">${botones}</div></li>`;
     }).join("") : '<li class="vacio">No hay retiros para hoy.</li>';
     $("n-retiros").textContent = lista.filter((a) => !a.retiradoHoy).length || "";
@@ -544,14 +678,14 @@
       if (cobro) a.pagos.push({ monto: cobro, tipo: "saldo", medio: "efectivo", hoy: true });
       a.retiradoHoy = { hora: horaAhora(), cobro, estadoAntes: a.estado };
       a.estado = "retirado";
-      a.items.forEach((i) => { prenda(i.prenda).estado = "alquilada"; });
+      a.items.forEach((i) => cambiarEstado(prenda(i.prenda), { estado: "alquilada" }));
       guardar(); pintarTodo(); avisar("Entregado a " + clienta(a.clienta).nombre + ".");
     }
     if (e.target.closest("[data-deshacer-retiro]")) {
       a.pagos = a.pagos.filter((p) => !p.hoy);
       a.estado = a.retiradoHoy.estadoAntes;
       delete a.retiradoHoy;
-      a.items.forEach((i) => { prenda(i.prenda).estado = "en_trastienda"; });
+      a.items.forEach((i) => cambiarEstado(prenda(i.prenda), { estado: "en_trastienda" }));
       guardar(); pintarTodo();
     }
   });
@@ -564,13 +698,13 @@
       const c = clienta(a.clienta);
       if (a.devueltoHoy) {
         const destino = a.devueltoHoy.destino === "tintoreria" ? "a tintorería" : "quedó disponible";
-        return `<li class="fila fila--hecha" data-id="${a.id}">${cabezaFila(c)}
+        return `<li class="fila fila--hecha" data-id="${a.id}">${cabezaFila(c, "", a)}
           <ul class="fila__prendas" role="list">${lineasPrendas(a, false)}</ul>
           <div class="fila__pie"><p>Recibida a las ${a.devueltoHoy.hora} · ${destino}</p>
           <button type="button" class="boton boton--texto" data-deshacer-devolucion>Deshacer</button></div></li>`;
       }
       const dias = T.diasEntre(fecha(a.devolucion), DIA);
-      return `<li class="fila" data-id="${a.id}">${cabezaFila(c, dias > 0 ? `<span class="alerta alerta--fuerte">Atrasada ${dias} ${dias === 1 ? "día" : "días"}</span>` : "")}
+      return `<li class="fila" data-id="${a.id}">${cabezaFila(c, dias > 0 ? `<span class="alerta alerta--fuerte">Atrasada ${dias} ${dias === 1 ? "día" : "días"}</span>` : "", a)}
         <ul class="fila__prendas" role="list">${lineasPrendas(a, false)}</ul>
         <p class="fila__pregunta">Cuando la traiga, ¿a dónde va?</p>
         <div class="fila__acciones">
@@ -589,16 +723,17 @@
       const destino = b.dataset.recibir;
       a.estado = "devuelto";
       a.devueltoHoy = { hora: horaAhora(), destino };
-      a.items.forEach((i) => Object.assign(prenda(i.prenda), {
+      a.items.forEach((i) => cambiarEstado(prenda(i.prenda), {
         estado: destino, disponibleDesde: destino === "tintoreria" ? T.iso(T.sumarDias(DIA, DIAS_TINTORERIA)) : null,
       }));
       guardar(); pintarTodo();
-      avisar(destino === "tintoreria" ? "Recibida. Las prendas pasan a Tintorería." : "Recibida. Las prendas quedan disponibles.");
+      avisar((destino === "tintoreria" ? "Recibida. Las prendas pasan a Tintorería." : "Recibida. Las prendas quedan disponibles.")
+        + " Tenés un mensaje para agradecerle a " + clienta(a.clienta).nombre + ".");
     }
     if (e.target.closest("[data-deshacer-devolucion]")) {
       a.estado = "retirado";
       delete a.devueltoHoy;
-      a.items.forEach((i) => Object.assign(prenda(i.prenda), { estado: "alquilada", disponibleDesde: null }));
+      a.items.forEach((i) => cambiarEstado(prenda(i.prenda), { estado: "alquilada", disponibleDesde: null }));
       guardar(); pintarTodo();
     }
   });
@@ -608,9 +743,11 @@
     $("lista-trastienda").innerHTML = lista.length ? lista.map((a) => {
       const c = clienta(a.clienta);
       const estado = a.estado === "listo" ? '<span class="estado estado--listo">Lista para retirar</span>' : '<span class="alerta">Esperando ajustes</span>';
-      return `<li class="fila" data-id="${a.id}">${cabezaFila(c, estado)}
+      return `<li class="fila" data-id="${a.id}">${cabezaFila(c, estado, a)}
         <p class="fila__cuando">Retira ${esc(T.cuando(fecha(a.retiro), DIA))}${a.evento ? " · " + esc(a.evento) : ""}</p>
-        <ul class="fila__prendas" role="list">${lineasPrendas(a, true, true)}</ul></li>`;
+        <ul class="fila__prendas" role="list">${lineasPrendas(a, true, true)}</ul>
+        ${regaloHtml(a)}
+        <div class="fila__pie">${botonAgregar(a)}</div></li>`;
     }).join("") : '<li class="vacio">No hay prendas en la trastienda.</li>';
     $("n-trastienda").textContent = lista.length || "";
   }
@@ -670,11 +807,8 @@
     const error = (msg) => { entrada.setAttribute("aria-invalid", "true"); salida.innerHTML = `<p class="resultado__error">${msg}</p>`; };
     entrada.removeAttribute("aria-invalid");
 
-    if (r.problema === "vacio") return error("Escribí el código de 7 números.");
-    if (r.problema === "corto") return error("Faltan números: escribiste " + r.codigo.length + " y el código tiene 7.");
-    if (r.problema === "largo") return error("Sobran números: el código tiene 7.");
-    if (r.problema === "control") return error("Ese código no existe. Revisá los números: puede haber uno cambiado o dos dados vuelta.");
-    const p = datos.prendas.find((x) => x.codigo === r.codigo);
+    if (!r.ok) return error(T.problemaCodigo(r));
+    const p = prendaPorCodigo(r.codigo);
     if (!p) return error("No hay ninguna prenda con el código " + T.verCodigo(r.codigo) + ".");
 
     const situaciones = compromisos(p).sort((x, y) => x.retiro.localeCompare(y.retiro)).map((a) => {
@@ -685,6 +819,7 @@
         ? `La tiene ${c}. Devuelve ${esc(T.cuando(fecha(a.devolucion), DIA))}.`
         : `Apartada para ${c}. Retira ${esc(T.cuando(fecha(a.retiro), DIA))}.${aj}`;
     });
+    if (p.generico) situaciones.push("Accesorio genérico: se presta sin controlar si está en otro alquiler.");
     if (p.estado === "tintoreria" && p.disponibleDesde) situaciones.unshift("Vuelve de tintorería " + esc(T.cuando(fecha(p.disponibleDesde), DIA)) + ".");
 
     salida.innerHTML = `<div class="ficha">
@@ -692,7 +827,7 @@
       <div class="ficha__texto">
         <p class="ficha__codigo"><span class="codigo">${T.verCodigo(p.codigo)}</span>${p.codigoViejo ? ` <span class="ficha__viejo">antes ${esc(p.codigoViejo)}</span>` : ""}</p>
         <p class="ficha__nombre">${esc(p.nombre)}</p>
-        <p class="ficha__datos"><span class="estado estado--${p.estado}">${NOMBRE_ESTADO[p.estado]}</span> ${NOMBRE_AREA[p.area]}</p>
+        <p class="ficha__datos"><span class="estado estado--${p.estado}">${NOMBRE_ESTADO[p.estado]}</span> ${T.NOMBRE_AREA[p.area]}</p>
         ${situaciones.map((s) => `<p class="ficha__situacion">${s}</p>`).join("")}
       </div>
     </div>`;

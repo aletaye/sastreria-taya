@@ -11,18 +11,30 @@ Archivos: `supabase/001_esquema.sql` (base de datos), `backoffice/hoy.html` (pro
 
 ## Correcciones de la primera revisión (06/12/2026)
 1. **En tintorería:** la prenda ya tenía ese estado. Ahora "Hoy" tiene una sección Tintorería que muestra cuándo vuelve cada prenda y un botón "Volvió: disponible".
-2. **Código como `1 000 017`:** se muestra y se escribe así; el campo agrupa los números solo. La ficha de la prenda muestra la foto, o "Foto pendiente" si no tiene.
+2. **Código como `1 000 001`:** se muestra y se escribe así; el campo agrupa los números solo. La ficha de la prenda muestra la foto, o "Foto pendiente" si no tiene.
 3. **Anotar pruebas en el local:** en Pruebas, el botón "Anotar una prueba en el local" o tocando un turno libre. Pide celular (si ya es clienta la reconoce), nombre y turno. Si el turno está lleno, entra como "Extra". Función `anotar_prueba`.
 4. **De la prueba a la trastienda:** "Vino" y después "Eligió prenda" abren el alquiler: el código de cada prenda (o el alta de una prenda nueva, con foto y su código para la grifa), los ajustes, las fechas (se completan con el día de la fiesta y se pueden cambiar), el precio y la seña, que es obligatoria. Las prendas pasan al estado **En trastienda** (antes se llamaba "en depósito"). La sección Trastienda tiene "Marcar ajuste hecho"; cuando no queda ninguno, aparece el mensaje "Prenda lista". Funciones `crear_alquiler` y `marcar_ajuste`.
 5. **Dos caminos al devolver:** "Recibida: a tintorería" o "Recibida: queda disponible". Función `registrar_devolucion`.
 
 Además: en Retiros, "Cobré y entregué" o "Entregar sin cobrar" (`entregar_alquiler`), y cada acción se puede deshacer en el día.
 
-## El código de prenda
-- Son 6 cifras correlativas (100001, 100002…) más un **dígito de control** (algoritmo de Luhn): `100001` lleva el `7`, entonces el código es `1000017`.
-- Sirve para que un error de tipeo no encuentre otra prenda: si se cambia un número o se invierten dos vecinos, el código deja de ser válido y la pantalla avisa "revisá los números".
-- La base de datos rechaza un código inválido y entrega el próximo con `siguiente_codigo()`.
-- La grifa cosida lleva este número. Si el proveedor las numera, hay que pasarle la lista ya con el dígito de control.
+## El código de prenda (cambiado el 08/12/2026)
+- Es el **número impreso en la grifa** que se cose en la prenda: **7 cifras**, que se muestran como `1 000 001`.
+- La **primera cifra es el área**: 1 mujer, 2 hombre, 3 niñas, 4 niños, 5 accesorios (carteras, zapatos, corbatas, moños, bijouterie, chales).
+- Las grifas vienen impresas en **bolsas, una por área**, con números que no se repiten. **No son correlativas ni tienen dígito de control.** Al dar de alta una prenda se saca una grifa de la bolsa y se escribe su número; la única regla es que **no exista ya en el catálogo** (la base lo rechaza y dice de qué prenda es).
+- La primera cifra **propone** el área en el alta, pero se puede cambiar: si se acaban las grifas de una bolsa, se usa una de otra. Más adelante, cuando María y Nazarena estén entrenadas, se puede agregar un aviso si no coinciden.
+- Como no hay dígito de control, un error de tipeo puede encontrar otra prenda: por eso la búsqueda y el alquiler **muestran la foto y el nombre** para confirmar.
+- Antes (hasta el 06/12) el código era correlativo con dígito de control (`siguiente_codigo()`); se quitó porque las grifas vienen numeradas de fábrica.
+
+## Segunda revisión (08/12/2026)
+1. **Datos de prueba con catálogo:** 33 prendas (12 de mujer, 7 de hombre, 3 de niñas, 3 de niños, 8 accesorios) con códigos correlativos por área solo para ubicarlas (`1 000 001…`, `2 000 001…`). Fotos: las 7 ilustrativas de la web y 22 fotos con licencia libre (Wikimedia Commons y Flickr vía Openverse; créditos en Inventario y en `js/datos-prueba.js`). Algunas no tienen foto a propósito. Sin fotos de caras de chicos reales: las de niñas son vestidos sobre muñecas o sueltos.
+2. **Pantalla Inventario** (`backoffice/inventario.html`): prendas con filtro por área y estado, buscador por código o nombre, alta con el número de la grifa y lista de clientas con sus alquileres y regalos.
+3. **Regalo o cortesía:** casilla opcional por alquiler y qué se regaló (`alquileres.regalo`, `regalo_detalle`). Se marca al crear el alquiler, en Retiros o en Trastienda. Si la clienta ya recibió algo antes, se avisa ("Ya recibió antes: muestra de perfume") para no repetir.
+4. **Agregar prendas a un alquiler** en cualquier momento antes de la entrega: botón "Agregar prenda" en Pruebas (si ya alquiló), Retiros y Trastienda. Mismos controles que al alquilar (código, choque de fechas). Se puede sumar un monto al precio. Si lo agregado trae ajustes, el alquiler vuelve a "Esperando ajustes"; el mensaje "Prenda lista" no se repite si ya se mandó. Función `agregar_prendas`. Todo lo que se agrega se alquila y vuelve.
+5. **Etiqueta adhesiva:** cada prenda del alquiler tiene "Imprimir etiqueta" con la vista previa (rollo de 62 mm, negro y rojo): nombre y apellido, día de retiro grande, recuadro AJUSTES en rojo y el código de la prenda. Se imprime con el diálogo del navegador hasta que esté la impresora. En la Trastienda se puede reimprimir. Sin QR por ahora.
+6. **Alta con el número de la grifa:** en el alquiler ("Es una prenda nueva") y en Inventario se escribe el código de la grifa. Función `alta_prenda`.
+7. **Accesorios genéricos:** para no catalogar cada accesorio chico en esta primera etapa, un código puede representar un tipo ("5 000 009 Collar", "5 000 010 Anillos", "5 000 011 Zapatos"). Se marca con la casilla "Accesorio genérico" al darlo de alta (solo en accesorios). Un genérico **no se controla** si está en otro alquiler, puede estar en varios a la vez y su estado queda siempre "Disponible". Los accesorios catalogados uno por uno (por ejemplo la cartera 5 000 001) se controlan como cualquier prenda. El inventario se irá cargando de a poco. Columna `prendas.generico`.
+8. **Respuestas (08/12/2026):** después de la entrega no se agregan prendas (sería un alquiler nuevo); si se agrega algo con ajustes a un alquiler ya avisado, no se repite el mensaje "Prenda lista"; etiqueta por prenda.
 
 ## Tablas
 | Tabla | Para qué |
@@ -31,14 +43,19 @@ Además: en Retiros, "Cobré y entregué" o "Entregar sin cobrar" (`entregar_alq
 | `configuracion` | Duración de la prueba (30 min), probadores (2), días de tintorería (2), horario y días abiertos |
 | `dias_cerrados` | Feriados y cierres (25/12, 1/1…) |
 | `clientas` | Nombre, celular (+598…), correo opcional, CI y dirección solo al alquilar, cumpleaños sin año, consentimiento de promociones |
-| `prendas` | Código, nombre, área, tipo, talle, color, foto, estado (disponible, en trastienda, alquilada, tintorería, en reparación, de baja) y publicación (sin publicar → propuesta lista → publicada) |
+| `prendas` | Código (número de la grifa; la primera cifra es el área), nombre, área, tipo, talle, color, foto, estado (disponible, en trastienda, alquilada, tintorería, en reparación, de baja) y publicación (sin publicar → propuesta lista → publicada) |
 | `pruebas` | Citas: vienen de Cal.com o se anotan en el local; estado agendada / vino / no vino / cancelada |
-| `alquileres` + `alquiler_prendas` | Fechas de retiro y devolución, estado (reservado → listo → retirado → devuelto), arreglos de cada prenda |
+| `alquileres` + `alquiler_prendas` | Fechas de retiro y devolución, estado (reservado → listo → retirado → devuelto), regalo o cortesía, arreglos de cada prenda |
 | `pagos` | Seña, saldo u otro, con medio y quién lo registró. La vista `alquileres_saldo` calcula lo que falta cobrar |
 | `plantillas` | Textos base de los 4 mensajes, con variables `{nombre}`, `{quien}`, `{dia}`, `{hora}`, `{prenda}`, `{retiro}` |
 | `avisos` | Registro de cada mensaje: quién lo mandó, cuándo y con qué texto, o si se decidió no mandarlo |
 
 **Seguridad:** todas las tablas usan Row Level Security. Sin sesión iniciada del equipo no se ve nada. Borrar datos y cambiar plantillas o configuración es solo para el rol administración.
+
+## Tercera revisión (08/12/2026)
+1. **Mensaje de agradecimiento:** el mismo día en que la clienta devuelve, aparece en Mensajes "Gracias por elegirnos": *"Hola {nombre}, te escribe {quien}, de Sastrería Taya. Gracias por elegirnos para vestirte en un gran momento. Esperamos que lo hayas disfrutado. ¡Te esperamos cuando quieras!"* Se puede editar antes de mandar. Si se deshace la devolución, desaparece. Plantilla `agradecimiento`.
+2. **Cumpleaños (opcional, día y mes, sin año):** se pide al anotar la prueba en el local y en el alquiler (viene cargado si ya se sabe). Si cumple en los próximos 30 días de la prueba o cumplió en la última semana, la prueba lo avisa ("Cumple el 13/12 (en 5 días) · ofrecé una atención"). Solo se ve en pantalla; mandarle una promo por WhatsApp necesita su consentimiento (`acepta_promos`). Columnas `clientas.cumple_dia` y `cumple_mes` (ya existían; ahora se controla que estén los dos y que la fecha exista), funciones `dias_al_cumple` y `cumple_cerca`. Hay que incluirlo en la política de privacidad.
+3. **Menores:** el menor no se da de alta. Todo se tramita con la ficha del adulto responsable: el alquiler es suyo (firma, paga y recibe los mensajes). En el alquiler se anota, opcional, quién usa la prenda ("Lo usa: Tomás (8 años)"); se ve en Retiros, Devoluciones, Trastienda, la etiqueta y Clientas. Columna `alquileres.usa_nombre`. Así no hace falta repetir celulares.
 
 ## Qué avisar cada día (vista `avisos_de_hoy`)
 | Mensaje | Cuándo aparece |
@@ -47,6 +64,7 @@ Además: en Retiros, "Cobré y entregué" o "Entregar sin cobrar" (`entregar_alq
 | Prenda lista para retirar | Los ajustes del alquiler están hechos y todavía no se avisó |
 | Recordatorio de devolución | La devolución es el próximo día que abre el local |
 | Recordatorio de prueba | La prueba es el próximo día que abre el local |
+| Gracias por elegirnos | La clienta devolvió hoy |
 
 "Próximo día que abre" quiere decir que un sábado se recuerdan las pruebas y devoluciones del lunes, y que se saltean los feriados.
 
@@ -60,8 +78,8 @@ Además: en Retiros, "Cobré y entregué" o "Entregar sin cobrar" (`entregar_alq
 En modo prueba WhatsApp se abre **sin número**, para no escribirle por error a un número real.
 
 ## Pruebas hechas
-- El esquema se ejecutó en Postgres (PGlite) imitando Supabase y pasó 39 controles: códigos, días hábiles, avisos, saldo, reglas de acceso y el flujo completo (anotar, alquilar con alta nueva, choque de fechas, ajuste, entrega, devolución, tintorería).
-- El prototipo se recorrió entero en Chrome (29 controles, sin errores de JavaScript) y se revisó a 320, 375 y 1366 px.
+- El esquema se ejecutó en Postgres (PGlite) imitando Supabase y pasó 66 controles: códigos por área, días hábiles, avisos, saldo, reglas de acceso y el flujo completo (anotar con cumpleaños, alquilar con alta nueva por número de grifa y quién la usa, código repetido, regalo, agregar prendas antes y después de la entrega, choque de fechas, ajuste, entrega, devolución, agradecimiento, tintorería) y el cálculo del cumpleaños (cambio de año, 29 de febrero, fechas imposibles).
+- El prototipo se recorrió entero en Chrome (66 controles en Hoy e Inventario, sin errores de JavaScript) y se revisó a 320, 375 y 1366 px.
 
 ## Próximos pasos
 1. Mostrarles el prototipo a María y Nazarena y ajustar los textos de los mensajes.
@@ -69,7 +87,7 @@ En modo prueba WhatsApp se abre **sin número**, para no escribirle por error a 
 2b. Dar de alta al equipo con `supabase/002_equipo.sql` (guía: `docs/guia-supabase.md`).
 3. Conectar "Hoy" a la base: inicio de sesión y lectura y escritura de datos.
 4. Pasar las reservas de Cal.com a la tabla `pruebas` con un webhook. Hay que confirmar si el plan gratis lo permite.
-5. Pantallas siguientes: Ficha de prenda, Inventario y Agenda de otros días (ver el mapa).
+5. Pantallas siguientes: Ficha de prenda y Agenda de otros días (ver el mapa).
 
 ## Respuestas de María y Nazarena (06/12/2026)
 - **Reservar una prenda que hoy está alquilada para una fecha más adelante:** sí. El sistema lo permite si las fechas no se pisan (contando los días de tintorería).

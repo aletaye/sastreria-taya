@@ -3,54 +3,31 @@
 -- Todo es texto en español para que Ale pueda leerlo. Zona horaria del negocio: America/Montevideo.
 --
 -- Decisiones que refleja (ver CLAUDE.md):
---  * Prendas identificadas por un CÓDIGO NUMÉRICO de 7 cifras (6 + dígito de control) que se escribe con el teclado.
---    El dígito de control detecta casi todos los errores de tipeo (un número cambiado o dos vecinos invertidos).
+--  * Prendas identificadas por un CÓDIGO NUMÉRICO de 7 cifras, el de la grifa cosida, que se escribe con el teclado.
+--    La primera cifra es el área (1 mujer, 2 hombre, 3 niñas, 4 niños, 5 accesorios). Las grifas vienen impresas
+--    en bolsas con números que no se repiten: no son correlativas ni tienen dígito de control (08/12/2026).
 --  * Sin QR por ahora.
 --  * Los mensajes a las clientas los mandan María o Nazarena A MANO, desde su WhatsApp personal.
 --    La base solo calcula qué hay que avisar hoy (vista avisos_de_hoy) y guarda quién lo mandó (tabla avisos).
 --  * Seguridad: todas las tablas con Row Level Security; solo el equipo con sesión iniciada ve datos.
 
 -- ─────────────────────────────────────────────────────────────
--- 1. Código de prenda con dígito de control (algoritmo de Luhn, el de las tarjetas)
+-- 1. Código de prenda: 7 cifras, la primera es el área
 -- ─────────────────────────────────────────────────────────────
 
--- Calcula el dígito de control de las 6 primeras cifras.
-create or replace function public.digito_control(base text)
-returns int language plpgsql immutable as $$
-declare
-  suma int := 0;
-  d int;
-  i int;
-begin
-  if base !~ '^[0-9]{6}$' then
-    raise exception 'La base del código debe tener 6 cifras: %', base;
-  end if;
-  for i in 0..5 loop
-    d := substr(base, 6 - i, 1)::int;          -- de derecha a izquierda
-    if i % 2 = 0 then                           -- se duplica una cifra sí y otra no
-      d := d * 2;
-      if d > 9 then d := d - 9; end if;
-    end if;
-    suma := suma + d;
-  end loop;
-  return (10 - suma % 10) % 10;
-end $$;
-
--- ¿Es válido un código de 7 cifras?
+-- ¿Es válido un código? 7 cifras que empiezan con 1 a 5. La única otra regla es que no se repita
+-- (columna unique en prendas). No se controla que la primera cifra coincida con el área elegida:
+-- si se acaban las grifas de una bolsa, se puede usar una de otra (decidido el 08/12/2026).
 create or replace function public.codigo_valido(codigo text)
 returns boolean language sql immutable as $$
-  select codigo ~ '^[0-9]{7}$'
-     and public.digito_control(left(codigo, 6)) = right(codigo, 1)::int;
+  select codigo ~ '^[1-5][0-9]{6}$';
 $$;
 
--- Numeración correlativa: 100001, 100002… (la base nunca empieza con 0, así no se pierden ceros al escribir)
-create sequence if not exists public.prenda_numero start 100001;
-
--- Devuelve el próximo código libre, ya con su dígito de control (ej.: 1000017).
-create or replace function public.siguiente_codigo()
-returns text language sql as $$
-  with n as (select nextval('public.prenda_numero')::text as base)
-  select base || public.digito_control(base)::text from n;
+-- Área que sugiere la primera cifra (la pantalla la propone al dar de alta; se puede cambiar).
+create or replace function public.area_de_codigo(codigo text)
+returns text language sql immutable as $$
+  select case left(codigo, 1)
+    when '1' then 'mujer' when '2' then 'hombre' when '3' then 'nina' when '4' then 'nino' when '5' then 'accesorio' end;
 $$;
 
 -- ─────────────────────────────────────────────────────────────
@@ -143,13 +120,17 @@ create table public.clientas (
   correo        text check (correo is null or correo ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
   ci            text,                -- solo al firmar el alquiler
   direccion     text,                -- solo al firmar el alquiler
-  cumple_dia    int check (cumple_dia between 1 and 31),      -- sin año
-  cumple_mes    int check (cumple_mes between 1 and 12),
+  cumple_dia    int check (cumple_dia between 1 and 31),      -- cumpleaños opcional, sin año (08/12/2026):
+  cumple_mes    int check (cumple_mes between 1 and 12),      -- al llegar a la prueba se avisa para ofrecer una atención
   acepta_promos boolean not null default false,               -- consentimiento aparte, nunca marcado de antemano
   acepta_promos_en timestamptz,
   notas         text,
-  creado_en     timestamptz not null default now()
+  creado_en     timestamptz not null default now(),
+  check ((cumple_dia is null) = (cumple_mes is null)),          -- los dos o ninguno
+  check (cumple_dia is null or cumple_dia <= case when cumple_mes = 2 then 29 when cumple_mes in (4, 6, 9, 11) then 30 else 31 end)
 );
+-- Los menores no se dan de alta: todo se tramita con la ficha del adulto responsable
+-- (el alquiler es suyo y los mensajes van a su celular). Quién usa la prenda se anota en alquileres.usa_nombre.
 create index clientas_celular on public.clientas (celular);
 
 -- ─────────────────────────────────────────────────────────────
@@ -158,7 +139,7 @@ create index clientas_celular on public.clientas (celular);
 
 create table public.prendas (
   id            uuid primary key default gen_random_uuid(),
-  codigo        text not null unique check (public.codigo_valido(codigo)),
+  codigo        text not null unique check (public.codigo_valido(codigo)),   -- el número de la grifa
   codigo_viejo  text,                -- referencia interna anterior (VM-02…)
   nombre        text not null,       -- "Vestido largo verde esmeralda"
   area          text not null check (area in ('mujer', 'hombre', 'nina', 'nino', 'accesorio')),
@@ -174,6 +155,9 @@ create table public.prendas (
   publicacion   text not null default 'sin_publicar'
                 check (publicacion in ('sin_publicar', 'propuesta_lista', 'publicada')),
   notas         text,                -- bloc libre
+  -- Accesorio GENÉRICO (08/12/2026): un código por tipo ("Collar", "Anillos", "Zapatos") para no catalogar
+  -- cada pieza chica en esta primera etapa. No se controla si está en otro alquiler y su estado no cambia.
+  generico      boolean not null default false check (not generico or area = 'accesorio'),
   alta_en       timestamptz not null default now()
 );
 
@@ -211,6 +195,9 @@ create table public.alquileres (
                    -- reservado: seña cobrada, prendas en la trastienda esperando ajustes
                    -- listo: ajustes hechos, se puede retirar
   precio           int not null default 0 check (precio >= 0),   -- pesos uruguayos, sin centésimos
+  regalo           boolean not null default false,  -- recibió un regalo o cortesía en este alquiler (opcional)
+  regalo_detalle   text,             -- qué se le regaló ("muestra de perfume"), para no repetir
+  usa_nombre       text check (length(usa_nombre) <= 80),  -- quién usa la prenda si no es la clienta (un menor): opcional
   notas            text,
   retirado_en      timestamptz,      -- cuándo se entregó
   devuelto_en      timestamptz,      -- cuándo volvió
@@ -254,7 +241,8 @@ group by a.id;
 
 -- Textos base. Variables: {nombre} {quien} {dia} {hora} {prenda} {retiro}. Se editan antes de mandar.
 create table public.plantillas (
-  tipo   text primary key check (tipo in ('recordatorio_prueba', 'prenda_lista', 'recordatorio_devolucion', 'devolucion_atrasada')),
+  tipo   text primary key check (tipo in ('recordatorio_prueba', 'prenda_lista', 'recordatorio_devolucion', 'devolucion_atrasada',
+                                        'agradecimiento')),
   titulo text not null,
   texto  text not null
 );
@@ -266,7 +254,9 @@ insert into public.plantillas (tipo, titulo, texto) values
   ('recordatorio_devolucion', 'Recordatorio de devolución',
    'Hola {nombre}, ¿cómo estuvo la fiesta? Te escribe {quien}, de Sastrería Taya. Te recuerdo que {dia} es el día para devolver tu {prenda}. Cualquier cosa, escribime.'),
   ('devolucion_atrasada', 'Devolución atrasada',
-   'Hola {nombre}, te escribe {quien}, de Sastrería Taya. Todavía no recibimos tu {prenda}, que era para devolver {dia}. ¿Cuándo te queda bien traerla?');
+   'Hola {nombre}, te escribe {quien}, de Sastrería Taya. Todavía no recibimos tu {prenda}, que era para devolver {dia}. ¿Cuándo te queda bien traerla?'),
+  ('agradecimiento', 'Gracias por elegirnos',
+   'Hola {nombre}, te escribe {quien}, de Sastrería Taya. Gracias por elegirnos para vestirte en un gran momento. Esperamos que lo hayas disfrutado. ¡Te esperamos cuando quieras!');
 
 -- Registro: cada aviso que alguien mandó (o decidió no mandar).
 create table public.avisos (
@@ -290,6 +280,7 @@ create table public.avisos (
 --  * prenda_lista: alquileres con los ajustes hechos que todavía no se avisaron.
 --  * recordatorio_devolucion: devoluciones del próximo día abierto.
 --  * devolucion_atrasada: devoluciones vencidas; se puede volver a avisar otro día.
+--  * agradecimiento: alquileres devueltos hoy (el mismo día de la devolución).
 create view public.avisos_de_hoy with (security_invoker = true) as
 with dia as (select public.hoy_uy() as hoy, public.siguiente_dia_abierto(public.hoy_uy()) as proximo)
 select 'recordatorio_prueba'::text as tipo, p.id as referencia, p.clienta_id,
@@ -314,7 +305,28 @@ select 'devolucion_atrasada', a.id, a.clienta_id, a.fecha_devolucion, null
 from public.alquileres a, dia
 where a.estado = 'retirado' and a.fecha_devolucion < dia.hoy
   and not exists (select 1 from public.avisos v
-                  where v.tipo = 'devolucion_atrasada' and v.referencia = a.id and v.para_dia = dia.hoy);
+                  where v.tipo = 'devolucion_atrasada' and v.referencia = a.id and v.para_dia = dia.hoy)
+union all
+select 'agradecimiento', a.id, a.clienta_id, (a.devuelto_en at time zone 'America/Montevideo')::date, null
+from public.alquileres a, dia
+where a.estado = 'devuelto' and (a.devuelto_en at time zone 'America/Montevideo')::date = dia.hoy
+  and not exists (select 1 from public.avisos v where v.tipo = 'agradecimiento' and v.referencia = a.id);
+
+-- Cumpleaños: cuántos días faltan desde la fecha dada (negativo si ya pasó). Toma el cumpleaños más cercano,
+-- así funciona en el cambio de año. Un 29 de febrero, en un año que no es bisiesto, se cuenta el 1 de marzo.
+create or replace function public.dias_al_cumple(p_dia int, p_mes int, p_fecha date)
+returns int language sql immutable as $$
+  select case when p_dia is null or p_mes is null then null else (
+    select d from (
+      select (make_date(y, p_mes, 1) + (p_dia - 1)) - p_fecha as d
+      from unnest(array[extract(year from p_fecha)::int - 1, extract(year from p_fecha)::int, extract(year from p_fecha)::int + 1]) y
+    ) c order by abs(d) limit 1) end
+$$;
+-- Aviso en la prueba: cumple en los próximos 30 días o cumplió en la última semana.
+create or replace function public.cumple_cerca(p_dia int, p_mes int, p_fecha date)
+returns boolean language sql immutable as $$
+  select coalesce(public.dias_al_cumple(p_dia, p_mes, p_fecha) between -7 and 30, false)
+$$;
 
 -- ─────────────────────────────────────────────────────────────
 -- 9. Los pasos del flujo, como funciones (cada una hace todo o nada)
@@ -323,38 +335,107 @@ where a.estado = 'retirado' and a.fecha_devolucion < dia.hoy
 -- ─────────────────────────────────────────────────────────────
 
 -- Anotar una prueba en el local (clienta extra que entra en un turno). Si el celular ya existe, usa esa clienta.
+-- El cumpleaños (día y mes) es opcional; si viene, se guarda o se actualiza.
 create or replace function public.anotar_prueba(
-  p_nombre text, p_celular text, p_inicio timestamptz, p_apellido text default null, p_notas text default null)
+  p_nombre text, p_celular text, p_inicio timestamptz, p_apellido text default null, p_notas text default null,
+  p_cumple_dia int default null, p_cumple_mes int default null)
 returns uuid language plpgsql set search_path = public as $$
 declare v_clienta uuid; v_prueba uuid;
 begin
   select id into v_clienta from clientas where celular = p_celular order by creado_en limit 1;
   if v_clienta is null then
-    insert into clientas (nombre, apellido, celular)
-    values (trim(p_nombre), nullif(trim(p_apellido), ''), p_celular) returning id into v_clienta;
+    insert into clientas (nombre, apellido, celular, cumple_dia, cumple_mes)
+    values (trim(p_nombre), nullif(trim(p_apellido), ''), p_celular, p_cumple_dia, p_cumple_mes) returning id into v_clienta;
+  elsif p_cumple_dia is not null then
+    update clientas set cumple_dia = p_cumple_dia, cumple_mes = p_cumple_mes where id = v_clienta;
   end if;
   insert into pruebas (clienta_id, inicio, origen, estado, notas)
   values (v_clienta, p_inicio, 'local', 'agendada', nullif(trim(p_notas), '')) returning id into v_prueba;
   return v_prueba;
 end $$;
 
+-- Alta de una prenda con el número de la grifa que se le cose. Avisa claro si el código ya existe.
+create or replace function public.alta_prenda(
+  p_codigo text, p_nombre text, p_area text default null, p_foto_url text default null, p_estado text default 'disponible',
+  p_generico boolean default false)
+returns uuid language plpgsql set search_path = public as $$
+declare v_id uuid;
+begin
+  if not codigo_valido(p_codigo) then
+    raise exception 'El código % no es válido: son 7 números y el primero es el área (1 a 5)', p_codigo;
+  end if;
+  if exists (select 1 from prendas where codigo = p_codigo) then
+    raise exception 'El código % ya está en el catálogo (%). Usá otra grifa',
+      p_codigo, (select nombre from prendas where codigo = p_codigo);
+  end if;
+  if coalesce(trim(p_nombre), '') = '' then
+    raise exception 'Falta el nombre de la prenda';
+  end if;
+  insert into prendas (codigo, nombre, area, foto_url, estado, generico)
+  values (p_codigo, trim(p_nombre), coalesce(p_area, area_de_codigo(p_codigo)), p_foto_url,
+          case when p_generico then 'disponible' else p_estado end, p_generico)
+  returning id into v_id;
+  return v_id;
+end $$;
+
+-- Suma una prenda a un alquiler (la usan crear_alquiler y agregar_prendas). Recibe un elemento del JSON:
+--   { prenda_id, arreglos }  o  { nueva: { codigo, nombre, area, foto_url }, arreglos }
+--   (en "nueva" se puede indicar generico: true para un accesorio genérico)
+-- Controla que la prenda no esté comprometida en fechas que se pisan (contando los días de tintorería)
+-- y la pasa a la trastienda; los accesorios genéricos no se controlan ni cambian de estado.
+-- Devuelve true si la prenda lleva ajustes.
+create or replace function public.sumar_prenda(p_alquiler uuid, p_item jsonb)
+returns boolean language plpgsql set search_path = public as $$
+declare
+  v_prenda uuid;
+  a alquileres%rowtype;
+  v_tintoreria int;
+begin
+  select * into a from alquileres where id = p_alquiler;
+  select dias_tintoreria into v_tintoreria from configuracion;
+  if p_item ? 'nueva' then
+    -- Primer alquiler de la prenda: se da de alta con el número de su grifa.
+    v_prenda := alta_prenda(p_item->'nueva'->>'codigo', p_item->'nueva'->>'nombre',
+                            p_item->'nueva'->>'area', p_item->'nueva'->>'foto_url', 'en_trastienda',
+                            coalesce((p_item->'nueva'->>'generico')::boolean, false));
+  else
+    v_prenda := (p_item->>'prenda_id')::uuid;
+    if exists (select 1 from alquiler_prendas where alquiler_id = p_alquiler and prenda_id = v_prenda) then
+      raise exception 'La prenda % ya es parte de este alquiler', (select codigo from prendas where id = v_prenda);
+    end if;
+    if not (select generico from prendas where id = v_prenda) and exists (
+      select 1 from alquiler_prendas ap join alquileres x on x.id = ap.alquiler_id
+      where ap.prenda_id = v_prenda and x.id <> p_alquiler and x.estado in ('reservado', 'listo', 'retirado')
+        and daterange(x.fecha_retiro, x.fecha_devolucion + v_tintoreria, '[]') && daterange(a.fecha_retiro, a.fecha_devolucion, '[]')
+    ) then
+      raise exception 'La prenda % ya está alquilada en esas fechas', (select codigo from prendas where id = v_prenda);
+    end if;
+    if (select estado from prendas where id = v_prenda) in ('baja', 'arreglo') then
+      raise exception 'La prenda % no se puede alquilar ahora', (select codigo from prendas where id = v_prenda);
+    end if;
+    -- Si hoy está libre, pasa a la trastienda; si está afuera (reservada para más adelante), queda como está.
+    update prendas set estado = 'en_trastienda', disponible_desde = null
+    where id = v_prenda and estado in ('disponible', 'tintoreria') and not generico;
+  end if;
+  insert into alquiler_prendas (alquiler_id, prenda_id, arreglos)
+  values (p_alquiler, v_prenda, nullif(trim(p_item->>'arreglos'), ''));
+  return coalesce(trim(p_item->>'arreglos'), '') <> '';
+end $$;
+
 -- Crear el alquiler al terminar la prueba. Recibe un JSON:
 -- { clienta_id, prueba_id, tipo_evento, fecha_evento, fecha_retiro, fecha_devolucion, precio, sena, medio,
---   prendas: [ { prenda_id, arreglos } | { nueva: { nombre, area, foto_url }, arreglos } ] }
--- Una prenda "nueva" se da de alta acá mismo, con el próximo código (es su primer alquiler).
+--   regalo, regalo_detalle, usa_nombre, cumple_dia, cumple_mes, prendas: [ ver sumar_prenda ] }
+-- usa_nombre: quién usa la prenda si no es la clienta (un menor; el alquiler es del adulto). El cumpleaños, si viene, se guarda en la clienta.
 -- Las prendas pasan a la trastienda. Sin ajustes, el alquiler queda "listo" directamente.
 create or replace function public.crear_alquiler(p jsonb)
 returns uuid language plpgsql set search_path = public as $$
 declare
-  v_id uuid; v_item jsonb; v_prenda uuid; v_pendientes boolean; v_sena int;
-  v_retiro date := (p->>'fecha_retiro')::date;
-  v_devolucion date := (p->>'fecha_devolucion')::date;
-  v_tintoreria int;
+  v_id uuid; v_item jsonb; v_pendientes boolean := false; v_sena int;
 begin
   if jsonb_array_length(coalesce(p->'prendas', '[]')) = 0 then
     raise exception 'El alquiler necesita al menos una prenda';
   end if;
-  -- La seña es obligatoria para apartar la prenda (confirmado por María y Nazarena, 06/12/2026).
+  -- La seña es obligatoria para apartar la prenda; el monto es libre (confirmado por María y Nazarena, 06/12/2026).
   v_sena := coalesce((p->>'sena')::int, 0);
   if v_sena <= 0 then
     raise exception 'Falta la seña: es obligatoria para apartar la prenda';
@@ -362,41 +443,24 @@ begin
   if coalesce((p->>'precio')::int, 0) < v_sena then
     raise exception 'La seña no puede ser mayor que el precio';
   end if;
-  select dias_tintoreria into v_tintoreria from configuracion;
-  select coalesce(bool_or(coalesce(trim(x->>'arreglos'), '') <> ''), false) into v_pendientes
-  from jsonb_array_elements(p->'prendas') x;
 
-  insert into alquileres (clienta_id, prueba_id, tipo_evento, fecha_evento, fecha_retiro, fecha_devolucion, estado, precio, notas)
+  insert into alquileres (clienta_id, prueba_id, tipo_evento, fecha_evento, fecha_retiro, fecha_devolucion, estado, precio,
+                          regalo, regalo_detalle, usa_nombre, notas)
   values ((p->>'clienta_id')::uuid, (p->>'prueba_id')::uuid, nullif(p->>'tipo_evento', ''), (p->>'fecha_evento')::date,
-          v_retiro, v_devolucion, case when v_pendientes then 'reservado' else 'listo' end,
-          coalesce((p->>'precio')::int, 0), nullif(p->>'notas', ''))
+          (p->>'fecha_retiro')::date, (p->>'fecha_devolucion')::date, 'reservado', coalesce((p->>'precio')::int, 0),
+          coalesce((p->>'regalo')::boolean, false), nullif(trim(p->>'regalo_detalle'), ''), nullif(trim(p->>'usa_nombre'), ''),
+          nullif(p->>'notas', ''))
   returning id into v_id;
+  if p->>'cumple_dia' is not null then
+    update clientas set cumple_dia = (p->>'cumple_dia')::int, cumple_mes = (p->>'cumple_mes')::int where id = (p->>'clienta_id')::uuid;
+  end if;
 
   for v_item in select * from jsonb_array_elements(p->'prendas') loop
-    if v_item ? 'nueva' then
-      insert into prendas (codigo, nombre, area, foto_url, estado)
-      values (siguiente_codigo(), v_item->'nueva'->>'nombre', v_item->'nueva'->>'area', v_item->'nueva'->>'foto_url', 'en_trastienda')
-      returning id into v_prenda;
-    else
-      v_prenda := (v_item->>'prenda_id')::uuid;
-      -- ¿Ya está comprometida en esas fechas (contando los días de tintorería)?
-      if exists (
-        select 1 from alquiler_prendas ap join alquileres a on a.id = ap.alquiler_id
-        where ap.prenda_id = v_prenda and a.estado in ('reservado', 'listo', 'retirado')
-          and daterange(a.fecha_retiro, a.fecha_devolucion + v_tintoreria, '[]') && daterange(v_retiro, v_devolucion, '[]')
-      ) then
-        raise exception 'La prenda % ya está alquilada en esas fechas', (select codigo from prendas where id = v_prenda);
-      end if;
-      if (select estado from prendas where id = v_prenda) in ('baja', 'arreglo') then
-        raise exception 'La prenda % no se puede alquilar ahora', (select codigo from prendas where id = v_prenda);
-      end if;
-      -- Si hoy está libre, pasa a la trastienda; si está afuera (reservada para más adelante), queda como está.
-      update prendas set estado = 'en_trastienda', disponible_desde = null
-      where id = v_prenda and estado in ('disponible', 'tintoreria');
-    end if;
-    insert into alquiler_prendas (alquiler_id, prenda_id, arreglos)
-    values (v_id, v_prenda, nullif(trim(v_item->>'arreglos'), ''));
+    v_pendientes := sumar_prenda(v_id, v_item) or v_pendientes;
   end loop;
+  if not v_pendientes then
+    update alquileres set estado = 'listo' where id = v_id;
+  end if;
 
   insert into pagos (alquiler_id, monto, tipo, medio) values (v_id, v_sena, 'sena', coalesce(p->>'medio', 'efectivo'));
   if p->>'prueba_id' is not null then
@@ -408,6 +472,33 @@ begin
     values ('prenda_lista', v_id, (p->>'clienta_id')::uuid, 'omitido', 'Sin ajustes');
   end if;
   return v_id;
+end $$;
+
+-- Agregar prendas a un alquiler en cualquier momento antes de la entrega (un accesorio, zapatos, un abrigo…).
+-- p_prendas es una lista como la de crear_alquiler. p_suma_precio (opcional) se suma al precio.
+-- Si alguna trae ajustes, el alquiler vuelve a "reservado" hasta que se terminen. Si ya se había avisado
+-- "prenda lista", no se repite el aviso: la clienta ya sabe que retira ese día.
+create or replace function public.agregar_prendas(p_alquiler uuid, p_prendas jsonb, p_suma_precio int default 0)
+returns text language plpgsql set search_path = public as $$
+declare v_item jsonb; v_ajustes boolean := false; v_estado text;
+begin
+  if not exists (select 1 from alquileres where id = p_alquiler and estado in ('reservado', 'listo')) then
+    raise exception 'Solo se pueden agregar prendas antes de la entrega';
+  end if;
+  if jsonb_array_length(coalesce(p_prendas, '[]')) = 0 then
+    raise exception 'No hay prendas para agregar';
+  end if;
+  if coalesce(p_suma_precio, 0) < 0 then
+    raise exception 'La suma al precio no puede ser negativa';
+  end if;
+  for v_item in select * from jsonb_array_elements(p_prendas) loop
+    v_ajustes := sumar_prenda(p_alquiler, v_item) or v_ajustes;
+  end loop;
+  update alquileres set precio = precio + coalesce(p_suma_precio, 0),
+                        estado = case when v_ajustes then 'reservado' else estado end
+  where id = p_alquiler
+  returning estado into v_estado;
+  return v_estado;
 end $$;
 
 -- Marcar un ajuste como hecho (o deshacerlo). Cuando no queda ninguno pendiente, el alquiler pasa a "listo"
@@ -434,7 +525,7 @@ begin
   where id = p_alquiler and estado in ('reservado', 'listo');
   if not found then raise exception 'Ese alquiler no está para entregar'; end if;
   update prendas set estado = 'alquilada'
-  where id in (select prenda_id from alquiler_prendas where alquiler_id = p_alquiler);
+  where id in (select prenda_id from alquiler_prendas where alquiler_id = p_alquiler) and not generico;
   select saldo into v_saldo from alquileres_saldo where alquiler_id = p_alquiler;
   if p_cobrar_saldo and v_saldo > 0 then
     insert into pagos (alquiler_id, monto, tipo, medio) values (p_alquiler, v_saldo, 'saldo', p_medio);
@@ -454,7 +545,7 @@ begin
     estado = p_destino,
     disponible_desde = case when p_destino = 'tintoreria'
                             then hoy_uy() + (select dias_tintoreria from configuracion) end
-  where id in (select prenda_id from alquiler_prendas where alquiler_id = p_alquiler);
+  where id in (select prenda_id from alquiler_prendas where alquiler_id = p_alquiler) and not generico;
 end $$;
 
 -- Volvió de tintorería: queda disponible.
@@ -505,8 +596,3 @@ alter table public.perfil_roles enable row level security;
 create policy "equipo lee" on public.perfil_roles for select to authenticated using (public.es_equipo());
 create policy "administracion gestiona" on public.perfil_roles for all to authenticated
   using (public.tiene_rol('administracion')) with check (public.tiene_rol('administracion'));
-
--- La numeración de códigos solo la usa el equipo.
-revoke all on sequence public.prenda_numero from anon;
-revoke execute on function public.siguiente_codigo() from anon, public;
-grant execute on function public.siguiente_codigo() to authenticated;
