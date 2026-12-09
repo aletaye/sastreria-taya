@@ -56,12 +56,15 @@
         lista.push({ tipo: "recordatorio_devolucion", ref: a.id, clienta: a.clienta, fecha: a.devolucion, items });
       if (a.estado === "retirado" && a.devolucion < HOY && !registrado("devolucion_atrasada", a.id, true))
         lista.push({ tipo: "devolucion_atrasada", ref: a.id, clienta: a.clienta, fecha: a.devolucion, items });
+      // No vino a retirar: listo y el día de retiro ya pasó. Se puede volver a avisar otro día.
+      if (a.estado === "listo" && a.retiro < HOY && !registrado("retiro_atrasado", a.id, true))
+        lista.push({ tipo: "retiro_atrasado", ref: a.id, clienta: a.clienta, fecha: a.retiro, items });
       // Agradecimiento: el mismo día en que devuelve.
       if (a.devueltoHoy && !registrado("agradecimiento", a.id))
         lista.push({ tipo: "agradecimiento", ref: a.id, clienta: a.clienta, fecha: HOY, items });
     }
     // Lo más urgente primero.
-    const orden = ["devolucion_atrasada", "prenda_lista", "recordatorio_devolucion", "recordatorio_prueba", "agradecimiento"];
+    const orden = ["devolucion_atrasada", "retiro_atrasado", "prenda_lista", "recordatorio_devolucion", "recordatorio_prueba", "agradecimiento"];
     lista.sort((a, b) => orden.indexOf(a.tipo) - orden.indexOf(b.tipo));
     return lista.map((v) => Object.assign(v, { clave: v.tipo + ":" + v.ref }));
   }
@@ -71,7 +74,7 @@
     return T.rellenar(datos.plantillas[v.tipo].texto, {
       nombre: clienta(v.clienta).nombre, quien, hora: v.hora || "",
       prenda: v.items ? T.listaPrendas(v.items) : "",
-      dia: v.tipo === "devolucion_atrasada" ? "el " + T.diaCorto.format(f) : T.cuando(f, DIA),
+      dia: ["devolucion_atrasada", "retiro_atrasado"].includes(v.tipo) ? "el " + T.diaCorto.format(f) : T.cuando(f, DIA),
       retiro: T.cuando(f, DIA),
     });
   }
@@ -85,6 +88,10 @@
     if (v.tipo === "prenda_lista") return "Retira " + T.cuando(f, DIA) + " · " + v.items.join(", ");
     if (v.tipo === "recordatorio_devolucion") return "Devuelve " + T.cuando(f, DIA) + " · " + v.items.join(", ");
     if (v.tipo === "agradecimiento") return "Devolvió hoy · " + v.items.join(", ");
+    if (v.tipo === "retiro_atrasado") {
+      const n = T.diasEntre(f, DIA);
+      return "Tenía que retirar el " + T.diaCorto.format(f) + " (" + n + (n === 1 ? " día" : " días") + ") · " + v.items.join(", ");
+    }
     const dias = T.diasEntre(f, DIA);
     return "Era para el " + T.diaCorto.format(f) + " (" + dias + (dias === 1 ? " día" : " días") + " de atraso) · " + v.items.join(", ");
   }
@@ -653,7 +660,9 @@
     </div>${a && a.usaNombre ? `<p class="fila__usa">Lo usa: ${esc(a.usaNombre)}</p>` : ""}`;
 
   function pintarRetiros() {
-    const lista = datos.alquileres.filter((a) => a.retiro === HOY && (["reservado", "listo"].includes(a.estado) || a.retiradoHoy));
+    // Los de hoy y los que no vinieron a retirar en su día (siguen esperando).
+    const lista = datos.alquileres.filter((a) => (a.retiro <= HOY && ["reservado", "listo"].includes(a.estado)) || a.retiradoHoy)
+      .sort((x, y) => x.retiro.localeCompare(y.retiro));
     $("lista-retiros").innerHTML = lista.length ? lista.map((a) => {
       const c = clienta(a.clienta);
       if (a.retiradoHoy) {
@@ -667,8 +676,11 @@
         ? `<button type="button" class="boton boton--oscuro" data-entregar="cobrar">Cobré y entregué</button>
            <button type="button" class="boton boton--borde" data-entregar="sin">Entregar sin cobrar</button>`
         : `<button type="button" class="boton boton--oscuro" data-entregar="sin">Entregado</button>`;
-      return `<li class="fila" data-id="${a.id}">${cabezaFila(c, a.estado === "reservado" ? '<span class="alerta">Ajustes sin terminar</span>' : "", a)}
+      return `<li class="fila" data-id="${a.id}">${cabezaFila(c, (a.retiro < HOY ? `<span class="alerta alerta--fuerte">No vino a retirar (era ${esc(T.diaCorto.format(fecha(a.retiro)))})</span>` : "")
+          + (a.estado === "reservado" ? '<span class="alerta">Ajustes sin terminar</span>' : ""), a)}
         <ul class="fila__prendas" role="list">${lineasPrendas(a, true)}</ul>
+        ${a.retiroAgendado ? `<div class="fila__pie"><p class="fila__cuando">Adelantado: era ${esc(T.cuando(fecha(a.retiroAgendado), DIA))}</p>
+          <button type="button" class="boton boton--texto" data-volver-fecha>Volver a esa fecha</button></div>` : ""}
         <div class="fila__pie"><p class="saldo">${s > 0 ? "Saldo a cobrar: <b>" + T.pesos.format(s) + "</b>" : "Pagado"}</p>${botonAgregar(a)}</div>
         ${regaloHtml(a)}
         <div class="fila__acciones">${botones}</div></li>`;
@@ -687,6 +699,12 @@
       a.estado = "retirado";
       a.items.forEach((i) => cambiarEstado(prenda(i.prenda), { estado: "alquilada" }));
       guardar(); pintarTodo(); avisar("Entregado a " + clienta(a.clienta).nombre + ".");
+    }
+    if (e.target.closest("[data-volver-fecha]")) {
+      a.retiro = a.retiroAgendado;
+      delete a.retiroAgendado;
+      guardar(); pintarTodo();
+      avisar("Vuelve a retirar " + T.cuando(fecha(a.retiro), DIA) + ". Sigue en la Trastienda.");
     }
     if (e.target.closest("[data-deshacer-retiro]")) {
       a.pagos = a.pagos.filter((p) => !p.hoy);
@@ -750,15 +768,45 @@
     $("lista-trastienda").innerHTML = lista.length ? lista.map((a) => {
       const c = clienta(a.clienta);
       const estado = a.estado === "listo" ? '<span class="estado estado--listo">Lista para retirar</span>' : '<span class="alerta">Esperando ajustes</span>';
+      // Retiros muestra solo los de hoy: se aclara cuándo pasa, y si viene antes se adelanta con "Retira hoy".
+      const hoy = a.retiro <= HOY;
+      const cuando = a.retiro === HOY ? "Retira hoy: ya está en Retiros"
+        : hoy ? "No vino a retirar el " + T.diaCorto.format(fecha(a.retiro)) + ": sigue en Retiros"
+        : "Retira " + T.cuando(fecha(a.retiro), DIA) + " · ese día pasa a Retiros";
       return `<li class="fila" data-id="${a.id}">${cabezaFila(c, estado, a)}
-        <p class="fila__cuando">Retira ${esc(T.cuando(fecha(a.retiro), DIA))}${a.evento ? " · " + esc(a.evento) : ""}</p>
+        <p class="fila__cuando">${esc(cuando)}${a.evento ? " · " + esc(a.evento) : ""}</p>
         <ul class="fila__prendas" role="list">${lineasPrendas(a, true, true)}</ul>
         ${regaloHtml(a)}
-        <div class="fila__pie">${botonAgregar(a)}</div></li>`;
+        <div class="fila__pie">${botonAgregar(a)}${hoy
+          ? '<a class="boton boton--borde boton--chico" href="#retiros">Ir a Retiros</a>'
+          : '<button type="button" class="boton boton--oscuro boton--chico" data-adelantar>Retira hoy</button>'}</div></li>`;
     }).join("") : '<li class="vacio">No hay prendas en la trastienda.</li>';
     $("n-trastienda").textContent = lista.length || "";
   }
+  // "Retira hoy": la clienta viene antes de lo agendado. Igual que cambiar_retiro: las prendas tienen que estar
+  // en el local y no chocar con otro alquiler en las fechas nuevas.
+  function adelantarRetiro(a) {
+    for (const i of a.items) {
+      const p = prenda(i.prenda);
+      if (p.generico) continue;
+      if (["alquilada", "tintoreria"].includes(p.estado)) return "La prenda " + T.verCodigo(p.codigo) + " todavía no está en el local (" + NOMBRE_ESTADO[p.estado].toLowerCase() + ").";
+      const choca = chocaFechas(p, HOY, a.devolucion, a.id);
+      if (choca) return "La prenda " + T.verCodigo(p.codigo) + " está apartada para " + nombreCompleto(clienta(choca.clienta)) + " en esas fechas.";
+    }
+    a.retiroAgendado = a.retiro;
+    a.retiro = HOY;
+    return "";
+  }
   $("lista-trastienda").addEventListener("click", (e) => {
+    if (e.target.closest("[data-adelantar]")) {
+      const a = datos.alquileres.find((x) => x.id === e.target.closest(".fila").dataset.id);
+      const problema = adelantarRetiro(a);
+      if (problema) return avisar(problema);
+      guardar(); pintarTodo();
+      avisar(clienta(a.clienta).nombre + " retira hoy: pasó a Retiros.");
+      $("lista-retiros").querySelector(`[data-id="${a.id}"] button`)?.focus();
+      return;
+    }
     const b = e.target.closest("[data-ajuste]");
     if (!b) return;
     const a = datos.alquileres.find((x) => x.id === b.closest(".fila").dataset.id);

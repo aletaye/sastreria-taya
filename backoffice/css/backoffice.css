@@ -127,6 +127,7 @@ button, .boton, summary, .segmento { user-select: none; -webkit-user-select: non
 .etiqueta--prenda_lista { background: var(--menta); }
 .etiqueta--recordatorio_devolucion { background: var(--mostaza); }
 .etiqueta--devolucion_atrasada { background: var(--bordo); color: var(--crema-claro); }
+.etiqueta--retiro_atrasado { background: var(--mostaza); border: 1px solid var(--bordo); color: var(--bordo); }
 .etiqueta--agradecimiento { border: 1px solid var(--bordo); color: var(--bordo); }
 
 .mandados summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--tinta-suave); }

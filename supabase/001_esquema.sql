@@ -242,7 +242,7 @@ group by a.id;
 -- Textos base. Variables: {nombre} {quien} {dia} {hora} {prenda} {retiro}. Se editan antes de mandar.
 create table public.plantillas (
   tipo   text primary key check (tipo in ('recordatorio_prueba', 'prenda_lista', 'recordatorio_devolucion', 'devolucion_atrasada',
-                                        'agradecimiento')),
+                                        'agradecimiento', 'retiro_atrasado')),
   titulo text not null,
   texto  text not null
 );
@@ -256,7 +256,9 @@ insert into public.plantillas (tipo, titulo, texto) values
   ('devolucion_atrasada', 'Devolución atrasada',
    'Hola {nombre}, te escribe {quien}, de Sastrería Taya. Todavía no recibimos tu {prenda}, que era para devolver {dia}. ¿Cuándo te queda bien traerla?'),
   ('agradecimiento', 'Gracias por elegirnos',
-   'Hola {nombre}, te escribe {quien}, de Sastrería Taya. Gracias por elegirnos para vestirte en un gran momento. Esperamos que lo hayas disfrutado. ¡Te esperamos cuando quieras!');
+   'Hola {nombre}, te escribe {quien}, de Sastrería Taya. Gracias por elegirnos para vestirte en un gran momento. Esperamos que lo hayas disfrutado. ¡Te esperamos cuando quieras!'),
+  ('retiro_atrasado', 'No vino a retirar',
+   'Hola {nombre}, te escribe {quien}, de Sastrería Taya. Tu {prenda} ya está pronta y te está esperando: tenías el retiro agendado para {dia}. ¿Cuándo te queda bien pasar? Te esperamos de lunes a sábado, de 10 a 12 y de 16 a 19:30.');
 
 -- Registro: cada aviso que alguien mandó (o decidió no mandar).
 create table public.avisos (
@@ -281,6 +283,8 @@ create table public.avisos (
 --  * recordatorio_devolucion: devoluciones del próximo día abierto.
 --  * devolucion_atrasada: devoluciones vencidas; se puede volver a avisar otro día.
 --  * agradecimiento: alquileres devueltos hoy (el mismo día de la devolución).
+--  * retiro_atrasado: alquileres listos cuyo día de retiro ya pasó; se puede volver a avisar otro día.
+--    Si los ajustes no están terminados (reservado), la demora es del local: no se avisa.
 create view public.avisos_de_hoy with (security_invoker = true) as
 with dia as (select public.hoy_uy() as hoy, public.siguiente_dia_abierto(public.hoy_uy()) as proximo)
 select 'recordatorio_prueba'::text as tipo, p.id as referencia, p.clienta_id,
@@ -310,7 +314,13 @@ union all
 select 'agradecimiento', a.id, a.clienta_id, (a.devuelto_en at time zone 'America/Montevideo')::date, null
 from public.alquileres a, dia
 where a.estado = 'devuelto' and (a.devuelto_en at time zone 'America/Montevideo')::date = dia.hoy
-  and not exists (select 1 from public.avisos v where v.tipo = 'agradecimiento' and v.referencia = a.id);
+  and not exists (select 1 from public.avisos v where v.tipo = 'agradecimiento' and v.referencia = a.id)
+union all
+select 'retiro_atrasado', a.id, a.clienta_id, a.fecha_retiro, null
+from public.alquileres a, dia
+where a.estado = 'listo' and a.fecha_retiro < dia.hoy
+  and not exists (select 1 from public.avisos v
+                  where v.tipo = 'retiro_atrasado' and v.referencia = a.id and v.para_dia = dia.hoy);
 
 -- Cumpleaños: cuántos días faltan desde la fecha dada (negativo si ya pasó). Toma el cumpleaños más cercano,
 -- así funciona en el cambio de año. Un 29 de febrero, en un año que no es bisiesto, se cuenta el 1 de marzo.
@@ -517,6 +527,34 @@ begin
 end $$;
 
 -- Entregar: el alquiler pasa a "retirado", las prendas a "alquilada" y, si se cobró, se registra el saldo.
+-- Cambiar el día de retiro antes de la entrega (09/12/2026). Sirve para "Retira hoy": la clienta viene antes de lo
+-- agendado. Para adelantarlo, cada prenda tiene que estar en el local (no afuera con otra clienta ni en tintorería)
+-- y no chocar con otro alquiler en las fechas nuevas. También sirve para volver a la fecha anterior.
+create or replace function public.cambiar_retiro(p_alquiler uuid, p_fecha date)
+returns void language plpgsql set search_path = public as $$
+declare a alquileres%rowtype; v_tintoreria int; v_codigo text;
+begin
+  select * into a from alquileres where id = p_alquiler;
+  if a.id is null or a.estado not in ('reservado', 'listo') then
+    raise exception 'Solo se cambia el día de retiro antes de la entrega';
+  end if;
+  if p_fecha < hoy_uy() then raise exception 'El retiro no puede ser antes de hoy'; end if;
+  if p_fecha > a.fecha_devolucion then raise exception 'El retiro no puede ser después de la devolución'; end if;
+  if p_fecha < a.fecha_retiro then
+    select p.codigo into v_codigo from alquiler_prendas ap join prendas p on p.id = ap.prenda_id
+    where ap.alquiler_id = p_alquiler and not p.generico and p.estado in ('alquilada', 'tintoreria') limit 1;
+    if v_codigo is not null then raise exception 'La prenda % todavía no está en el local', v_codigo; end if;
+    select dias_tintoreria into v_tintoreria from configuracion;
+    select p.codigo into v_codigo from alquiler_prendas ap join prendas p on p.id = ap.prenda_id
+      join alquiler_prendas ap2 on ap2.prenda_id = ap.prenda_id join alquileres x on x.id = ap2.alquiler_id
+    where ap.alquiler_id = p_alquiler and not p.generico and x.id <> p_alquiler and x.estado in ('reservado', 'listo', 'retirado')
+      and daterange(x.fecha_retiro, x.fecha_devolucion + v_tintoreria, '[]') && daterange(p_fecha, a.fecha_devolucion, '[]')
+    limit 1;
+    if v_codigo is not null then raise exception 'La prenda % está apartada para otro alquiler en esas fechas', v_codigo; end if;
+  end if;
+  update alquileres set fecha_retiro = p_fecha where id = p_alquiler;
+end $$;
+
 create or replace function public.entregar_alquiler(p_alquiler uuid, p_cobrar_saldo boolean, p_medio text default 'efectivo')
 returns void language plpgsql set search_path = public as $$
 declare v_saldo int;

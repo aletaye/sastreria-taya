@@ -21,10 +21,10 @@
   const DIAS_TINTORERIA = 2;
 
   // ── Datos (try/catch: puede no haber almacenamiento, por ejemplo en una ventana privada) ──
-  const CLAVE = "taya-prueba:v4:" + HOY;
+  const CLAVE = "taya-prueba:v5:" + HOY;
   let datos = null;
   try { datos = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) { /* sin almacenamiento */ }
-  if (!datos || datos.version !== 4) datos = window.crearDatosDePrueba(DIA);
+  if (!datos || datos.version !== 5) datos = window.crearDatosDePrueba(DIA);
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch (e) { /* nada */ } };
   function reiniciar() {
     try { localStorage.removeItem(CLAVE); } catch (e) { /* nada */ }

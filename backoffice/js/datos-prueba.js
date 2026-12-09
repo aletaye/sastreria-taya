@@ -142,6 +142,8 @@
       alquiler("a8", "c14", [it("p6", "Subir el ruedo y ajustar los breteles")], "reservado", d(4), d(7), 1500, [500], "Comunión", null, "Julieta (9 años)"),
       // Alquiler anterior de Valentina (ya devuelto): recibió un regalo, para ver el aviso de "regalos anteriores".
       alquiler("a9", "c5", [it("p16")], "devuelto", d(-60), d(-56), 2800, [1000, 1800], "Casamiento", "Muestra de perfume"),
+      // Lucía no vino a retirar ayer: su vestido está pronto en la trastienda (mensaje "No vino a retirar").
+      alquiler("a10", "c1", [it("p17", "Ajustar los breteles", true)], "listo", d(-1), d(4), 2600, [800], "Cumpleaños"),
     ];
     // El estado de cada prenda sale de su alquiler activo.
     for (const a of alquileres) {
@@ -150,16 +152,18 @@
     }
 
     // Registro de avisos (como la tabla avisos): este se mandó ayer.
-    const avisos = [{ tipo: "prenda_lista", referencia: "a1", paraDia: d(-1), estado: "enviado", quien: "Nazarena", hora: "17:05", texto: "" }];
+    const avisos = [{ tipo: "prenda_lista", referencia: "a1", paraDia: d(-1), estado: "enviado", quien: "Nazarena", hora: "17:05", texto: "" },
+      { tipo: "prenda_lista", referencia: "a10", paraDia: d(-3), estado: "enviado", quien: "María", hora: "11:20", texto: "" }];
 
     const plantillas = {
       recordatorio_prueba: { titulo: "Recordatorio de prueba", texto: "Hola {nombre}, ¿cómo estás? Te escribe {quien}, de Sastrería Taya. Te recuerdo que {dia} a las {hora} te esperamos para tu prueba en calle Rivera. Si no podés venir, avisame por acá y lo cambiamos." },
       prenda_lista: { titulo: "Prenda lista para retirar", texto: "Hola {nombre}, te escribe {quien}, de Sastrería Taya. Ya está todo pronto para que retires tu {prenda}, con los ajustes hechos. Tenemos agendado el retiro para {retiro}. Te esperamos de lunes a sábado, de 10 a 12 y de 16 a 19:30." },
       recordatorio_devolucion: { titulo: "Recordatorio de devolución", texto: "Hola {nombre}, ¿cómo estuvo la fiesta? Te escribe {quien}, de Sastrería Taya. Te recuerdo que {dia} es el día para devolver tu {prenda}. Cualquier cosa, escribime." },
       devolucion_atrasada: { titulo: "Devolución atrasada", texto: "Hola {nombre}, te escribe {quien}, de Sastrería Taya. Todavía no recibimos tu {prenda}, que era para devolver {dia}. ¿Cuándo te queda bien traerla?" },
+      retiro_atrasado: { titulo: "No vino a retirar", texto: "Hola {nombre}, te escribe {quien}, de Sastrería Taya. Tu {prenda} ya está pronta y te está esperando: tenías el retiro agendado para {dia}. ¿Cuándo te queda bien pasar? Te esperamos de lunes a sábado, de 10 a 12 y de 16 a 19:30." },
       agradecimiento: { titulo: "Gracias por elegirnos", texto: "Hola {nombre}, te escribe {quien}, de Sastrería Taya. Gracias por elegirnos para vestirte en un gran momento. Esperamos que lo hayas disfrutado. ¡Te esperamos cuando quieras!" },
     };
 
-    return { version: 4, clientas, prendas, pruebas, alquileres, avisos, textos: {}, plantillas };
+    return { version: 5, clientas, prendas, pruebas, alquileres, avisos, textos: {}, plantillas };
   };
 })();

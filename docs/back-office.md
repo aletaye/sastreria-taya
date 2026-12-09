@@ -47,7 +47,7 @@ Además: en Retiros, "Cobré y entregué" o "Entregar sin cobrar" (`entregar_alq
 | `pruebas` | Citas: vienen de Cal.com o se anotan en el local; estado agendada / vino / no vino / cancelada |
 | `alquileres` + `alquiler_prendas` | Fechas de retiro y devolución, estado (reservado → listo → retirado → devuelto), regalo o cortesía, arreglos de cada prenda |
 | `pagos` | Seña, saldo u otro, con medio y quién lo registró. La vista `alquileres_saldo` calcula lo que falta cobrar |
-| `plantillas` | Textos base de los 4 mensajes, con variables `{nombre}`, `{quien}`, `{dia}`, `{hora}`, `{prenda}`, `{retiro}` |
+| `plantillas` | Textos base de los mensajes (6), con variables `{nombre}`, `{quien}`, `{dia}`, `{hora}`, `{prenda}`, `{retiro}` |
 | `avisos` | Registro de cada mensaje: quién lo mandó, cuándo y con qué texto, o si se decidió no mandarlo |
 
 **Seguridad:** todas las tablas usan Row Level Security. Sin sesión iniciada del equipo no se ve nada. Borrar datos y cambiar plantillas o configuración es solo para el rol administración.
@@ -57,11 +57,13 @@ Además: en Retiros, "Cobré y entregué" o "Entregar sin cobrar" (`entregar_alq
 2. **Cumpleaños (opcional, día y mes, sin año):** se pide al anotar la prueba en el local y en el alquiler (viene cargado si ya se sabe). Si cumple en los próximos 30 días de la prueba o cumplió en la última semana, la prueba lo avisa ("Cumple el 13/12 (en 5 días) · ofrecé una atención"). Solo se ve en pantalla; mandarle una promo por WhatsApp necesita su consentimiento (`acepta_promos`). Columnas `clientas.cumple_dia` y `cumple_mes` (ya existían; ahora se controla que estén los dos y que la fecha exista), funciones `dias_al_cumple` y `cumple_cerca`. Hay que incluirlo en la política de privacidad.
 3. **Menores:** el menor no se da de alta. Todo se tramita con la ficha del adulto responsable: el alquiler es suyo (firma, paga y recibe los mensajes). En el alquiler se anota, opcional, quién usa la prenda ("Lo usa: Tomás (8 años)"); se ve en Retiros, Devoluciones, Trastienda, la etiqueta y Clientas. Columna `alquileres.usa_nombre`. Así no hace falta repetir celulares.
 4. **Etiqueta "Prenda 1 de 3" (09/12/2026):** si el alquiler tiene más de una prenda o accesorio, cada etiqueta lo dice en un recuadro negro ("PRENDA 2 DE 3"), para que en la trastienda se sepa que hay que juntar todo para la entrega. Con una sola prenda no aparece. Si después se agregan prendas, la pantalla avisa que hay que reimprimir las etiquetas anteriores desde la Trastienda (el total cambió).
+5. **Retiros y "Retira hoy" (09/12/2026):** Retiros muestra los alquileres que se retiran **hoy**; los de otro día esperan en la Trastienda, que ahora lo aclara ("Retira el viernes 11 · ese día pasa a Retiros"). Si la clienta viene **antes**, el botón **"Retira hoy"** de la Trastienda lo pasa a Retiros de hoy; ahí dice "Adelantado: era el viernes 11" y se puede **volver a esa fecha**. Para adelantarlo, cada prenda tiene que estar en el local (no afuera con otra clienta ni en tintorería) y no chocar con otro alquiler. Si la clienta **no vino** en su día, el alquiler sigue en Retiros con el aviso "No vino a retirar" y, si está listo, aparece en Mensajes el recordatorio **"No vino a retirar"** (María o Nazarena deciden si mandarlo; puede volver a aparecer cada día). Si los ajustes no están terminados no se avisa: la demora es del local. Función `cambiar_retiro`, plantilla `retiro_atrasado`.
 
 ## Qué avisar cada día (vista `avisos_de_hoy`)
 | Mensaje | Cuándo aparece |
 |---|---|
 | Devolución atrasada | La devolución venció y la prenda no volvió. Puede repetirse otro día |
+| No vino a retirar | El alquiler está listo y el día de retiro ya pasó. Puede repetirse otro día |
 | Prenda lista para retirar | Los ajustes del alquiler están hechos y todavía no se avisó |
 | Recordatorio de devolución | La devolución es el próximo día que abre el local |
 | Recordatorio de prueba | La prueba es el próximo día que abre el local |
@@ -81,8 +83,8 @@ La barra de arriba (Mensajes, Pruebas, Retiros…) queda siempre a la vista y **
 En modo prueba WhatsApp se abre **sin número**, para no escribirle por error a un número real.
 
 ## Pruebas hechas
-- El esquema se ejecutó en Postgres (PGlite) imitando Supabase y pasó 66 controles: códigos por área, días hábiles, avisos, saldo, reglas de acceso y el flujo completo (anotar con cumpleaños, alquilar con alta nueva por número de grifa y quién la usa, código repetido, regalo, agregar prendas antes y después de la entrega, choque de fechas, ajuste, entrega, devolución, agradecimiento, tintorería) y el cálculo del cumpleaños (cambio de año, 29 de febrero, fechas imposibles).
-- El prototipo se recorrió entero en Chrome (82 controles en Hoy e Inventario, sin errores de JavaScript) y se revisó a 320, 375 y 1366 px.
+- El esquema se ejecutó en Postgres (PGlite) imitando Supabase y pasó 74 controles: códigos por área, días hábiles, avisos, saldo, reglas de acceso y el flujo completo (anotar con cumpleaños, alquilar con alta nueva por número de grifa y quién la usa, código repetido, regalo, agregar prendas antes y después de la entrega, choque de fechas, ajuste, entrega, devolución, agradecimiento, tintorería) y el cálculo del cumpleaños (cambio de año, 29 de febrero, fechas imposibles).
+- El prototipo se recorrió entero en Chrome (93 controles en Hoy e Inventario, sin errores de JavaScript) y se revisó a 320, 375 y 1366 px.
 
 ## Próximos pasos
 1. Mostrarles el prototipo a María y Nazarena y ajustar los textos de los mensajes.
