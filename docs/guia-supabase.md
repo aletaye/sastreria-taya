@@ -56,3 +56,75 @@ Esos dos sí me los podés pasar: son públicos a propósito y van dentro de la 
 - la **Secret key** (`sb_secret_…`) ni la *service_role*: saltean todas las reglas;
 - la contraseña de la base de datos;
 - las contraseñas de María y Nazarena.
+
+## 7. Citas de Cal.com que llegan solas a "Pruebas" (webhook)
+Cada vez que alguien reserva, reprograma o cancela una "Prueba de vestuario" en Cal.com, Cal.com le avisa a Supabase y la prueba aparece sola en la tabla `pruebas`. Si la persona todavía no es clienta, se la crea con su celular. Archivos: `supabase/004_cal_webhook.sql` y `supabase/functions/cal-webhook/index.ts`.
+
+**Costo:** las Edge Functions de Supabase son gratis hasta 500.000 llamadas por mes; acá serán unas pocas por día. Falta confirmar si el plan gratuito de Cal.com trae webhooks: se ve en el paso 7.1.
+
+### 7.1. Ver si Cal.com lo permite
+1. Entrá a Cal.com con la cuenta del local.
+2. Andá a **Settings** → **Developer** → **Webhooks**.
+3. Si aparece el botón **New** (o **Add webhook**), seguí. Si dice que hace falta un plan pago, **pará acá y avisame**: buscamos otra forma.
+
+### 7.2. Preparar la base (una vez)
+1. Supabase → **SQL Editor** → **New query**. Pegá el contenido de `supabase/004_cal_webhook.sql` y tocá **Run**.
+2. Agrega a `pruebas` el lugar de cada persona en el turno (los turnos tienen 2 lugares), la función que pasa el celular a `+598…` y la función que guarda cada aviso. Si algo falla, no se aplica nada: avisame el mensaje.
+3. Se ejecuta una sola vez, después de `003`.
+
+### 7.3. Inventar el secreto del webhook
+El secreto es una contraseña que comparten Cal.com y Supabase: con ella Supabase comprueba que el aviso viene de verdad de Cal.com.
+1. Generalo en PowerShell (copiá y pegá las dos líneas):
+   ```powershell
+   $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b)
+   ($b | ForEach-Object { $_.ToString('x2') }) -join ''
+   ```
+2. Te devuelve 64 letras y números. Guardalo un momento en el portapapeles: lo vas a pegar en dos lugares (7.4 y 7.6).
+3. **No me lo mandes, no lo pegues en el código ni en GitHub.** Si se filtra, se inventa otro y se cambia en los dos lugares.
+
+### 7.4. Guardar el secreto en Supabase
+1. Supabase → **Edge Functions** → **Secrets**.
+2. **Add new secret**: nombre `CAL_WEBHOOK_SECRET`, valor: el secreto del paso 7.3. Guardá.
+3. (Opcional) Si el nombre corto del evento en Cal.com no es `pruebadevestuario`, agregá otro secreto `CAL_EVENTO` con el nombre corto que tenga. Es lo que aparece al final del enlace de reserva.
+
+### 7.5. Crear la función
+1. Supabase → **Edge Functions** → **Deploy a new function** → **Via Editor**.
+2. Nombre: `cal-webhook` (exacto, en minúsculas).
+3. Borrá el ejemplo que trae el editor y pegá todo el contenido de `supabase/functions/cal-webhook/index.ts`. Tocá **Deploy function**.
+4. Entrá a la función → **Details** (o **Settings**) y **apagá "Verify JWT"** (puede decir *Enforce JWT verification*). Guardá.
+   Por qué: Cal.com no tiene una sesión de Supabase. Lo que protege la función es la firma con el secreto: un aviso sin la firma correcta se rechaza sin guardar nada.
+5. Copiá la dirección de la función. Es esta:
+   `https://conbiihwunqawrwuwunw.supabase.co/functions/v1/cal-webhook`
+
+### 7.6. Crear el webhook en Cal.com
+1. Cal.com → **Settings** → **Developer** → **Webhooks** → **New**. También se puede crear dentro del evento "Prueba de vestuario" (pestaña **Webhooks**), así solo avisa de ese evento.
+2. **Subscriber URL:** la dirección del paso 7.5.
+3. **Event triggers:** marcá solo **Booking Created**, **Booking Rescheduled** y **Booking Cancelled**. Desmarcá los demás.
+4. **Secret:** el mismo secreto del paso 7.3.
+5. **Payload template:** dejalo vacío (formato normal). **Webhook version:** la que venga por defecto.
+6. Tocá **Ping test**. Tiene que responder `200` con `{"resultado":"pong"}`. Si responde `401`, el secreto no coincide entre Cal.com y Supabase. Si responde `500` con "Falta configurar", falta el secreto en Supabase.
+7. Guardá el webhook (**Create**).
+
+### 7.7. Probar con una reserva de prueba
+Las reservas que ya estaban hechas antes de este paso no se pasan: solo las nuevas.
+1. Abrí el enlace de reserva del evento y reservá un turno con un nombre de prueba y un celular de prueba (por ejemplo `099 000 001`).
+2. Supabase → **Table Editor** → `pruebas`: tiene que aparecer una fila con `origen = cal_com`, `estado = agendada` y la hora del turno. En `clientas` aparece la clienta nueva con el celular `+59899000001`.
+3. Reservá **el mismo turno** con otro nombre y otro celular (`099 000 002`). Tiene que aparecer una **segunda fila**, sin tocar la primera.
+4. Desde el correo de confirmación de la primera persona, **reprogramá** a otro horario. Su fila cambia de hora; la de la segunda persona queda igual.
+5. **Cancelá** la reserva de la segunda persona. Su fila pasa a `cancelada` (no se borra).
+6. Reservá otra vez con el celular `099 000 001`: no crea otra clienta, usa la que ya existe.
+7. Supabase → **Edge Functions** → `cal-webhook` → **Logs**. Cada aviso deja una línea como `cal-webhook: BOOKING_CREATED <reserva> creada`. Los registros nunca muestran nombres ni celulares.
+8. Al terminar, borrá las reservas de prueba en Cal.com y las filas de prueba en Supabase. Son datos de prueba, como todo hasta la apertura.
+
+### Si algo sale mal
+| Qué se ve | Qué pasa | Qué hacer |
+|---|---|---|
+| Ping o reserva con `401 Firma inválida` | El secreto de Cal.com y el de Supabase no son iguales | Volvé a pegar el mismo secreto en los dos lugares (7.4 y 7.6) |
+| `401` con "Missing authorization header" o "Invalid JWT" | "Verify JWT" quedó prendido | Apagalo (7.5, punto 4) |
+| `500` "Falta configurar la función" | No está `CAL_WEBHOOK_SECRET` | Paso 7.4 |
+| `500` "La reserva no trae un celular válido" | El formulario de Cal.com no mandó el celular | Revisá que el campo de celular del evento sea obligatorio |
+| `500` "Could not find the function public.cal_reserva" | No se ejecutó `004` | Paso 7.2 |
+| `200` "ignorado: otro evento" | El aviso es de otro evento, o el nombre corto no es `pruebadevestuario` | Si es la prueba de vestuario, poné el nombre corto en el secreto `CAL_EVENTO` (7.4) |
+| La reserva aparece repetida o no aparece | — | Mandame la línea del **Logs** de la función (sin datos de la clienta) |
+
+Si Cal.com manda el mismo aviso dos veces, o llega tarde un aviso viejo, la función lo reconoce y no duplica ni pisa nada (responde "repetida").

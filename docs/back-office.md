@@ -97,6 +97,14 @@ Revisado con las skills oficiales de Supabase (`supabase` y `supabase-postgres-b
 7. **Mostrar en la web de clientes (10/12/2026):** casilla en el alta de **Inventario** y en cada tarjeta ("En la web"), y filtro "En la web". **Solo con foto** (sin foto la casilla está deshabilitada y dice "necesita foto"; la base lo controla con `prendas_web_con_foto`). No se pide en el alta durante la prueba, para no cargar ese momento. En la base es `prendas.publicacion = 'publicada'` (`003_revision.sql` parte G). La casilla "Accesorio genérico" ya existía: aparece solo cuando el área es Accesorio.
 8. Pruebas: 76 anteriores + 48 de la revisión en la base; en el navegador, 99 + 23 de fotos + 32 de tintorería y web. Todas bien.
 
+## Citas de Cal.com que llegan solas (10/12/2026) — `supabase/004_cal_webhook.sql` y `supabase/functions/cal-webhook`
+1. **Cómo llega:** Cal.com avisa a la Edge Function `cal-webhook` cuando se reserva, reprograma o cancela una "Prueba de vestuario". La función comprueba la firma con el secreto (en los secretos de Supabase, nunca en el código) y llama a `cal_reserva`, que solo puede usar el servidor.
+2. **Una fila por persona:** el turno tiene 2 lugares y las dos personas comparten la misma reserva de Cal.com. Cada fila se reconoce por el lugar de la persona (`cal_asiento`) o, si no viene, por la reserva y la clienta. Reservar, reprogramar o cancelar a una no toca a la otra.
+3. **Sin duplicados:** si Cal.com manda dos veces el mismo aviso, o llega tarde uno viejo, no se cambia nada (`cal_evento_en`).
+4. **Cancelar** deja la prueba en `cancelada` (no la borra). Si ya se marcó "Vino" o "No vino", eso se respeta.
+5. **Clienta:** el celular se pasa a `+598…`; se busca por celular y después por correo. Si no existe, se crea con nombre, apellido y celular.
+6. Pasos para instalarlo y probarlo: `docs/guia-supabase.md`, sección 7. Pruebas: 44 de punta a punta (firma, 2 personas por turno, reenvíos, reprogramar, cancelar, celulares) y las 76 + 48 anteriores con `004`.
+
 ## Qué avisar cada día (vista `avisos_de_hoy`)
 | Mensaje | Cuándo aparece |
 |---|---|
@@ -129,9 +137,9 @@ En modo prueba WhatsApp se abre **sin número**, para no escribirle por error a 
 ## Próximos pasos
 1. Mostrarles el prototipo a María y Nazarena y ajustar los textos de los mensajes.
 2. Crear el proyecto de Supabase (plan gratis), ejecutar el esquema y crear sus usuarias.
-2b. Dar de alta al equipo con `supabase/002_equipo.sql` y aplicar `supabase/003_revision.sql` (guía: `docs/guia-supabase.md`).
+2b. Dar de alta al equipo con `supabase/002_equipo.sql` y aplicar `supabase/003_revision.sql` (guía: `docs/guia-supabase.md`). **Hecho el 10/12/2026**, salvo Nazarena (falta su correo).
 3. Conectar "Hoy" a la base: inicio de sesión y lectura y escritura de datos.
-4. Pasar las reservas de Cal.com a la tabla `pruebas` con un webhook. Hay que confirmar si el plan gratis lo permite.
+4. Pasar las reservas de Cal.com a la tabla `pruebas` con un webhook. **Preparado el 10/12/2026** (`004` y la función `cal-webhook`); falta instalarlo con la guía (sección 7) y confirmar si el plan gratis de Cal.com tiene webhooks.
 5. Pantallas siguientes: Ficha de prenda y Agenda de otros días (ver el mapa).
 
 ## Respuestas de María y Nazarena (06/12/2026)
