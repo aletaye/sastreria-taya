@@ -44,7 +44,8 @@
     const digitos = texto.replace(/\D/g, "");
     const estado = $("filtro-estado").value;
     const pasaTexto = (p) => !texto || p.nombre.toLowerCase().includes(texto) || (digitos.length >= 2 && p.codigo.includes(digitos));
-    const base = datos.prendas.filter((p) => pasaTexto(p) && (!estado || p.estado === estado));
+    const pasaEstado = (p) => !estado || (estado === "sin_foto" ? !p.foto : p.estado === estado);
+    const base = datos.prendas.filter((p) => pasaTexto(p) && pasaEstado(p));
     const lista = base.filter((p) => !area || p.area === area).sort((x, y) => x.codigo.localeCompare(y.codigo));
 
     $("filtro-area").innerHTML = AREAS.map(([v, nombre]) => {
@@ -60,6 +61,7 @@
           <p class="inv-prenda__nombre">${esc(p.nombre)}</p>
           <p><span class="estado estado--${p.estado}">${NOMBRE_ESTADO[p.estado]}</span>${p.generico ? ' <span class="marca">Genérico</span>' : ""}</p>
           ${sit ? `<p class="inv-prenda__sit">${esc(sit)}</p>` : ""}
+          <div class="foto-elegir__botones" data-foto-prenda="${p.id}">${p.foto ? D.botonesFoto("Cambiar foto") : D.botonesFoto()}</div>
         </div>
       </li>`;
     }).join("");
@@ -67,6 +69,7 @@
     $("prendas-resumen").textContent = lista.length + (lista.length === 1 ? " prenda" : " prendas");
     $("n-prendas").textContent = datos.prendas.length;
   }
+  D.fotoDePrendaEn($("lista-prendas"), pintarPrendas);
   $("buscar-prenda").addEventListener("input", pintarPrendas);
   $("filtro-estado").addEventListener("change", pintarPrendas);
   $("filtro-area").addEventListener("click", (e) => {
@@ -81,6 +84,7 @@
   const dlg = $("dlg-alta");
   $("alta-abrir").addEventListener("click", () => {
     $("form-alta").reset();
+    D.limpiarFoto($("alta-foto"));
     $("alta-error").textContent = "";
     if (area) $("alta-area").value = area;
     mostrarGenerico();
@@ -109,12 +113,12 @@
     if (existe) return mal("El código " + T.verCodigo(r.codigo) + " ya es de «" + existe.nombre + "». Sacá otra grifa de la bolsa.", "alta-codigo");
     const nombre = $("alta-nombre").value.trim();
     if (!nombre) return mal("Escribí el nombre de la prenda.", "alta-nombre");
-    const archivo = $("alta-foto").files[0];
     const areaAlta = $("alta-area").value;
     datos.prendas.push({ id: "p" + Date.now().toString(36), codigo: r.codigo, nombre, area: areaAlta,
       generico: areaAlta === "accesorio" && $("alta-generico").checked,
-      foto: archivo ? URL.createObjectURL(archivo) : null, codigoViejo: null, estado: "disponible", disponibleDesde: null });
-    guardar(); dlg.close();
+      foto: D.fotoDe($("alta-foto")), codigoViejo: null, estado: "disponible", disponibleDesde: null });
+    if (!guardar()) avisar("No hay más lugar en este navegador para fotos de prueba: la prenda se ve, pero se pierde al recargar.");
+    dlg.close();
     area = ""; $("buscar-prenda").value = T.verCodigo(r.codigo); $("filtro-estado").value = "";
     pintarPrendas();
     avisar("Dada de alta: " + T.verCodigo(r.codigo) + " · " + nombre + ".");

@@ -59,6 +59,25 @@ Además: en Retiros, "Cobré y entregué" o "Entregar sin cobrar" (`entregar_alq
 4. **Etiqueta "Prenda 1 de 3" (09/12/2026):** si el alquiler tiene más de una prenda o accesorio, cada etiqueta lo dice en un recuadro negro ("PRENDA 2 DE 3"), para que en la trastienda se sepa que hay que juntar todo para la entrega. Con una sola prenda no aparece. Si después se agregan prendas, la pantalla avisa que hay que reimprimir las etiquetas anteriores desde la Trastienda (el total cambió).
 5. **Dos percheros: Trastienda y Retiros (09/12/2026, definido por Ale):** en el local la trastienda tiene dos percheros, y la pantalla los sigue. **Trastienda** = alquileres con **ajustes pendientes** (cualquier fecha; si retira hoy dice "Urgente: retira hoy", si ya pasó "Atrasado"). **Retiros** = lo que está **pronto** (sin ajustes pendientes): arriba lo que se retira hoy (y lo que no vino a retirar, con aviso), con cobro y entrega; abajo, **Próximos días**. Cada alquiler está en un solo lugar: al marcar el último ajuste pasa de Trastienda a Retiros, y si se agrega una prenda con ajustes vuelve a la Trastienda. **No se entrega con ajustes pendientes** (también lo controla la base). Si la clienta viene antes, **"Retira hoy"** (solo en Próximos días, o sea con todo pronto) lo pasa a los retiros de hoy; ahí dice "Adelantado: era el viernes 11" y se puede **volver a esa fecha**. Para adelantarlo, cada prenda tiene que estar en el local y no chocar con otro alquiler. Si la clienta no vino en su día y está listo, aparece en Mensajes el recordatorio **"No vino a retirar"** (María o Nazarena deciden si mandarlo; puede volver a aparecer cada día). Funciones `cambiar_retiro` y `entregar_alquiler`, plantilla `retiro_atrasado`.
 6. **Sin mensaje al retirar (09/12/2026, decidido por Ale):** por ahora no se manda nada cuando la clienta retira; el agradecimiento va recién al devolver. Se puede agregar más adelante.
+7. **Foto de la prenda: cámara o archivo, nunca obligatoria (09/12/2026, pedido por Ale):** en las dos altas (dentro del alquiler y en Inventario) hay dos botones: **"Sacar foto"** abre la cámara del celular y **"Elegir archivo"** abre la galería o una carpeta. Se ve la vista previa, con "Cambiar foto" y "Quitar". Si no hay tiempo durante la prueba, se deja sin foto ("Foto pendiente") y se agrega después desde **Inventario** (filtro "Foto pendiente" y botones en cada tarjeta) o desde la ficha de **Buscar prenda** en "Hoy". En la computadora queda solo "Elegir archivo". La foto se piensa desde ya para el **catálogo de la web** (ver "Fotos para el catálogo"): el formulario aconseja "vertical, con la prenda entera y fondo liso" y avisa si la foto está horizontal o es chica.
+
+## A futuro: catálogo en la web y modelos elegidos al agendar (anotado el 09/12/2026)
+- Las prendas se van a mostrar en un **catálogo en la web** para las clientas, con las fotos en un **carrusel**.
+- Desde la web, la clienta va a poder **agendar la prueba y elegir un par de modelos**. Así María y Nazarena tienen trabajo adelantado: buscan y preparan esas prendas antes de que llegue.
+- Lo que esto pide a futuro (todavía no está hecho):
+  - En `prendas`: marca de **publicar en la web** (solo las que ellas aprueban), y quizás talle y una descripción corta.
+  - Una tabla nueva **`pruebas_prendas`** (prueba y prenda) con los modelos que eligió, para mostrarlos en "Hoy › Pruebas" junto a cada turno.
+  - Cómo llegan los modelos elegidos junto con la reserva: por una pregunta del formulario de Cal.com o con un formulario propio. Hay que evaluarlo.
+- Es parte de la etapa 8 ("Mi probador"). Ya está anotada en `CLAUDE.md`.
+
+## Fotos para el catálogo (decidido el 09/12/2026)
+Para que se vean bien en el carrusel de la web, en el celular y en la computadora:
+- **Vertical 3:4**, con la prenda entera, fondo liso y buena luz.
+- **Mínimo 1200 × 1600 px.** En un celular la foto ocupa todo el ancho de la pantalla, y las pantallas tienen 2 o 3 píxeles por punto: hacen falta unos 1100 a 1200 px de ancho para que se vea nítida. Las cámaras de los celulares sacan mucho más (por ejemplo 3000 × 4000), así que "Sacar foto" siempre alcanza.
+- **Se guardan dos tamaños** en Supabase Storage: **catálogo** (1200 × 1600, unos 250 a 350 KB) y **miniatura** (450 × 600, unos 40 KB, para las listas del back-office y la grilla del catálogo). Los dos se generan en el navegador antes de subirlos. Esto es **gratis**: Supabase cobra el cambio de tamaño automático de las imágenes (plan Pro, 25 USD por mes), y así no lo necesitamos.
+- **Lugar:** el plan gratis de Supabase tiene 1 GB de archivos, que alcanza para unas 2500 prendas con los dos tamaños.
+- **En el prototipo** solo se guarda la miniatura, porque el almacenamiento del navegador es chico. El aviso de calidad se calcula sobre la foto original.
+- El "asistente de fotos" de la etapa 8 (fondo crema, luz, recorte 3:4) va a trabajar sobre la foto de catálogo.
 
 ## Qué avisar cada día (vista `avisos_de_hoy`)
 | Mensaje | Cuándo aparece |
@@ -87,7 +106,7 @@ En modo prueba WhatsApp se abre **sin número**, para no escribirle por error a 
 
 ## Pruebas hechas
 - El esquema se ejecutó en Postgres (PGlite) imitando Supabase y pasó 76 controles: códigos por área, días hábiles, avisos, saldo, reglas de acceso y el flujo completo (anotar con cumpleaños, alquilar con alta nueva por número de grifa y quién la usa, código repetido, regalo, agregar prendas antes y después de la entrega, choque de fechas, ajuste, entrega, devolución, agradecimiento, tintorería) y el cálculo del cumpleaños (cambio de año, 29 de febrero, fechas imposibles).
-- El prototipo se recorrió entero en Chrome (99 controles en Hoy e Inventario, sin errores de JavaScript) y se revisó a 320, 375 y 1366 px.
+- El prototipo se recorrió entero en Chrome (99 controles en Hoy e Inventario, más 23 de fotos con imágenes reales: cámara, archivo, quitar, agregar después, recargar y el aviso de calidad para el catálogo; sin errores de JavaScript) y se revisó a 320, 375 y 1366 px.
 
 ## Próximos pasos
 1. Mostrarles el prototipo a María y Nazarena y ajustar los textos de los mensajes.

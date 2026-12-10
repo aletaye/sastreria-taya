@@ -461,14 +461,14 @@
     if (enBorrador(r.codigo)) return mal("Ese código ya está en la lista.", "al-nueva-codigo");
     const nombre = $("al-nueva-nombre").value.trim();
     if (!nombre) return mal("Escribí el nombre de la prenda nueva.", "al-nueva-nombre");
-    const archivo = $("al-nueva-foto").files[0];
     const area = $("al-nueva-area").value;
     borrador.items.push({
-      nueva: { codigo: r.codigo, nombre, area, foto: archivo ? URL.createObjectURL(archivo) : null,
+      nueva: { codigo: r.codigo, nombre, area, foto: D.fotoDe($("al-nueva-foto")),
         generico: area === "accesorio" && $("al-nueva-generico").checked },
       arreglos: "",
     });
-    for (const id of ["al-nueva-codigo", "al-nueva-nombre", "al-nueva-foto"]) $(id).value = "";
+    for (const id of ["al-nueva-codigo", "al-nueva-nombre"]) $(id).value = "";
+    D.limpiarFoto($("al-nueva-foto"));
     $("al-nueva-generico").checked = false;
     $("al-nueva").hidden = true; $("al-nueva-abrir").setAttribute("aria-expanded", "false");
     err.textContent = "";
@@ -897,9 +897,13 @@
         <p class="ficha__nombre">${esc(p.nombre)}</p>
         <p class="ficha__datos"><span class="estado estado--${p.estado}">${NOMBRE_ESTADO[p.estado]}</span> ${T.NOMBRE_AREA[p.area]}</p>
         ${situaciones.map((s) => `<p class="ficha__situacion">${s}</p>`).join("")}
+        <div class="foto-elegir__botones" data-foto-prenda="${p.id}">${p.foto ? D.botonesFoto("Cambiar foto") : D.botonesFoto()}</div>
       </div>
     </div>`;
   });
+
+  // Foto agregada desde la ficha: se vuelve a mostrar la ficha (y las listas, que también muestran las fotos).
+  D.fotoDePrendaEn($("resultado"), () => { $("form-buscar").requestSubmit(); pintarTodo(); });
 
   function pintarTodo() {
     pintarMensajes();

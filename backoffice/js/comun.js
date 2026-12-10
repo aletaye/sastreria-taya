@@ -25,7 +25,8 @@
   let datos = null;
   try { datos = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) { /* sin almacenamiento */ }
   if (!datos || datos.version !== 5) datos = window.crearDatosDePrueba(DIA);
-  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch (e) { /* nada */ } };
+  // Devuelve false si no se pudo guardar (por ejemplo, el navegador se quedó sin lugar por las fotos).
+  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(datos)); return true; } catch (e) { return false; } };
   function reiniciar() {
     try { localStorage.removeItem(CLAVE); } catch (e) { /* nada */ }
     location.reload();
@@ -119,6 +120,79 @@
       img.replaceWith(s);
     }
   }, true);
+  // ── Foto de la prenda: "Sacar foto" abre la cámara del celular; "Elegir archivo", la galería o una carpeta.
+  // Nunca es obligatoria. Pensada para el catálogo de la web (carrusel): vertical 3:4 y al menos 1200 × 1600 px
+  // (ver docs/back-office.md, "Fotos para el catálogo"). Con Supabase se subirán dos tamaños a Storage:
+  // catálogo (1200 × 1600) y miniatura (450 × 600). En el prototipo solo se guarda la miniatura en este navegador,
+  // porque el almacenamiento del navegador es chico; la calidad se controla con la foto original.
+  const FOTO_MIN = { ancho: 1200, alto: 1600 };
+  // Aviso si la foto original no sirve bien para el carrusel ("" si está bien).
+  function revisarFoto(ancho, alto) {
+    if (ancho > alto) return "Está horizontal: para el catálogo conviene vertical, con la prenda entera.";
+    if (ancho < FOTO_MIN.ancho || alto < FOTO_MIN.alto) return "Es chica (" + ancho + " × " + alto + " px): en el catálogo de la web puede verse borrosa. Conviene sacarla con la cámara.";
+    return "";
+  }
+  const botonesFoto = (texto) => texto
+    ? `<label class="boton boton--texto boton--chico foto-boton">${texto}<input type="file" accept="image/*" class="sr"></label>`
+    : `<label class="boton boton--borde boton--chico foto-boton foto-boton--camara">Sacar foto<input type="file" accept="image/*" capture="environment" class="sr"></label>`
+      + `<label class="boton boton--borde boton--chico foto-boton">Elegir archivo<input type="file" accept="image/*" class="sr"></label>`;
+  function leerFoto(archivo) {
+    return new Promise((resolver, fallar) => {
+      if (!archivo || !archivo.type.startsWith("image/")) return fallar(new Error("no es imagen"));
+      const img = new Image();
+      const url = URL.createObjectURL(archivo);
+      img.onload = () => {
+        const escala = Math.min(1, 600 / Math.max(img.naturalWidth, img.naturalHeight)); // miniatura del prototipo
+        const lienzo = document.createElement("canvas");
+        lienzo.width = Math.round(img.naturalWidth * escala);
+        lienzo.height = Math.round(img.naturalHeight * escala);
+        lienzo.getContext("2d").drawImage(img, 0, 0, lienzo.width, lienzo.height);
+        URL.revokeObjectURL(url);
+        resolver({ foto: lienzo.toDataURL("image/jpeg", 0.78), aviso: revisarFoto(img.naturalWidth, img.naturalHeight) });
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); fallar(new Error("no se pudo leer")); };
+      img.src = url;
+    });
+  }
+  // Selector de foto de un formulario (<div data-foto-elegir>): vista previa, los dos botones y "Quitar".
+  const fotos = new WeakMap();
+  function pintarSelectorFoto(el) {
+    const f = fotos.get(el);
+    el.innerHTML = (f ? `<img class="foto-elegir__vista" src="${f.foto}" alt="Foto elegida">` : "")
+      + `<div class="foto-elegir__botones">${f ? botonesFoto("Cambiar foto") + '<button type="button" class="boton boton--texto boton--chico" data-quitar-foto>Quitar</button>' : botonesFoto()}</div>`
+      + (f && f.aviso ? `<p class="foto-elegir__aviso" role="status">${f.aviso}</p>`
+        : f ? "" : '<p class="ayuda ayuda--chica foto-elegir__consejo">Vertical, con la prenda entera y fondo liso: así se verá bien en el catálogo de la web.</p>');
+  }
+  const fotoDe = (el) => (fotos.get(el) || {}).foto || null;
+  const limpiarFoto = (el) => { fotos.delete(el); pintarSelectorFoto(el); };
+  document.querySelectorAll("[data-foto-elegir]").forEach(pintarSelectorFoto);
+  document.addEventListener("change", (e) => {
+    const el = e.target.closest("[data-foto-elegir]");
+    if (!el || e.target.type !== "file") return;
+    leerFoto(e.target.files[0])
+      .then((f) => { fotos.set(el, f); pintarSelectorFoto(el); el.querySelector("[data-quitar-foto]").focus(); })
+      .catch(() => avisar("No se pudo leer esa foto. Probá con otra."));
+  });
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-quitar-foto]");
+    if (b) { const el = b.closest("[data-foto-elegir]"); limpiarFoto(el); el.querySelector("input").focus(); }
+  });
+  // Agregar o cambiar la foto de una prenda ya dada de alta (<div data-foto-prenda="id"> con botonesFoto dentro).
+  function fotoDePrendaEn(contenedor, alTerminar) {
+    contenedor.addEventListener("change", (e) => {
+      const caja = e.target.closest("[data-foto-prenda]");
+      if (!caja || e.target.type !== "file") return;
+      const p = prenda(caja.dataset.fotoPrenda);
+      leerFoto(e.target.files[0]).then((f) => {
+        const antes = p.foto;
+        p.foto = f.foto;
+        if (!guardar()) { p.foto = antes; return avisar("No hay más lugar en este navegador para fotos de prueba. Tocá \"Empezar de nuevo\"."); }
+        alTerminar(p);
+        avisar("Foto guardada: " + T.verCodigo(p.codigo) + " · " + p.nombre + "." + (f.aviso ? " " + f.aviso : ""));
+      }).catch(() => avisar("No se pudo leer esa foto. Probá con otra."));
+    });
+  }
+
   // Los campos de código se escriben solos con el formato 1 000 017.
   document.addEventListener("input", (e) => {
     if (!e.target.classList.contains("campo-codigo")) return;
@@ -132,6 +206,6 @@
   window.TayaDatos = {
     ahora, DIA, HOY, notaCerrado, esHoyReal: T.mismaFecha(DIA, ahora), PROXIMO: T.siguienteDiaAbierto(DIA), DIAS_TINTORERIA,
     datos, guardar, reiniciar, fecha, clienta, prenda, prendaPorCodigo, nombreCompleto, compromisos, chocaFechas, regalosDe, cambiarEstado,
-    NOMBRE_ESTADO, avisar, fotoHtml, verCumple, avisoCumple, llenarCumple, leerCumple,
+    NOMBRE_ESTADO, avisar, fotoHtml, botonesFoto, fotoDe, revisarFoto, limpiarFoto, fotoDePrendaEn, verCumple, avisoCumple, llenarCumple, leerCumple,
   };
 })();

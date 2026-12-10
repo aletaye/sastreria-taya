@@ -55,6 +55,7 @@
         <option value="disponible">Disponible</option><option value="en_trastienda">En trastienda</option>
         <option value="alquilada">Alquilada</option><option value="tintoreria">En tintorería</option>
         <option value="arreglo">En reparación</option><option value="baja">De baja</option>
+        <optgroup label="Fotos"><option value="sin_foto">Foto pendiente</option></optgroup>
       </select>
     </div>
     <div class="inv-areas" id="filtro-area" role="group" aria-label="Área"></div>
@@ -108,8 +109,8 @@
         <p class="ayuda ayuda--chica">Un código para un tipo de accesorio (collar, anillos, zapatos) sin catalogar cada pieza: no se controla si está en otro alquiler.</p>
       </div>
       <div class="campo">
-        <label for="alta-foto">Foto <span class="opcional">(se puede sacar después)</span></label>
-        <input id="alta-foto" type="file" accept="image/*" capture="environment">
+        <p class="campo__titulo" id="alta-foto-titulo">Foto <span class="opcional">(no es obligatoria: se puede sacar después)</span></p>
+        <div class="foto-elegir" id="alta-foto" data-foto-elegir role="group" aria-labelledby="alta-foto-titulo"></div>
       </div>
       <p class="hoja__error" id="alta-error" role="alert"></p>
     </div>

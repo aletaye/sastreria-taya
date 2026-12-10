@@ -210,8 +210,8 @@
             <p class="ayuda ayuda--chica">Un código para un tipo de accesorio (collar, anillos, zapatos) sin catalogar cada pieza: no se controla si está en otro alquiler.</p>
           </div>
           <div class="campo">
-            <label for="al-nueva-foto">Foto <span class="opcional">(se puede sacar después)</span></label>
-            <input id="al-nueva-foto" type="file" accept="image/*" capture="environment">
+            <p class="campo__titulo" id="al-nueva-foto-titulo">Foto <span class="opcional">(no es obligatoria: se puede sacar después, desde Inventario)</span></p>
+            <div class="foto-elegir" id="al-nueva-foto" data-foto-elegir role="group" aria-labelledby="al-nueva-foto-titulo"></div>
           </div>
           <button type="button" class="boton boton--borde" id="al-nueva-agregar">Dar de alta y agregar</button>
         </div>
