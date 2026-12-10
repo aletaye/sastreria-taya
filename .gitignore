@@ -8,3 +8,7 @@ originales/
 
 # Taste (skill de diseño): estado del control, historial y perfiles de Chrome de las pruebas
 .taste-skill/
+
+# Skills de Supabase (instaladas con: npx skills add supabase/agent-skills): quedan solo en esta computadora
+.claude/skills/
+skills-lock.json

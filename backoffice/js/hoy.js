@@ -11,6 +11,7 @@
   const $ = (id) => document.getElementById(id);
   const { ahora, DIA, HOY, PROXIMO, esHoyReal, notaCerrado, datos, guardar, fecha, clienta, prenda, prendaPorCodigo,
     nombreCompleto, compromisos, chocaFechas, regalosDe, cambiarEstado, NOMBRE_ESTADO, avisar, fotoHtml,
+    tintoreriaAtrasada, textoTintoreria, apartadaPara, fueraDelLocal,
     avisoCumple, llenarCumple, leerCumple } = D;
 
   // En modo prueba, WhatsApp se abre SIN número: así nunca le escribimos a un desconocido.
@@ -50,14 +51,16 @@
     }
     for (const a of datos.alquileres) {
       const items = a.items.map((i) => prenda(i.prenda).nombre);
-      if (a.estado === "listo" && !registrado("prenda_lista", a.id))
+      // "Prenda lista" y "No vino a retirar" esperan a que todas las prendas estén en el local (10/12/2026).
+      const enLocal = !fueraDelLocal(a).length;
+      if (a.estado === "listo" && enLocal && !registrado("prenda_lista", a.id))
         lista.push({ tipo: "prenda_lista", ref: a.id, clienta: a.clienta, fecha: a.retiro, items });
       if (a.estado === "retirado" && a.devolucion === T.iso(PROXIMO) && !registrado("recordatorio_devolucion", a.id))
         lista.push({ tipo: "recordatorio_devolucion", ref: a.id, clienta: a.clienta, fecha: a.devolucion, items });
       if (a.estado === "retirado" && a.devolucion < HOY && !registrado("devolucion_atrasada", a.id, true))
         lista.push({ tipo: "devolucion_atrasada", ref: a.id, clienta: a.clienta, fecha: a.devolucion, items });
       // No vino a retirar: listo y el día de retiro ya pasó. Se puede volver a avisar otro día.
-      if (a.estado === "listo" && a.retiro < HOY && !registrado("retiro_atrasado", a.id, true))
+      if (a.estado === "listo" && enLocal && a.retiro < HOY && !registrado("retiro_atrasado", a.id, true))
         lista.push({ tipo: "retiro_atrasado", ref: a.id, clienta: a.clienta, fecha: a.retiro, items });
       // Agradecimiento: el mismo día en que devuelve.
       if (a.devueltoHoy && !registrado("agradecimiento", a.id))
@@ -206,7 +209,7 @@
         const cumple = avisoCumple(c, t.fecha);
         let acciones;
         if (alq) {
-          acciones = `<p class="lugar__hecho">Alquiló · ${alq.items.length === 1 ? "1 prenda" : alq.items.length + " prendas"}${alq.estado === "retirado" ? " · ya retiró" : alq.estado === "listo" ? " · pronto en Retiros" : " · en la trastienda (ajustes)"}</p>`;
+          acciones = `<p class="lugar__hecho">Alquiló · ${alq.items.length === 1 ? "1 prenda" : alq.items.length + " prendas"}${alq.estado === "retirado" ? " · ya retiró" : alq.estado === "listo" ? (fueraDelLocal(alq).length ? " · en Retiros, falta que vuelva una prenda" : " · pronto en Retiros") : " · en la trastienda (ajustes)"}</p>`;
           if (["reservado", "listo"].includes(alq.estado)) acciones += `<button type="button" class="boton boton--borde boton--chico" data-agregar="${alq.id}">Agregar prenda</button>`;
         }
         else acciones = `<div class="segmento" role="group" aria-label="¿Vino ${esc(c.nombre)}?">
@@ -400,6 +403,7 @@
     if (enBorrador(r.codigo)) return mal("Esa prenda ya está en la lista.");
     if (borrador.alquiler && borrador.alquiler.items.some((i) => i.prenda === p.id)) return mal("Esa prenda ya es parte de este alquiler.");
     if (p.estado === "baja" || p.estado === "arreglo") return mal("Esa prenda no se puede alquilar ahora (" + NOMBRE_ESTADO[p.estado].toLowerCase() + ").");
+    if (tintoreriaAtrasada(p)) avisar("Ojo: " + T.verCodigo(p.codigo) + " sigue en tintorería. " + textoTintoreria(p) + ".");
     err.textContent = "";
     $("al-codigo").removeAttribute("aria-invalid");
     $("al-codigo").value = "";
@@ -505,7 +509,8 @@
           codigoViejo: null, generico, estado: generico ? "disponible" : "en_trastienda", disponibleDesde: null });
       } else {
         const p = prenda(id);
-        if (p.estado === "disponible" || p.estado === "tintoreria") cambiarEstado(p, { estado: "en_trastienda", disponibleDesde: null });
+        // En tintorería (o con otra clienta) queda como está: vuelve a la trastienda con "Volvió" o al recibirla.
+        if (p.estado === "disponible") cambiarEstado(p, { estado: "en_trastienda", disponibleDesde: null });
       }
       return { prenda: id, arreglos: it.arreglos.trim(), hechos: false };
     });
@@ -527,6 +532,9 @@
       const p = prenda(it.prenda);
       const choca = chocaFechas(p, retiro, devolucion, borrador.alquiler && borrador.alquiler.id);
       if (choca) return error("La prenda " + T.verCodigo(p.codigo) + " ya está alquilada a " + nombreCompleto(clienta(choca.clienta)) + " en esas fechas.");
+      // En tintorería se puede apartar, pero solo para retirar desde el día en que vuelve (igual que sumar_prenda).
+      if (p.estado === "tintoreria" && p.disponibleDesde && retiro < p.disponibleDesde)
+        return error("La prenda " + T.verCodigo(p.codigo) + " está en tintorería: vuelve el " + T.diaCorto.format(fecha(p.disponibleDesde)) + ". El retiro tiene que ser desde ese día.");
     }
 
     if (nuevo) {
@@ -549,7 +557,9 @@
       t.estado = "vino";
       if (!conAjustes) datos.avisos.push({ tipo: "prenda_lista", referencia: a.id, clienta: a.clienta, paraDia: "", quien, hora: horaAhora(), estado: "omitido", texto: "Sin ajustes" });
       guardar(); dlgAlq.close(); pintarTodo();
-      avisar(conAjustes ? "Alquiler guardado. Las prendas están en la trastienda para los ajustes." : "Alquiler guardado. Sin ajustes: está pronto en Retiros.");
+      avisar(conAjustes ? "Alquiler guardado. Las prendas están en la trastienda para los ajustes."
+        : fueraDelLocal(a).length ? "Alquiler guardado. Sin ajustes: queda en Retiros, pero se entrega cuando vuelva la prenda " + T.verCodigo(fueraDelLocal(a)[0].codigo) + "."
+        : "Alquiler guardado. Sin ajustes: está pronto en Retiros.");
     } else {
       // Igual que agregar_prendas: suma las prendas y, si alguna trae ajustes, el alquiler vuelve a "esperando ajustes".
       const a = borrador.alquiler;
@@ -643,6 +653,17 @@
   }
   const botonAgregar = (a) => `<button type="button" class="boton boton--borde boton--chico" data-agregar="${a.id}">Agregar prenda</button>`;
 
+  // Antes de la entrega: avisa si la prenda todavía no está en el local (en tintorería o con otra clienta).
+  function fueraHtml(a, p) {
+    if (!["reservado", "listo"].includes(a.estado) || p.generico) return "";
+    if (p.estado === "tintoreria")
+      return `<span class="fuera${tintoreriaAtrasada(p) ? " fuera--atrasada" : ""}">En tintorería · ${esc(textoTintoreria(p))}</span>`;
+    if (p.estado === "alquilada") {
+      const otra = compromisos(p).find((x) => x.estado === "retirado");
+      return `<span class="fuera">La tiene otra clienta${otra ? " · devuelve " + esc(T.cuando(fecha(otra.devolucion), DIA)) : ""}</span>`;
+    }
+    return "";
+  }
   const lineasPrendas = (a, conAjustes, conBotones) => a.items.map((it) => {
     const p = prenda(it.prenda);
     let ajuste = "";
@@ -651,7 +672,7 @@
       if (conBotones) ajuste += `<button type="button" class="boton boton--borde boton--chico" data-ajuste="${it.prenda}" aria-pressed="${it.hechos}">${it.hechos ? "Ajuste hecho" : "Marcar ajuste hecho"}</button>`;
     }
     const etiqueta = conBotones ? `<button type="button" class="boton boton--texto boton--chico" data-etiqueta="${a.id}|${it.prenda}">Imprimir etiqueta</button>` : "";
-    return `<li class="linea-prenda">${fotoHtml(p, "mini")}<div><span class="codigo">${T.verCodigo(p.codigo)}</span> ${esc(p.nombre)}${ajuste}${etiqueta}</div></li>`;
+    return `<li class="linea-prenda">${fotoHtml(p, "mini")}<div><span class="codigo">${T.verCodigo(p.codigo)}</span> ${esc(p.nombre)}${fueraHtml(a, p)}${ajuste}${etiqueta}</div></li>`;
   }).join("");
 
   // Cabecera de cada fila: la clienta (o el adulto responsable) y, si la usa otra persona, quién.
@@ -670,7 +691,10 @@
         <button type="button" class="boton boton--texto" data-deshacer-retiro>Deshacer</button></div></li>`;
     }
     const s = saldo(a);
-    const botones = s > 0
+    const faltan = fueraDelLocal(a);
+    const botones = faltan.length
+      ? `<p class="fila__bloqueo">No se puede entregar todavía: ${faltan.length === 1 ? "falta la prenda " + T.verCodigo(faltan[0].codigo) : "faltan " + faltan.length + " prendas"}.</p>`
+      : s > 0
       ? `<button type="button" class="boton boton--oscuro" data-entregar="cobrar">Cobré y entregué</button>
          <button type="button" class="boton boton--borde" data-entregar="sin">Entregar sin cobrar</button>`
       : `<button type="button" class="boton boton--oscuro" data-entregar="sin">Entregado</button>`;
@@ -704,6 +728,7 @@
     if (!fila) return;
     const a = datos.alquileres.find((x) => x.id === fila.dataset.id);
     const b = e.target.closest("[data-entregar]");
+    if (b && fueraDelLocal(a).length) return avisar("La prenda " + T.verCodigo(fueraDelLocal(a)[0].codigo) + " todavía no está en el local.");
     if (b) {
       const cobro = b.dataset.entregar === "cobrar" ? saldo(a) : 0;
       if (cobro) a.pagos.push({ monto: cobro, tipo: "saldo", medio: "efectivo", hoy: true });
@@ -761,7 +786,9 @@
       a.estado = "devuelto";
       a.devueltoHoy = { hora: horaAhora(), destino };
       a.items.forEach((i) => cambiarEstado(prenda(i.prenda), {
-        estado: destino, disponibleDesde: destino === "tintoreria" ? T.iso(T.sumarDias(DIA, DIAS_TINTORERIA)) : null,
+        // Recibida sin tintorería y ya apartada para otro alquiler: va a la trastienda (igual que registrar_devolucion).
+        estado: destino === "disponible" && apartadaPara(prenda(i.prenda), a.id) ? "en_trastienda" : destino,
+        disponibleDesde: destino === "tintoreria" ? T.iso(T.sumarDias(DIA, DIAS_TINTORERIA)) : null,
       }));
       guardar(); pintarTodo();
       avisar((destino === "tintoreria" ? "Recibida. Las prendas pasan a Tintorería." : "Recibida. Las prendas quedan disponibles.")
@@ -839,12 +866,12 @@
     $("lista-tintoreria").innerHTML = lista.length ? lista.map((p) => {
       if (p.volvioHoy) {
         return `<li class="fila fila--hecha" data-id="${p.id}"><ul class="fila__prendas" role="list"><li class="linea-prenda">${fotoHtml(p, "mini")}<div><span class="codigo">${T.verCodigo(p.codigo)}</span> ${esc(p.nombre)}</div></li></ul>
-          <div class="fila__pie"><p>Volvió a las ${p.volvioHoy} · disponible</p><button type="button" class="boton boton--texto" data-deshacer-tintoreria>Deshacer</button></div></li>`;
+          <div class="fila__pie"><p>Volvió a las ${p.volvioHoy} · ${p.estado === "en_trastienda" ? "a la Trastienda (apartada)" : "disponible"}</p><button type="button" class="boton boton--texto" data-deshacer-tintoreria>Deshacer</button></div></li>`;
       }
-      const cuando = p.disponibleDesde
-        ? (p.disponibleDesde < HOY ? '<span class="alerta">Tenía que volver el ' + esc(T.diaCorto.format(fecha(p.disponibleDesde))) + "</span>"
-          : "Vuelve " + esc(T.cuando(fecha(p.disponibleDesde), DIA)))
-        : "";
+      // Si se atrasa: "Debió haber vuelto el …", con la misma letra pero en rojo. Sigue acá hasta que toquen "Volvió".
+      const ap = apartadaPara(p);
+      const cuando = `<span class="${tintoreriaAtrasada(p) ? "cuando--atrasado" : ""}">${esc(textoTintoreria(p))}</span>`
+        + (ap ? " · apartada para " + esc(nombreCompleto(clienta(ap.clienta))) + ", retira " + esc(T.cuando(fecha(ap.retiro), DIA)) : "");
       return `<li class="fila" data-id="${p.id}"><ul class="fila__prendas" role="list"><li class="linea-prenda">${fotoHtml(p, "mini")}<div><span class="codigo">${T.verCodigo(p.codigo)}</span> ${esc(p.nombre)}</div></li></ul>
         <div class="fila__pie"><p class="fila__cuando">${cuando}</p><button type="button" class="boton boton--borde" data-volvio>Volvió: disponible</button></div></li>`;
     }).join("") : '<li class="vacio">No hay prendas en tintorería.</li>';
@@ -856,7 +883,8 @@
     const p = prenda(fila.dataset.id);
     if (e.target.closest("[data-volvio]")) {
       p.volvioHoy = horaAhora(); p.antesDesde = p.disponibleDesde;
-      Object.assign(p, { estado: "disponible", disponibleDesde: null });
+      // Si ya está apartada para un alquiler, vuelve a la trastienda (igual que volver_de_tintoreria).
+      Object.assign(p, { estado: apartadaPara(p) ? "en_trastienda" : "disponible", disponibleDesde: null });
       guardar(); pintarTodo();
     }
     if (e.target.closest("[data-deshacer-tintoreria]")) {
@@ -888,7 +916,7 @@
         : `Apartada para ${c}. Retira ${esc(T.cuando(fecha(a.retiro), DIA))}.${aj}`;
     });
     if (p.generico) situaciones.push("Accesorio genérico: se presta sin controlar si está en otro alquiler.");
-    if (p.estado === "tintoreria" && p.disponibleDesde) situaciones.unshift("Vuelve de tintorería " + esc(T.cuando(fecha(p.disponibleDesde), DIA)) + ".");
+    if (p.estado === "tintoreria") situaciones.unshift(`<span class="${tintoreriaAtrasada(p) ? "cuando--atrasado" : ""}">En tintorería · ${esc(textoTintoreria(p))}.</span>`);
 
     salida.innerHTML = `<div class="ficha">
       ${fotoHtml(p, "ficha__foto")}

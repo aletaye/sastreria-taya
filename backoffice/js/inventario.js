@@ -7,7 +7,8 @@
   const D = window.TayaDatos;
   const $ = (id) => document.getElementById(id);
   const esc = T.esc;
-  const { datos, guardar, clienta, prendaPorCodigo, nombreCompleto, compromisos, fecha, DIA, NOMBRE_ESTADO, avisar, fotoHtml } = D;
+  const { datos, guardar, clienta, prendaPorCodigo, nombreCompleto, compromisos, fecha, DIA, NOMBRE_ESTADO, avisar, fotoHtml,
+    tintoreriaAtrasada, textoTintoreria } = D;
 
   $("reiniciar").addEventListener("click", D.reiniciar);
 
@@ -29,14 +30,15 @@
   // Qué pasa con la prenda ahora: quién la tiene o para quién está apartada.
   function situacion(p) {
     if (p.generico) return "Genérico: se presta sin controlar fechas";
+    const partes = [];
+    if (p.estado === "tintoreria") partes.push(textoTintoreria(p));
     const a = compromisos(p).sort((x, y) => x.retiro.localeCompare(y.retiro))[0];
     if (a) {
       const c = nombreCompleto(clienta(a.clienta));
-      return a.estado === "retirado" ? "La tiene " + c + " · devuelve " + T.cuando(fecha(a.devolucion), DIA)
-        : "Apartada para " + c + " · retira " + T.cuando(fecha(a.retiro), DIA);
+      partes.push(a.estado === "retirado" ? "La tiene " + c + " · devuelve " + T.cuando(fecha(a.devolucion), DIA)
+        : "Apartada para " + c + " · retira " + T.cuando(fecha(a.retiro), DIA));
     }
-    if (p.estado === "tintoreria" && p.disponibleDesde) return "Vuelve " + T.cuando(fecha(p.disponibleDesde), DIA);
-    return "";
+    return partes.join(" · ");
   }
 
   function pintarPrendas() {
@@ -44,7 +46,7 @@
     const digitos = texto.replace(/\D/g, "");
     const estado = $("filtro-estado").value;
     const pasaTexto = (p) => !texto || p.nombre.toLowerCase().includes(texto) || (digitos.length >= 2 && p.codigo.includes(digitos));
-    const pasaEstado = (p) => !estado || (estado === "sin_foto" ? !p.foto : p.estado === estado);
+    const pasaEstado = (p) => !estado || (estado === "sin_foto" ? !p.foto : estado === "en_web" ? p.web : p.estado === estado);
     const base = datos.prendas.filter((p) => pasaTexto(p) && pasaEstado(p));
     const lista = base.filter((p) => !area || p.area === area).sort((x, y) => x.codigo.localeCompare(y.codigo));
 
@@ -60,7 +62,8 @@
           <p class="codigo">${T.verCodigo(p.codigo)}</p>
           <p class="inv-prenda__nombre">${esc(p.nombre)}</p>
           <p><span class="estado estado--${p.estado}">${NOMBRE_ESTADO[p.estado]}</span>${p.generico ? ' <span class="marca">Genérico</span>' : ""}</p>
-          ${sit ? `<p class="inv-prenda__sit">${esc(sit)}</p>` : ""}
+          ${sit ? `<p class="inv-prenda__sit${tintoreriaAtrasada(p) ? " cuando--atrasado" : ""}">${esc(sit)}</p>` : ""}
+          <label class="inv-web"><input type="checkbox" data-web="${p.id}"${p.web ? " checked" : ""}${p.foto ? "" : " disabled"}> En la web${p.foto ? "" : ' <span class="opcional">(necesita foto)</span>'}</label>
           <div class="foto-elegir__botones" data-foto-prenda="${p.id}">${p.foto ? D.botonesFoto("Cambiar foto") : D.botonesFoto()}</div>
         </div>
       </li>`;
@@ -70,6 +73,16 @@
     $("n-prendas").textContent = datos.prendas.length;
   }
   D.fotoDePrendaEn($("lista-prendas"), pintarPrendas);
+  // "Mostrar en la web de clientes" (10/12/2026): solo con foto (en la base, prendas.publicacion = 'publicada').
+  $("lista-prendas").addEventListener("change", (e) => {
+    const c = e.target.closest("[data-web]");
+    if (!c) return;
+    const p = D.prenda(c.dataset.web);
+    if (!p.foto) { c.checked = false; return avisar("Para mostrarla en la web necesita foto."); }
+    p.web = c.checked;
+    guardar();
+    avisar(T.verCodigo(p.codigo) + (p.web ? " se va a mostrar en la web de clientes." : " ya no se muestra en la web."));
+  });
   $("buscar-prenda").addEventListener("input", pintarPrendas);
   $("filtro-estado").addEventListener("change", pintarPrendas);
   $("filtro-area").addEventListener("click", (e) => {
@@ -113,10 +126,11 @@
     if (existe) return mal("El código " + T.verCodigo(r.codigo) + " ya es de «" + existe.nombre + "». Sacá otra grifa de la bolsa.", "alta-codigo");
     const nombre = $("alta-nombre").value.trim();
     if (!nombre) return mal("Escribí el nombre de la prenda.", "alta-nombre");
+    if ($("alta-web").checked && !D.fotoDe($("alta-foto"))) return mal("Para mostrarla en la web necesita foto: sacala o desmarcá la casilla.", "alta-web");
     const areaAlta = $("alta-area").value;
     datos.prendas.push({ id: "p" + Date.now().toString(36), codigo: r.codigo, nombre, area: areaAlta,
       generico: areaAlta === "accesorio" && $("alta-generico").checked,
-      foto: D.fotoDe($("alta-foto")), codigoViejo: null, estado: "disponible", disponibleDesde: null });
+      foto: D.fotoDe($("alta-foto")), web: $("alta-web").checked, codigoViejo: null, estado: "disponible", disponibleDesde: null });
     if (!guardar()) avisar("No hay más lugar en este navegador para fotos de prueba: la prenda se ve, pero se pierde al recargar.");
     dlg.close();
     area = ""; $("buscar-prenda").value = T.verCodigo(r.codigo); $("filtro-estado").value = "";

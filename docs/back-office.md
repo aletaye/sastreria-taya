@@ -1,7 +1,7 @@
 # Back-office de Sastrería Taya — diseño (etapa 4)
 
 Estado: **borrador del 06/12/2026**, a revisar con María y Nazarena.
-Archivos: `supabase/001_esquema.sql` (base de datos), `backoffice/hoy.html` (prototipo de la pantalla "Hoy" con datos de prueba) y `backoffice/mapa.html` (mapa del recorrido, de los estados y de las pantallas por etapa).
+Archivos: `supabase/001_esquema.sql` (base de datos), `supabase/003_revision.sql` (revisión del 09/12/2026), `backoffice/hoy.html` (prototipo de la pantalla "Hoy" con datos de prueba) y `backoffice/mapa.html` (mapa del recorrido, de los estados y de las pantallas por etapa).
 
 ## Decisiones de partida (06/12/2026)
 - Las prendas se identifican con un **código numérico de 7 cifras** que se escribe con el teclado. Sin QR por ahora.
@@ -79,6 +79,24 @@ Para que se vean bien en el carrusel de la web, en el celular y en la computador
 - **En el prototipo** solo se guarda la miniatura, porque el almacenamiento del navegador es chico. El aviso de calidad se calcula sobre la foto original.
 - El "asistente de fotos" de la etapa 8 (fondo crema, luz, recorte 3:4) va a trabajar sobre la foto de catálogo.
 
+## Revisión del esquema (09/12/2026) — `supabase/003_revision.sql`
+Revisado con las skills oficiales de Supabase (`supabase` y `supabase-postgres-best-practices`). No cambia `001`: se ejecuta después de `001` y `002`. Aprobada por Ale.
+1. **Permisos (crítico):** desde el 30/05/2026 los proyectos nuevos de Supabase no dan permisos automáticos sobre las tablas. Sin `GRANT`, la pantalla recibiría "permission denied". Ahora: permisos solo para el equipo con sesión (`authenticated`); nada para quien no inició sesión (`anon`), ni siquiera ejecutar funciones.
+2. **Hueco en el control de fechas (corregido):** la tintorería se sumaba solo al alquiler ya cargado. Un alquiler que devolvía el 19 (tintorería hasta el 21) se aceptaba si otro, cargado antes, retiraba el 20. Corregido en `sumar_prenda`, `cambiar_retiro` y en el prototipo (`chocaFechas`).
+3. **Restricción en la tabla:** cada fila de `alquiler_prendas` guarda su `bloqueo` (del retiro a la devolución + días de tintorería), calculado por disparadores; `EXCLUDE USING gist` (con `btree_gist`) rechaza dos bloqueos de la misma prenda que se pisen, venga el dato de donde venga y aunque dos personas guarden a la vez. Los genéricos, cancelados y devueltos no bloquean. Si se suben los días de tintorería y eso haría chocar alquileres cargados, el cambio se rechaza.
+4. **Reglas por rol:** leer, todo el equipo; clientas, pruebas, cobros y mensajes, atención (o administración); crear alquileres, atención; marcar ajustes y cambiar alquileres y prendas, todo el equipo; feriados, configuración, plantillas y equipo, administración; borrar, administración. Para María y Nazarena (tienen los tres roles) no cambia nada. Cobros y mensajes quedan a nombre de quien inició sesión. Las funciones de seguridad quedan con `search_path` vacío y las reglas las evalúan una vez por consulta.
+5. **Índices:** 12 nuevos (claves foráneas, estado + fecha en alquileres, estado en prendas, pruebas por día en hora de Uruguay). Búsqueda por parte del nombre (`pg_trgm`): no hace falta con cientos de clientas.
+6. **Tintorería: vuelve solo con "Volvió" (10/12/2026, propuesto por Ale; resuelve las dos preguntas de la revisión):**
+   - Los días de tintorería se siguen usando para planificar (el bloqueo va hasta la devolución + 2 días inclusive: un día de margen).
+   - La prenda **no vuelve a estar disponible sola**: queda "En tintorería" hasta que María o Nazarena tocan **"Volvió: disponible"**. Si pasó el día, en lugar de "Vuelve…" dice **"Debió haber vuelto el …"**, con la misma letra en rojo (Hoy › Tintorería, Buscar prenda, Inventario y la línea de la prenda en Retiros o Trastienda).
+   - Se puede **apartar** mientras está en tintorería, pero solo para **retirar desde el día en que vuelve** ("Está en tintorería: vuelve el …"). Si está atrasada, la pantalla avisa al agregarla.
+   - Al tocar "Volvió" (o al recibir una devolución sin tintorería), si ya está apartada para otro alquiler va a **En trastienda**, no a Disponible.
+   - **No se entrega** un alquiler si alguna prenda no está en el local (en tintorería o con otra clienta): Retiros muestra "No se puede entregar todavía" en lugar de los botones, y la base lo rechaza (`entregar_alquiler`).
+   - "Prenda lista" y "No vino a retirar" esperan a que todas las prendas estén en el local.
+   - Base: `003_revision.sql` parte F (`prenda_apartada`, `prendas_en_el_local`, `volver_de_tintoreria`, `registrar_devolucion`, `entregar_alquiler`, `sumar_prenda` y la vista `avisos_de_hoy`).
+7. **Mostrar en la web de clientes (10/12/2026):** casilla en el alta de **Inventario** y en cada tarjeta ("En la web"), y filtro "En la web". **Solo con foto** (sin foto la casilla está deshabilitada y dice "necesita foto"; la base lo controla con `prendas_web_con_foto`). No se pide en el alta durante la prueba, para no cargar ese momento. En la base es `prendas.publicacion = 'publicada'` (`003_revision.sql` parte G). La casilla "Accesorio genérico" ya existía: aparece solo cuando el área es Accesorio.
+8. Pruebas: 76 anteriores + 48 de la revisión en la base; en el navegador, 99 + 23 de fotos + 32 de tintorería y web. Todas bien.
+
 ## Qué avisar cada día (vista `avisos_de_hoy`)
 | Mensaje | Cuándo aparece |
 |---|---|
@@ -111,7 +129,7 @@ En modo prueba WhatsApp se abre **sin número**, para no escribirle por error a 
 ## Próximos pasos
 1. Mostrarles el prototipo a María y Nazarena y ajustar los textos de los mensajes.
 2. Crear el proyecto de Supabase (plan gratis), ejecutar el esquema y crear sus usuarias.
-2b. Dar de alta al equipo con `supabase/002_equipo.sql` (guía: `docs/guia-supabase.md`).
+2b. Dar de alta al equipo con `supabase/002_equipo.sql` y aplicar `supabase/003_revision.sql` (guía: `docs/guia-supabase.md`).
 3. Conectar "Hoy" a la base: inicio de sesión y lectura y escritura de datos.
 4. Pasar las reservas de Cal.com a la tabla `pruebas` con un webhook. Hay que confirmar si el plan gratis lo permite.
 5. Pantallas siguientes: Ficha de prenda y Agenda de otros días (ver el mapa).

@@ -21,10 +21,10 @@
   const DIAS_TINTORERIA = 2;
 
   // ── Datos (try/catch: puede no haber almacenamiento, por ejemplo en una ventana privada) ──
-  const CLAVE = "taya-prueba:v5:" + HOY;
+  const CLAVE = "taya-prueba:v6:" + HOY;
   let datos = null;
   try { datos = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) { /* sin almacenamiento */ }
-  if (!datos || datos.version !== 5) datos = window.crearDatosDePrueba(DIA);
+  if (!datos || datos.version !== 6) datos = window.crearDatosDePrueba(DIA);
   // Devuelve false si no se pudo guardar (por ejemplo, el navegador se quedó sin lugar por las fotos).
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(datos)); return true; } catch (e) { return false; } };
   function reiniciar() {
@@ -40,13 +40,26 @@
   // Alquileres activos que incluyen la prenda. Un accesorio GENÉRICO (un código para "Collar", "Anillos"…,
   // sin catalogar cada pieza) no se compromete: puede estar en varios alquileres a la vez.
   const compromisos = (p) => p.generico ? [] : datos.alquileres.filter((a) => ACTIVOS.includes(a.estado) && a.items.some((i) => i.prenda === p.id));
-  // Igual que en la base: ¿la prenda está comprometida en fechas que se pisan (contando la tintorería)?
+  // Igual que en la base: ¿la prenda está comprometida en fechas que se pisan? Cada alquiler bloquea del retiro
+  // a la devolución más los días de tintorería, el que ya estaba Y el nuevo (corregido el 09/12/2026, 003_revision.sql:
+  // antes no se contaba la tintorería del nuevo, y un alquiler que devolvía el 19 pasaba aunque otro retirara el 20).
+  const masTintoreria = (iso) => T.iso(T.sumarDias(fecha(iso), DIAS_TINTORERIA));
   const chocaFechas = (p, retiro, devolucion, exceptoId) => compromisos(p).find((a) => a.id !== exceptoId
-    && retiro <= T.iso(T.sumarDias(fecha(a.devolucion), DIAS_TINTORERIA)) && a.retiro <= devolucion);
+    && retiro <= masTintoreria(a.devolucion) && a.retiro <= masTintoreria(devolucion));
   // Regalos o cortesías que ya recibió la clienta (para no repetir).
   const regalosDe = (clientaId, exceptoId) => datos.alquileres
     .filter((a) => a.clienta === clientaId && a.id !== exceptoId && a.regalo)
     .map((a) => (a.regaloDetalle || "sin detalle") + " (" + T.diaCorto.format(fecha(a.retiro)) + ")");
+
+  // Tintorería (10/12/2026): la prenda vuelve solo cuando alguien toca "Volvió". Si pasó el día, está atrasada.
+  const tintoreriaAtrasada = (p) => p.estado === "tintoreria" && !!p.disponibleDesde && p.disponibleDesde < HOY;
+  const textoTintoreria = (p) => !p.disponibleDesde ? "En tintorería"
+    : tintoreriaAtrasada(p) ? "Debió haber vuelto el " + T.diaCorto.format(fecha(p.disponibleDesde))
+    : "Vuelve " + T.cuando(fecha(p.disponibleDesde), DIA);
+  // ¿Está apartada para un alquiler que todavía no se entregó? (igual que prenda_apartada en la base)
+  const apartadaPara = (p, exceptoId) => compromisos(p).find((a) => a.id !== exceptoId && ["reservado", "listo"].includes(a.estado));
+  // Prendas del alquiler que todavía no están en el local: en tintorería o con otra clienta (prendas_en_el_local).
+  const fueraDelLocal = (a) => a.items.map((i) => prenda(i.prenda)).filter((p) => !p.generico && ["tintoreria", "alquilada"].includes(p.estado));
 
   // Cambia el estado de una prenda; los genéricos quedan siempre disponibles (igual que en la base).
   const cambiarEstado = (p, cambios) => { if (!p.generico) Object.assign(p, cambios); };
@@ -206,6 +219,6 @@
   window.TayaDatos = {
     ahora, DIA, HOY, notaCerrado, esHoyReal: T.mismaFecha(DIA, ahora), PROXIMO: T.siguienteDiaAbierto(DIA), DIAS_TINTORERIA,
     datos, guardar, reiniciar, fecha, clienta, prenda, prendaPorCodigo, nombreCompleto, compromisos, chocaFechas, regalosDe, cambiarEstado,
-    NOMBRE_ESTADO, avisar, fotoHtml, botonesFoto, fotoDe, revisarFoto, limpiarFoto, fotoDePrendaEn, verCumple, avisoCumple, llenarCumple, leerCumple,
+    tintoreriaAtrasada, textoTintoreria, apartadaPara, fueraDelLocal, NOMBRE_ESTADO, avisar, fotoHtml, botonesFoto, fotoDe, revisarFoto, limpiarFoto, fotoDePrendaEn, verCumple, avisoCumple, llenarCumple, leerCumple,
   };
 })();

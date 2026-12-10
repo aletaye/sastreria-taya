@@ -128,8 +128,9 @@
       <li class="paso">
         <h3>Tintorería y de nuevo disponible</h3>
         <div class="paso__caja"><dl>
-          <div><dt>Dónde</dt><dd><b>Hoy › Tintorería</b>: muestra cuándo vuelve cada prenda; al volver, "Volvió: disponible" <span class="sello sello--listo">Prototipo</span></dd></div>
-          <div><dt>Prenda</dt><dd><span class="estado estado--tintoreria">En tintorería</span> → <span class="estado estado--disponible">Disponible</span></dd></div>
+          <div><dt>Dónde</dt><dd><b>Hoy › Tintorería</b>: muestra cuándo vuelve cada prenda (si se atrasa, "Debió haber vuelto el …" en rojo). No vuelve sola: queda en tintorería hasta que María o Nazarena tocan "Volvió: disponible" <span class="sello sello--listo">Prototipo</span></dd></div>
+          <div><dt>Prenda</dt><dd><span class="estado estado--tintoreria">En tintorería</span> → <span class="estado estado--disponible">Disponible</span>, o <span class="estado estado--en_trastienda">En trastienda</span> si ya está apartada para otro alquiler</dd></div>
+          <div><dt>Control</dt><dd>Se puede apartar mientras está en tintorería, pero solo para retirar desde el día en que vuelve, y no se entrega hasta que vuelva</dd></div>
         </dl></div>
       </li>
     </ol>
@@ -145,7 +146,7 @@
       <span class="estado estado--disponible">Disponible</span>
     </div>
     <ul class="ciclo-notas">
-      <li>Si vuelve limpia, salta la tintorería: de Alquilada pasa directamente a Disponible.</li>
+      <li>Si vuelve limpia, salta la tintorería: de Alquilada pasa directamente a Disponible (o a En trastienda, si ya está apartada para otro alquiler).</li>
       <li>Fuera del ciclo: <span class="estado estado--arreglo">En reparación</span> (un daño) y <span class="estado estado--baja">De baja</span>. Se cambian desde la Ficha de prenda, que todavía no está.</li>
       <li>Una prenda puede estar alquilada hoy y reservada para otra fecha más adelante, si las fechas no se pisan.</li>
     </ul>

@@ -104,10 +104,13 @@
       ["g3", "5000011", "Zapatos", null, null, true],
     ].map(([id, codigo, nombre, codigoViejo, foto, generico]) => ({
       id, codigo, nombre, area: T.areaDeCodigo(codigo), codigoViejo, foto, generico: !!generico, estado: "disponible", disponibleDesde: null,
+      web: false,   // "Mostrar en la web de clientes" (10/12/2026): solo con foto
     }));
     const prenda = (id) => prendas.find((x) => x.id === id);
-    // Dos en tintorería: una vuelve hoy y otra el próximo día abierto.
-    Object.assign(prenda("p2"), { estado: "tintoreria", disponibleDesde: d(0) });
+    // Las de la web ya se muestran a las clientas.
+    ["p12", "p1", "p11", "p3", "p8"].forEach((id) => { prenda(id).web = true; });
+    // Dos en tintorería: una atrasada (debió volver ayer) y otra que vuelve el próximo día abierto.
+    Object.assign(prenda("p2"), { estado: "tintoreria", disponibleDesde: d(-1) });
     Object.assign(prenda("p13"), { estado: "tintoreria", disponibleDesde: p });
 
     const prueba = (id, clienta, fecha, hora, notas) => ({ id, clienta, fecha, hora, estado: "agendada", origen: "cal_com", notas });
@@ -164,6 +167,6 @@
       agradecimiento: { titulo: "Gracias por elegirnos", texto: "Hola {nombre}, te escribe {quien}, de Sastrería Taya. Gracias por elegirnos para vestirte en un gran momento. Esperamos que lo hayas disfrutado. ¡Te esperamos cuando quieras!" },
     };
 
-    return { version: 5, clientas, prendas, pruebas, alquileres, avisos, textos: {}, plantillas };
+    return { version: 6, clientas, prendas, pruebas, alquileres, avisos, textos: {}, plantillas };
   };
 })();

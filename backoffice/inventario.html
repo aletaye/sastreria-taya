@@ -55,7 +55,7 @@
         <option value="disponible">Disponible</option><option value="en_trastienda">En trastienda</option>
         <option value="alquilada">Alquilada</option><option value="tintoreria">En tintorería</option>
         <option value="arreglo">En reparación</option><option value="baja">De baja</option>
-        <optgroup label="Fotos"><option value="sin_foto">Foto pendiente</option></optgroup>
+        <optgroup label="Otros"><option value="sin_foto">Foto pendiente</option><option value="en_web">En la web</option></optgroup>
       </select>
     </div>
     <div class="inv-areas" id="filtro-area" role="group" aria-label="Área"></div>
@@ -111,6 +111,10 @@
       <div class="campo">
         <p class="campo__titulo" id="alta-foto-titulo">Foto <span class="opcional">(no es obligatoria: se puede sacar después)</span></p>
         <div class="foto-elegir" id="alta-foto" data-foto-elegir role="group" aria-labelledby="alta-foto-titulo"></div>
+      </div>
+      <div class="campo">
+        <label class="regalo__check"><input type="checkbox" id="alta-web"> Mostrar en la web de clientes</label>
+        <p class="ayuda ayuda--chica">Necesita foto. Se va a ver en el catálogo de la web cuando esté listo; se puede cambiar después en cada tarjeta.</p>
       </div>
       <p class="hoja__error" id="alta-error" role="alert"></p>
     </div>

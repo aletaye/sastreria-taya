@@ -17,6 +17,7 @@ Supabase es la base de datos del back-office, con el inicio de sesión del equip
    - **Name:** `sastreria-taya`.
    - **Database password:** tocá *Generate a password* y guardala en un lugar seguro, por ejemplo el gestor de contraseñas de Google. **No me la mandes**: el back-office no la usa.
    - **Region:** *South America (São Paulo)*, la más cercana a Uruguay; las pantallas responden más rápido.
+   - Si aparece la casilla **"Automatically expose new tables"** (exponer las tablas nuevas automáticamente), dejala **desmarcada**: los permisos los da nuestro `003_revision.sql`, solo para el equipo con sesión.
    - Dejá el resto como viene y tocá **Create new project**. Tarda uno o dos minutos.
 
 ## 3. Cargar el esquema
@@ -38,6 +39,11 @@ Supabase es la base de datos del back-office, con el inicio de sesión del equip
 1. **SQL Editor** → **New query**. Pegá el contenido de `supabase/002_equipo.sql`.
 2. **Solo en el editor de Supabase**, cambiá los dos correos de ejemplo por los reales. El archivo del repositorio queda con los ejemplos, porque GitHub es público.
 3. Tocá **Run**. Abajo tiene que aparecer una tabla con 2 filas: María y Nazarena, cada una con `administracion, arreglos, atencion`.
+
+## 5b. Aplicar la revisión del esquema
+1. **SQL Editor** → **New query**. Pegá el contenido de `supabase/003_revision.sql` y tocá **Run**.
+2. Agrega los permisos para que la pantalla pueda leer y escribir (sin ellos da "permission denied"), las reglas por rol, los índices y el control de fechas en la tabla. Corre todo junto: si algo falla, no se aplica nada y me avisás el mensaje.
+3. Se ejecuta una sola vez, después de `001` y `002`.
 
 ## 6. Pasarme los dos datos para conectar "Hoy"
 En **Project Settings** → **API Keys** (o **Data API**) están:

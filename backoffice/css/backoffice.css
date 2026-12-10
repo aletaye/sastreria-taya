@@ -213,6 +213,15 @@ button, .boton, summary, .segmento { user-select: none; -webkit-user-select: non
 .fila__acciones .boton { flex: 1 1 180px; }
 .fila__pregunta { font-size: 15px; font-weight: 600; }
 .fila__cuando { font-size: 15px; color: var(--tinta-suave); }
+/* Tintorería atrasada (10/12/2026): misma letra, en rojo. */
+.cuando--atrasado, .fila__cuando .cuando--atrasado { color: var(--bordo); font-weight: 600; }
+/* Prenda que todavía no está en el local (en tintorería o con otra clienta). */
+.fuera { display: block; margin-top: 2px; font-size: 14px; color: var(--tinta-suave); }
+.fuera--atrasada { color: var(--bordo); font-weight: 600; }
+.fila__bloqueo { margin: 0; font-size: 15px; font-weight: 600; color: var(--bordo); }
+.inv-web { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 14px; cursor: pointer; }
+.inv-web input { width: 20px; height: 20px; margin: 0; accent-color: var(--esmeralda); flex-shrink: 0; }
+.inv-web:has(input:disabled) { cursor: default; color: var(--tinta-suave); }
 .fila--hecha .fila__pie p { font-size: 15px; color: var(--esmeralda); font-weight: 600; }
 
 /* ── Hojas (formularios): en el celular ocupan la pantalla ── */
