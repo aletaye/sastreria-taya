@@ -60,11 +60,13 @@
 
   // ── Formatos ──
   const pesos = new Intl.NumberFormat("es-UY", { style: "currency", currency: "UYU", maximumFractionDigits: 0 });
-  // +59899000101 → 099 000 101
-  function celularLocal(e164) {
-    const local = e164.startsWith("+598") ? "0" + e164.slice(4) : e164;
+  // El celular se guarda como 099000101 (10/12/2026) y se muestra 099 000 101.
+  function celularLocal(cel) {
+    const local = cel.startsWith("+598") ? "0" + cel.slice(4) : cel; // por si quedó alguno en el formato anterior
     return local.length === 9 ? local.replace(/(\d{3})(\d{3})(\d{3})/, "$1 $2 $3") : local;
   }
+  // WhatsApp necesita el código del país: 099000101 → 59899000101 (solo para armar el enlace).
+  const celularWhatsApp = (cel) => "598" + String(cel).replace(/\D/g, "").replace(/^(598)?0?/, "");
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const minuscula = (s) => s.charAt(0).toLowerCase() + s.slice(1);
   // ["Smoking negro", "Moño negro"] → "smoking negro y moño negro"
@@ -79,6 +81,6 @@
   window.Taya = {
     AREAS, NOMBRE_AREA, areaDeCodigo, revisarCodigo, problemaCodigo, verCodigo,
     iso, sumarDias, estaAbierto, siguienteDiaAbierto, diaLargo, diaCorto, mismaFecha, cuando, diasEntre,
-    pesos, celularLocal, esc, listaPrendas, rellenar,
+    pesos, celularLocal, celularWhatsApp, esc, listaPrendas, rellenar,
   };
 })();

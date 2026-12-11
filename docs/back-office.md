@@ -105,6 +105,13 @@ Revisado con las skills oficiales de Supabase (`supabase` y `supabase-postgres-b
 5. **Clienta:** el celular se pasa a `+598…`; se busca por celular y después por correo. Si no existe, se crea con nombre, apellido y celular.
 6. Pasos para instalarlo y probarlo: `docs/guia-supabase.md`, sección 7. Pruebas: 44 de punta a punta (firma, 2 personas por turno, reenvíos, reprogramar, cancelar, celulares) y las 76 + 48 anteriores con `004`.
 
+## Celular y confirmación por WhatsApp (11/12/2026) — `supabase/005_celular_y_confirmacion.sql`
+1. **Celular `099123456`:** 9 cifras que empiezan con `09`. Se lee igual en la base que en la pantalla (`099 123 456`). La base rechaza cualquier otro formato y normaliza lo que se escriba (`+598 99 123 456` → `099123456`). Para abrir WhatsApp la pantalla agrega `598` sin el 0 (`Taya.celularWhatsApp`).
+2. **Reservas de Cal.com con un número que no es uruguayo:** quedan en Cal.com pero no entran a la base (el registro de la función dice "celular válido"). Se anotan a mano.
+3. **Confirmación de prueba:** Cal.com confirma solo por correo. Si la clienta reservó por Cal.com **sin correo**, aparece este mensaje en "Mensajes para mandar". Si reprograma después de confirmada, vuelve a aparecer con la hora nueva. Si la prueba es el próximo día que abre, no aparece: ese día va el recordatorio. Al conectar la pantalla, registrar una segunda confirmación del mismo día actualizando la fila de `avisos` (no admite dos del mismo tipo, prueba y día).
+4. **Recordatorio de prueba:** a todas, con o sin correo (Cal.com no manda recordatorios, confirmado por Ale el 11/12/2026).
+5. Pruebas: 40 de `005` en la base (incluye el webhook con el formato nuevo y que `005` se detiene sin cambiar nada si hay un celular imposible de pasar), las 76 + 48 anteriores con `005`, y en el navegador 99 + 23 + 32 + 2 + 19 de la confirmación y el celular.
+
 ## Qué avisar cada día (vista `avisos_de_hoy`)
 | Mensaje | Cuándo aparece |
 |---|---|
@@ -112,7 +119,8 @@ Revisado con las skills oficiales de Supabase (`supabase` y `supabase-postgres-b
 | No vino a retirar | El alquiler está listo y el día de retiro ya pasó. Puede repetirse otro día |
 | Prenda lista para retirar | Los ajustes del alquiler están hechos y todavía no se avisó |
 | Recordatorio de devolución | La devolución es el próximo día que abre el local |
-| Recordatorio de prueba | La prueba es el próximo día que abre el local |
+| Confirmación de prueba | Reservó por Cal.com sin correo y todavía no se le confirmó (o reprogramó). No aparece si la prueba es el próximo día que abre |
+| Recordatorio de prueba | La prueba es el próximo día que abre el local (a todas) |
 | Gracias por elegirnos | La clienta devolvió hoy |
 
 "Próximo día que abre" quiere decir que un sábado se recuerdan las pruebas y devoluciones del lunes, y que se saltean los feriados.

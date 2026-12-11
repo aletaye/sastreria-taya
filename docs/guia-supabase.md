@@ -108,7 +108,7 @@ El secreto es una contraseña que comparten Cal.com y Supabase: con ella Supabas
 ### 7.7. Probar con una reserva de prueba
 Las reservas que ya estaban hechas antes de este paso no se pasan: solo las nuevas.
 1. Abrí el enlace de reserva del evento y reservá un turno con un nombre de prueba y un celular de prueba (por ejemplo `099 000 001`).
-2. Supabase → **Table Editor** → `pruebas`: tiene que aparecer una fila con `origen = cal_com`, `estado = agendada` y la hora del turno. En `clientas` aparece la clienta nueva con el celular `+59899000001`.
+2. Supabase → **Table Editor** → `pruebas`: tiene que aparecer una fila con `origen = cal_com`, `estado = agendada` y la hora del turno. En `clientas` aparece la clienta nueva con el celular `099000001` (desde el paso 8; antes se guardaba `+59899000001`).
 3. Reservá **el mismo turno** con otro nombre y otro celular (`099 000 002`). Tiene que aparecer una **segunda fila**, sin tocar la primera.
 4. Desde el correo de confirmación de la primera persona, **reprogramá** a otro horario. Su fila cambia de hora; la de la segunda persona queda igual.
 5. **Cancelá** la reserva de la segunda persona. Su fila pasa a `cancelada` (no se borra).
@@ -122,9 +122,20 @@ Las reservas que ya estaban hechas antes de este paso no se pasan: solo las nuev
 | Ping o reserva con `401 Firma inválida` | El secreto de Cal.com y el de Supabase no son iguales | Volvé a pegar el mismo secreto en los dos lugares (7.4 y 7.6) |
 | `401` con "Missing authorization header" o "Invalid JWT" | "Verify JWT" quedó prendido | Apagalo (7.5, punto 4) |
 | `500` "Falta configurar la función" | No está `CAL_WEBHOOK_SECRET` | Paso 7.4 |
-| `500` "La reserva no trae un celular válido" | El formulario de Cal.com no mandó el celular | Revisá que el campo de celular del evento sea obligatorio |
+| `500` "La reserva no trae un celular válido" | El formulario de Cal.com no mandó el celular, o no es un celular uruguayo (09X XXX XXX) | Revisá que el campo de celular del evento sea obligatorio. La reserva queda en Cal.com: anotala a mano en el back-office |
 | `500` "Could not find the function public.cal_reserva" | No se ejecutó `004` | Paso 7.2 |
 | `200` "ignorado: otro evento" | El aviso es de otro evento, o el nombre corto no es `pruebadevestuario` | Si es la prueba de vestuario, poné el nombre corto en el secreto `CAL_EVENTO` (7.4) |
 | La reserva aparece repetida o no aparece | — | Mandame la línea del **Logs** de la función (sin datos de la clienta) |
 
 Si Cal.com manda el mismo aviso dos veces, o llega tarde un aviso viejo, la función lo reconoce y no duplica ni pisa nada (responde "repetida").
+
+## 8. Celular como 099123456 y confirmación por WhatsApp (11/12/2026)
+1. **SQL Editor** → **New query**. Pegá el contenido de `supabase/005_celular_y_confirmacion.sql` y tocá **Run**. Se ejecuta una vez, después de `004`.
+2. **Qué cambia:**
+   - Los celulares se guardan como `099123456` (9 cifras, empiezan con `09`). Las clientas que ya estaban en `+598…` pasan solas al formato nuevo.
+   - La base no acepta otro formato (otro país, teléfono fijo, cifras de menos). Se escriba como se escriba (`099 123 456`, `+598 99 123 456`…), se guarda igual.
+   - WhatsApp necesita el código del país: la pantalla le agrega `598` solo al abrir WhatsApp.
+   - En "Mensajes para mandar" aparece **"Confirmación de prueba"** para quien reservó por Cal.com **sin correo** (Cal.com solo confirma por correo). El **recordatorio** del día anterior sigue yendo a todas, porque Cal.com no manda recordatorios.
+3. **Si aparece "Hay N clienta(s) con un celular que no es 09X XXX XXX":** no se cambió nada. Andá a **Table Editor** → `clientas`, corregí o borrá esas filas (son datos de prueba) y volvé a ejecutar `005`.
+4. La Edge Function `cal-webhook` **no cambia**: no hay que volver a publicarla.
+5. **Para probarlo:** reservá en Cal.com un turno a más de 2 días, sin correo y con el celular `+598 99 000 003`. En `clientas` queda `099000003`; en **SQL Editor**, `select * from avisos_de_hoy;` muestra una fila `confirmacion_prueba`.

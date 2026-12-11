@@ -144,7 +144,7 @@
     const texto = $("buscar-clienta").value.trim().toLowerCase();
     const digitos = texto.replace(/\D/g, "");
     const lista = datos.clientas
-      .filter((c) => !texto || nombreCompleto(c).toLowerCase().includes(texto) || (digitos.length >= 3 && ("0" + c.celular.slice(4)).includes(digitos)))
+      .filter((c) => !texto || nombreCompleto(c).toLowerCase().includes(texto) || (digitos.length >= 3 && c.celular.includes(digitos)))
       .sort((x, y) => nombreCompleto(x).localeCompare(nombreCompleto(y), "es"));
     $("lista-clientas").innerHTML = lista.map((c) => {
       const alqs = datos.alquileres.filter((a) => a.clienta === c.id).sort((x, y) => y.retiro.localeCompare(x.retiro));

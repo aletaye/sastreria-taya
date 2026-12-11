@@ -50,7 +50,9 @@
       ["c4", "Martín", "Silva"], ["c5", "Valentina", "Acosta"], ["c6", "Rosa", "Méndez"], ["c7", "Joaquín", "Da Silva"],
       ["c8", "Camila", "Núñez"], ["c9", "Ana Laura", "Cabrera"], ["c10", "Bruno", "Olivera"], ["c11", "Florencia", "Gómez"],
       ["c12", "Agustina", "Ruiz"], ["c13", "Paula", "Benítez"], ["c14", "Micaela", "Sosa"],
-    ].map(([id, nombre, apellido], i) => ({ id, nombre, apellido, celular: "+59899000" + String(101 + i), cumpleDia: null, cumpleMes: null }));
+    ].map(([id, nombre, apellido], i) => ({ id, nombre, apellido, celular: "099000" + String(101 + i), cumpleDia: null, cumpleMes: null,
+      // Casi todas dejaron correo al reservar; Paula y Micaela no (a ellas Cal.com no les confirma: se les manda WhatsApp).
+      correo: ["c13", "c14"].includes(id) ? null : "clienta" + (i + 1) + "@ejemplo.com" }));
     // Cumpleaños de prueba (día y mes), alrededor del día que se muestra: tres pruebas de hoy tienen aviso.
     const cumple = (id, n) => { const f = T.sumarDias(dia, n); Object.assign(clientas.find((c) => c.id === id), { cumpleDia: f.getDate(), cumpleMes: f.getMonth() + 1 }); };
     cumple("c5", 5);     // Valentina: cumple en 5 días
@@ -126,6 +128,8 @@
       prueba("t9", "c1", p, "10:00", "Ocasión: Fiesta de fin de año"),
       prueba("t10", "c3", p, "16:30", "Segunda prueba del vestido"),
       prueba("t11", "c4", p, "18:00", ""),
+      prueba("t12", "c13", d(6), "11:00", "Ocasión: Casamiento"),  // sin correo → "Confirmación de prueba"
+      prueba("t13", "c2", d(6), "11:00", ""),                      // con correo → Cal.com ya le confirmó
     ];
 
     const alquiler = (id, clienta, items, estado, retiro, devolucion, precio, pagos, evento, regaloDetalle, usaNombre) => ({
@@ -159,6 +163,7 @@
       { tipo: "prenda_lista", referencia: "a10", paraDia: d(-3), estado: "enviado", quien: "María", hora: "11:20", texto: "" }];
 
     const plantillas = {
+      confirmacion_prueba: { titulo: "Confirmación de prueba", texto: "Hola {nombre}, te escribe {quien}, de Sastrería Taya. Te confirmo tu prueba de vestuario {dia} a las {hora}, en calle Rivera. Si no podés venir, avisame por acá y la cambiamos." },
       recordatorio_prueba: { titulo: "Recordatorio de prueba", texto: "Hola {nombre}, ¿cómo estás? Te escribe {quien}, de Sastrería Taya. Te recuerdo que {dia} a las {hora} te esperamos para tu prueba en calle Rivera. Si no podés venir, avisame por acá y lo cambiamos." },
       prenda_lista: { titulo: "Prenda lista para retirar", texto: "Hola {nombre}, te escribe {quien}, de Sastrería Taya. Ya está todo pronto para que retires tu {prenda}, con los ajustes hechos. Tenemos agendado el retiro para {retiro}. Te esperamos de lunes a sábado, de 10 a 12 y de 16 a 19:30." },
       recordatorio_devolucion: { titulo: "Recordatorio de devolución", texto: "Hola {nombre}, ¿cómo estuvo la fiesta? Te escribe {quien}, de Sastrería Taya. Te recuerdo que {dia} es el día para devolver tu {prenda}. Cualquier cosa, escribime." },
@@ -167,6 +172,6 @@
       agradecimiento: { titulo: "Gracias por elegirnos", texto: "Hola {nombre}, te escribe {quien}, de Sastrería Taya. Gracias por elegirnos para vestirte en un gran momento. Esperamos que lo hayas disfrutado. ¡Te esperamos cuando quieras!" },
     };
 
-    return { version: 6, clientas, prendas, pruebas, alquileres, avisos, textos: {}, plantillas };
+    return { version: 7, clientas, prendas, pruebas, alquileres, avisos, textos: {}, plantillas };
   };
 })();

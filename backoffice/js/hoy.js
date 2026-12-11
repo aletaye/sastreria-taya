@@ -48,6 +48,11 @@
     for (const t of datos.pruebas) {
       if (t.estado === "agendada" && t.fecha === T.iso(PROXIMO) && !registrado("recordatorio_prueba", t.id))
         lista.push({ tipo: "recordatorio_prueba", ref: t.id, clienta: t.clienta, fecha: t.fecha, hora: t.hora });
+      // Confirmación (10/12/2026): reservó por Cal.com sin correo, así que Cal.com no le confirmó nada.
+      // Si la prueba es el próximo día que abre, alcanza con el recordatorio.
+      if (t.estado === "agendada" && t.origen === "cal_com" && !clienta(t.clienta).correo && t.fecha > HOY && t.fecha !== T.iso(PROXIMO)
+          && !registrado("confirmacion_prueba", t.id))
+        lista.push({ tipo: "confirmacion_prueba", ref: t.id, clienta: t.clienta, fecha: t.fecha, hora: t.hora });
     }
     for (const a of datos.alquileres) {
       const items = a.items.map((i) => prenda(i.prenda).nombre);
@@ -67,7 +72,7 @@
         lista.push({ tipo: "agradecimiento", ref: a.id, clienta: a.clienta, fecha: HOY, items });
     }
     // Lo más urgente primero.
-    const orden = ["devolucion_atrasada", "retiro_atrasado", "prenda_lista", "recordatorio_devolucion", "recordatorio_prueba", "agradecimiento"];
+    const orden = ["devolucion_atrasada", "retiro_atrasado", "prenda_lista", "recordatorio_devolucion", "confirmacion_prueba", "recordatorio_prueba", "agradecimiento"];
     lista.sort((a, b) => orden.indexOf(a.tipo) - orden.indexOf(b.tipo));
     return lista.map((v) => Object.assign(v, { clave: v.tipo + ":" + v.ref }));
   }
@@ -83,11 +88,12 @@
   }
   const textoDe = (v) => datos.textos[v.clave] ?? textoBase(v);
   const enlaceWhatsApp = (v, texto) =>
-    "https://wa.me/" + (MODO_PRUEBA ? "" : clienta(v.clienta).celular.replace(/\D/g, "")) + "?text=" + encodeURIComponent(texto);
+    "https://wa.me/" + (MODO_PRUEBA ? "" : T.celularWhatsApp(clienta(v.clienta).celular)) + "?text=" + encodeURIComponent(texto);
 
   function detalle(v) {
     const f = fecha(v.fecha);
     if (v.tipo === "recordatorio_prueba") return "Prueba " + T.cuando(f, DIA) + " a las " + v.hora;
+    if (v.tipo === "confirmacion_prueba") return "Reservó por Cal.com sin correo · prueba " + T.cuando(f, DIA) + " a las " + v.hora;
     if (v.tipo === "prenda_lista") return "Retira " + T.cuando(f, DIA) + " · " + v.items.join(", ");
     if (v.tipo === "recordatorio_devolucion") return "Devuelve " + T.cuando(f, DIA) + " · " + v.items.join(", ");
     if (v.tipo === "agradecimiento") return "Devolvió hoy · " + v.items.join(", ");
@@ -256,9 +262,10 @@
   // ── Anotar una prueba en el local ──
   function normalizarCelular(texto) {
     let n = String(texto).replace(/\D/g, "");
-    if (n.startsWith("598")) n = n.slice(3);
+    if (n.startsWith("00598")) n = n.slice(5);
+    else if (n.startsWith("598") && n.length >= 11) n = n.slice(3);
     if (n.startsWith("0")) n = n.slice(1);
-    return /^9\d{7}$/.test(n) ? "+598" + n : null; // celulares de Uruguay: 09X XXX XXX
+    return /^9\d{7}$/.test(n) ? "0" + n : null; // celulares de Uruguay, se guardan como 099123456 (igual que la base, 005)
   }
   const dlgPrueba = $("dlg-prueba");
   document.addEventListener("click", (e) => {

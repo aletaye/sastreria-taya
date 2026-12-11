@@ -124,6 +124,7 @@ button, .boton, summary, .segmento { user-select: none; -webkit-user-select: non
 
 .etiqueta { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; }
 .etiqueta--recordatorio_prueba { border: 1px solid var(--esmeralda); color: var(--esmeralda); }
+.etiqueta--confirmacion_prueba { background: var(--esmeralda); color: var(--crema-claro); }
 .etiqueta--prenda_lista { background: var(--menta); }
 .etiqueta--recordatorio_devolucion { background: var(--mostaza); }
 .etiqueta--devolucion_atrasada { background: var(--bordo); color: var(--crema-claro); }
