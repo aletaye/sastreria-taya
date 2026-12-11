@@ -341,12 +341,18 @@ html.ocupado, html.ocupado * { cursor: progress; }
 .creditos summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
 .creditos ul { display: grid; gap: 4px; margin: 8px 0 0; padding-left: 18px; overflow-wrap: anywhere; }
 
-/* Aviso flotante abajo */
+/* Aviso flotante abajo: queda a la vista hasta que lo tocan (11/12/2026), para leerlo con calma aunque estén atendiendo. */
 .flotante { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 20;
-  width: max-content; max-width: calc(100% - 32px); padding: 12px 16px; border-radius: 10px;
+  display: flex; align-items: center; gap: 8px;
+  width: max-content; max-width: calc(100% - 32px); padding: 4px 4px 4px 16px; border-radius: 10px;
   background: var(--tinta); color: var(--crema-claro); font-size: 15px; box-shadow: 0 8px 24px rgb(30 27 28 / 0.25);
-  opacity: 0; translate: -50% 12px; pointer-events: none; transition: opacity 200ms var(--ease-out), translate 200ms var(--ease-out); }
-.flotante.visible { opacity: 1; translate: -50% 0; }
+  cursor: pointer; opacity: 0; visibility: hidden; translate: -50% 12px; pointer-events: none;
+  transition: opacity 200ms var(--ease-out), translate 200ms var(--ease-out), visibility 0s linear 200ms; }
+.flotante.visible { opacity: 1; visibility: visible; translate: -50% 0; pointer-events: auto; transition-delay: 0s; }
+.flotante__texto { padding-block: 8px; }
+.flotante__cerrar { flex-shrink: 0; width: 48px; height: 48px; border: 0; border-radius: 8px; background: none;
+  color: var(--crema-claro); font-size: 26px; line-height: 1; cursor: pointer; }
+.flotante__cerrar:focus-visible { outline-color: var(--crema-claro); }
 
 @media (hover: hover) and (pointer: fine) {
   .lugar--libre button:hover { color: var(--tinta); }

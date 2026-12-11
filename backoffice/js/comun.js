@@ -135,14 +135,17 @@
   const NOMBRE_ESTADO = { disponible: "Disponible", en_trastienda: "En trastienda", alquilada: "Alquilada", tintoreria: "En tintorería", arreglo: "En reparación", baja: "De baja" };
 
   // ── Pantalla ──
-  let temporizador = 0;
+  // Aviso flotante: queda a la vista hasta que lo tocan (en cualquier parte del aviso o en la ×), para que se pueda
+  // leer con calma aunque estén atendiendo a varias personas. Un aviso nuevo reemplaza al anterior. 11/12/2026.
   function avisar(texto) {
     const f = $("flotante");
-    f.textContent = texto;
+    f.innerHTML = `<span class="flotante__texto">${T.esc(texto)}</span><button type="button" class="flotante__cerrar" aria-label="Cerrar aviso">&times;</button>`;
     f.classList.add("visible");
-    clearTimeout(temporizador);
-    temporizador = setTimeout(() => f.classList.remove("visible"), 3500);
   }
+  document.addEventListener("click", (e) => {
+    const f = e.target.closest("#flotante");
+    if (f) f.classList.remove("visible");
+  });
   const textoSinFoto = (clase) => (clase === "mini" ? "Sin foto" : "Foto pendiente");
   // Las listas usan la miniatura; la ficha de la prenda, la foto grande.
   const fotoHtml = (p, clase) => (p.foto || p.vista)
