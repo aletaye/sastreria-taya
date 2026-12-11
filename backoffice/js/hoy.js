@@ -637,7 +637,15 @@ window.TayaDatos.listo.then(function () {
     }
     return "";
   }
-  const lineasPrendas = (a, conAjustes, conBotones) => a.items.map((it) => {
+  // En la Trastienda, cada prenda dice si ya está pronta: el alquiler entero espera ahí hasta terminar todos los ajustes
+  // (por ejemplo, si se agregó una prenda con ajuste a un alquiler que ya estaba en Retiros). 11/12/2026.
+  const notaTrastienda = (a, it, i) => {
+    const numero = a.items.length > 1 ? `Prenda ${i + 1}/${a.items.length} · ` : "";
+    const pronta = !it.arreglos || it.hechos;
+    const texto = !it.arreglos ? "Pronta, sin ajustes" : it.hechos ? "Ajustes hechos" : "Ajustes sin terminar";
+    return `<span class="nota-prenda nota-prenda--${pronta ? "pronta" : "falta"}">${numero}${texto}</span>`;
+  };
+  const lineasPrendas = (a, conAjustes, conBotones, enTrastienda) => a.items.map((it, i) => {
     const p = prenda(it.prenda);
     let ajuste = "";
     if (conAjustes && it.arreglos) {
@@ -645,7 +653,8 @@ window.TayaDatos.listo.then(function () {
       if (conBotones) ajuste += `<button type="button" class="boton boton--borde boton--chico" data-ajuste="${it.prenda}" aria-pressed="${it.hechos}">${it.hechos ? "Ajuste hecho" : "Marcar ajuste hecho"}</button>`;
     }
     const etiqueta = conBotones ? `<button type="button" class="boton boton--texto boton--chico" data-etiqueta="${a.id}|${it.prenda}">Imprimir etiqueta</button>` : "";
-    return `<li class="linea-prenda">${fotoHtml(p, "mini")}<div><span class="codigo">${T.verCodigo(p.codigo)}</span> ${esc(p.nombre)}${fueraHtml(a, p)}${ajuste}${etiqueta}</div></li>`;
+    const nota = enTrastienda ? notaTrastienda(a, it, i) : "";
+    return `<li class="linea-prenda">${fotoHtml(p, "mini")}<div><span class="codigo">${T.verCodigo(p.codigo)}</span> ${esc(p.nombre)}${nota}${fueraHtml(a, p)}${ajuste}${etiqueta}</div></li>`;
   }).join("");
 
   // Cabecera de cada fila: la clienta (o el adulto responsable) y, si la usa otra persona, quién.
@@ -762,7 +771,7 @@ window.TayaDatos.listo.then(function () {
         : a.retiro === HOY ? '<span class="alerta alerta--fuerte">Urgente: retira hoy</span>' : "";
       return `<li class="fila" data-id="${a.id}">${cabezaFila(c, urgencia, a)}
         <p class="fila__cuando">Retira ${esc(T.cuando(fecha(a.retiro), DIA))}${a.evento ? " · " + esc(a.evento) : ""}</p>
-        <ul class="fila__prendas" role="list">${lineasPrendas(a, true, true)}</ul>
+        <ul class="fila__prendas" role="list">${lineasPrendas(a, true, true, true)}</ul>
         ${regaloHtml(a)}
         <div class="fila__pie">${botonAgregar(a)}</div></li>`;
     }).join("") : '<li class="vacio">No hay prendas con ajustes pendientes.</li>';
