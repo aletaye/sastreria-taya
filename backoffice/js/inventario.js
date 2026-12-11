@@ -1,16 +1,15 @@
-/* Sastrería Taya — pantalla "Inventario" (prototipo con datos de prueba).
-   Lista de prendas (con filtro por área y estado) y de clientas, y alta de prendas con el código de la grifa.
-   El alta imita la función alta_prenda de supabase/001_esquema.sql. */
-(function () {
+/* Sastrería Taya — pantalla "Inventario", conectada a Supabase (11/12/2026).
+   Lista de prendas (con filtro por área y estado) y de clientas, y alta de prendas con el código de la grifa
+   (función alta_prenda de la base; la foto se sube a Storage). */
+window.TayaDatos.listo.then(function () {
   "use strict";
   const T = window.Taya;
   const D = window.TayaDatos;
   const $ = (id) => document.getElementById(id);
   const esc = T.esc;
-  const { datos, guardar, clienta, prendaPorCodigo, nombreCompleto, compromisos, fecha, DIA, NOMBRE_ESTADO, avisar, fotoHtml,
+  const B = D.base;
+  const { datos, accion, clienta, prendaPorCodigo, nombreCompleto, compromisos, fecha, DIA, NOMBRE_ESTADO, avisar, fotoHtml,
     tintoreriaAtrasada, textoTintoreria } = D;
-
-  $("reiniciar").addEventListener("click", D.reiniciar);
 
   // ── Prendas vs. clientas (la elección queda en la dirección: #prendas o #clientas) ──
   function mostrarVista() {
@@ -79,9 +78,9 @@
     if (!c) return;
     const p = D.prenda(c.dataset.web);
     if (!p.foto) { c.checked = false; return avisar("Para mostrarla en la web necesita foto."); }
-    p.web = c.checked;
-    guardar();
-    avisar(T.verCodigo(p.codigo) + (p.web ? " se va a mostrar en la web de clientes." : " ya no se muestra en la web."));
+    const web = c.checked;
+    accion(() => B.actualizar("prendas", p.id, { publicacion: web ? "publicada" : "sin_publicar" }),
+      T.verCodigo(p.codigo) + (web ? " se va a mostrar en la web de clientes." : " ya no se muestra en la web."));
   });
   $("buscar-prenda").addEventListener("input", pintarPrendas);
   $("filtro-estado").addEventListener("change", pintarPrendas);
@@ -128,14 +127,19 @@
     if (!nombre) return mal("Escribí el nombre de la prenda.", "alta-nombre");
     if ($("alta-web").checked && !D.fotoDe($("alta-foto"))) return mal("Para mostrarla en la web necesita foto: sacala o desmarcá la casilla.", "alta-web");
     const areaAlta = $("alta-area").value;
-    datos.prendas.push({ id: "p" + Date.now().toString(36), codigo: r.codigo, nombre, area: areaAlta,
-      generico: areaAlta === "accesorio" && $("alta-generico").checked,
-      foto: D.fotoDe($("alta-foto")), web: $("alta-web").checked, codigoViejo: null, estado: "disponible", disponibleDesde: null });
-    if (!guardar()) avisar("No hay más lugar en este navegador para fotos de prueba: la prenda se ve, pero se pierde al recargar.");
-    dlg.close();
-    area = ""; $("buscar-prenda").value = T.verCodigo(r.codigo); $("filtro-estado").value = "";
-    pintarPrendas();
-    avisar("Dada de alta: " + T.verCodigo(r.codigo) + " · " + nombre + ".");
+    const foto = D.fotoDe($("alta-foto"));
+    const web = $("alta-web").checked;
+    accion(async () => {
+      const foto_url = foto ? await B.subirFoto(r.codigo, foto) : null;
+      const id = await B.rpc("alta_prenda", { p_codigo: r.codigo, p_nombre: nombre, p_area: areaAlta, p_foto_url: foto_url,
+        p_estado: "disponible", p_generico: areaAlta === "accesorio" && $("alta-generico").checked });
+      if (web) await B.actualizar("prendas", id, { publicacion: "publicada" });
+    }, () => {
+      dlg.close();
+      area = ""; $("buscar-prenda").value = T.verCodigo(r.codigo); $("filtro-estado").value = "";
+      pintarPrendas();
+      return "Dada de alta: " + T.verCodigo(r.codigo) + " · " + nombre + ".";
+    }, (msg) => { $("alta-error").textContent = msg; });
   });
 
   // ══════════════ Clientas ══════════════
@@ -166,7 +170,8 @@
   $("lista-creditos").innerHTML = (window.CREDITOS_FOTOS || []).map(([codigo, titulo, autor, licencia, fuente]) =>
     `<li><span class="codigo">${T.verCodigo(codigo)}</span> «${esc(titulo)}», ${esc(autor)}, ${esc(licencia)} · <a href="${esc(fuente)}" target="_blank" rel="noopener">fuente</a></li>`).join("");
 
+  D.pantalla.pintar = () => { pintarPrendas(); pintarClientas(); };
   pintarPrendas();
   pintarClientas();
   mostrarVista();
-})();
+});

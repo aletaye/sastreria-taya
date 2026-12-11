@@ -112,6 +112,30 @@ Revisado con las skills oficiales de Supabase (`supabase` y `supabase-postgres-b
 4. **Recordatorio de prueba:** a todas, con o sin correo (Cal.com no manda recordatorios, confirmado por Ale el 11/12/2026).
 5. Pruebas: 40 de `005` en la base (incluye el webhook con el formato nuevo y que `005` se detiene sin cambiar nada si hay un celular imposible de pasar), las 76 + 48 anteriores con `005`, y en el navegador 99 + 23 + 32 + 2 + 19 de la confirmación y el celular.
 
+## Conexión con Supabase (11/12/2026) — `supabase/006_conexion.sql`, `backoffice/js/base.js`, `backoffice/entrar.html`
+1. **Inicio de sesión:** `entrar.html` (correo y contraseña de Supabase Auth). Sin sesión, "Hoy" e "Inventario" mandan ahí y después vuelven. Arriba se ve quién entró y "Salir". El nombre del perfil firma los mensajes (ya no está el selector "Te llamás"). Una cuenta sin ficha en `perfiles` ve "Tu usuaria no está habilitada" y la base no le da datos.
+2. **Lectura:** `base.js` lee las tablas y arma los datos con la misma forma que el prototipo. Los mensajes del día salen de la vista `avisos_de_hoy` (las reglas están en un solo lugar). Las pruebas se leen desde 60 días atrás; los mensajes registrados, los de hoy.
+3. **Escritura:** cada botón llama a su función de la base y después se vuelve a leer todo. Si la base dice que no (por ejemplo, "La prenda 1 000 006 ya está alquilada en esas fechas"), se muestra su mensaje; con una hoja abierta, dentro de la hoja. La pantalla sigue controlando antes, para avisar rápido.
+   | Botón | Función |
+|---|---|
+   | Vino / No vino | `update pruebas` |
+| Anotar prueba | `anotar_prueba` |
+| Guardar alquiler / Agregar al alquiler | `crear_alquiler` / `agregar_prendas` |
+   | Marcar ajuste hecho | `marcar_ajuste` |
+| Cobré y entregué / Entregar sin cobrar / Deshacer | `entregar_alquiler` / `deshacer_entrega` |
+   | Retira hoy / Volver a esa fecha | `adelantar_retiro` / `volver_retiro` (columna `retiro_agendado`) |
+   | Recibida / Deshacer | `registrar_devolucion` (guarda `destino_devolucion`) / `deshacer_devolucion` |
+   | Volvió / Deshacer | `volver_de_tintoreria` (guarda `volvio_en`) / `deshacer_volvio` |
+   | Sí, mandado / No mandar / Deshacer | `registrar_aviso` / `deshacer_aviso` |
+   | Regalo o cortesía | `update alquileres` |
+| Alta de prenda / En la web / Foto | `alta_prenda` / `update prendas` |
+4. **Los "Deshacer"** solo valen para lo de hoy. Los que borran filas (cobro, mensaje) corren como `security definer` y controlan que quien llama atienda a las clientas.
+5. **Fotos:** se suben a Storage (carpeta `prendas`, pública para leer) en dos tamaños: `<código>/<fecha>.jpg` (lado mayor 1600 px, para el catálogo) y `-mini.jpg` (600 px, para las listas). `foto_url` guarda la grande.
+6. **Modo demostración** (`configuracion.modo_demo`, prendido): "Cargar demostración para hoy" (solo administración) borra todo y carga los datos de `datos-prueba.js` con fechas alrededor de ese día (`cargar_demo`). WhatsApp se abre sin número. Se apaga al abrir con datos reales.
+7. **Dos personas a la vez:** al volver a la pestaña (o cada 2 minutos, si no está escribiendo) se vuelve a leer.
+8. **Textos de mensajes editados:** quedan en ese navegador hasta mandarlos (no van a la base).
+9. Pruebas (11/12/2026): 51 controles de punta a punta en Chrome sobre una copia local de la base con 001 a 006 y sus reglas de acceso (entrar, cargar la demostración, cada botón de Hoy, errores de la base en la hoja, Inventario, Salir, cuenta sin perfil), más las 76 y 48 de la base con 006. Las pruebas en la plataforma real las hacen Ale, María y Nazarena.
+
 ## Qué avisar cada día (vista `avisos_de_hoy`)
 | Mensaje | Cuándo aparece |
 |---|---|
@@ -146,7 +170,7 @@ En modo prueba WhatsApp se abre **sin número**, para no escribirle por error a 
 1. Mostrarles el prototipo a María y Nazarena y ajustar los textos de los mensajes.
 2. Crear el proyecto de Supabase (plan gratis), ejecutar el esquema y crear sus usuarias.
 2b. Dar de alta al equipo con `supabase/002_equipo.sql` y aplicar `supabase/003_revision.sql` (guía: `docs/guia-supabase.md`). **Hecho el 10/12/2026**, salvo Nazarena (falta su correo).
-3. Conectar "Hoy" a la base: inicio de sesión y lectura y escritura de datos.
+3. Conectar "Hoy" a la base: inicio de sesión y lectura y escritura de datos. **Hecho el 11/12/2026** (`006`, `base.js`, `entrar.html`); falta que Ale ejecute `006` y lo pruebe (guía, sección 9).
 4. Pasar las reservas de Cal.com a la tabla `pruebas` con un webhook. **Preparado el 10/12/2026** (`004` y la función `cal-webhook`); falta instalarlo con la guía (sección 7) y confirmar si el plan gratis de Cal.com tiene webhooks.
 5. Pantallas siguientes: Ficha de prenda y Agenda de otros días (ver el mapa).
 

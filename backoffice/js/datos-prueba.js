@@ -7,7 +7,8 @@
    Fotos: las de la web (img/catalogo, ilustrativas de Canva) y fotos con licencia libre (img/prueba),
    con su crédito en CREDITOS. Algunas prendas no tienen foto a propósito ("Foto pendiente").
    Las fechas se arman alrededor del día que muestra la pantalla, así siempre hay movimiento.
-   Cuando exista Supabase, este archivo se reemplaza por las consultas a la base. */
+   Desde el 11/12/2026 se usan para la DEMOSTRACIÓN sobre la base: "Cargar demostración para hoy" los manda a
+   cargar_demo() (supabase/006_conexion.sql; base.js los convierte). Se borran cuando María y Nazarena den el OK. */
 (function () {
   "use strict";
   const T = window.Taya;

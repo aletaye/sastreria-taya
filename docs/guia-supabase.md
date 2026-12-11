@@ -139,3 +139,46 @@ Si Cal.com manda el mismo aviso dos veces, o llega tarde un aviso viejo, la func
 3. **Si aparece "Hay N clienta(s) con un celular que no es 09X XXX XXX":** no se cambió nada. Andá a **Table Editor** → `clientas`, corregí o borrá esas filas (son datos de prueba) y volvé a ejecutar `005`.
 4. La Edge Function `cal-webhook` **no cambia**: no hay que volver a publicarla.
 5. **Para probarlo:** reservá en Cal.com un turno a más de 2 días, sin correo y con el celular `+598 99 000 003`. En `clientas` queda `099000003`; en **SQL Editor**, `select * from avisos_de_hoy;` muestra una fila `confirmacion_prueba`.
+
+## 9. Conectar "Hoy" e "Inventario" a la base (11/12/2026)
+Desde ahora las pantallas del back-office trabajan sobre Supabase: piden iniciar sesión, leen y guardan en la base y suben las fotos de las prendas a Supabase Storage.
+
+**Costo:** sigue siendo gratis. Storage del plan gratis: 1 GB, alcanza para unas 2500 prendas con sus dos fotos.
+
+### 9.1. Preparar la base (una vez)
+1. **SQL Editor** → **New query**. Pegá el contenido de `supabase/006_conexion.sql` y tocá **Run**. Se ejecuta una vez, después de `005`.
+2. **Qué agrega:**
+   - los "Deshacer" de la pantalla (entregar, recibir, "Volvió", mensajes), "Retira hoy" y "Volver a esa fecha";
+   - la carpeta de fotos `prendas` en **Storage** (pública para leer, porque la web va a mostrar esas fotos; solo el equipo puede subir o borrar);
+   - el **modo demostración** y la carga de los datos de demostración.
+3. Revisá en **Storage** que aparezca la carpeta `prendas`.
+
+### 9.2. Tu usuaria para probar
+Para entrar al back-office hace falta una usuaria en **Authentication** y su ficha en el equipo.
+1. **Authentication** → **Users** → **Add user** → **Create new user**: tu correo y una contraseña. Marcá **Auto Confirm User**.
+2. **SQL Editor** → **New query**, pegá esto, **cambiá el correo y el nombre solo en el editor** y tocá **Run**:
+   ```sql
+   insert into public.perfiles (id, nombre)
+   select id, 'Ale' from auth.users where email = 'tu-correo@ejemplo.com'
+   on conflict (id) do update set nombre = excluded.nombre, activo = true;
+   insert into public.perfil_roles (perfil_id, rol)
+   select id, r from auth.users, unnest(array['administracion', 'atencion', 'arreglos']) r where email = 'tu-correo@ejemplo.com'
+   on conflict do nothing;
+   ```
+3. El nombre es el que firma los mensajes ("Te escribe Ale, de Sastrería Taya"). Para la demostración con María y Nazarena, cada una entra con su usuaria.
+4. **Contraseña olvidada:** **Authentication** → **Users** → la usuaria → **Reset password** (o borrarla y crearla de nuevo).
+
+### 9.3. Entrar y cargar la demostración
+1. Abrí `https://aletaye.github.io/sastreria-taya/backoffice/entrar.html` y entrá con tu correo y contraseña.
+2. Arriba aparece **Modo demostración** y el botón **Cargar demostración para hoy** (solo para administración).
+3. Tocalo: **se borra todo** (clientas, prendas, pruebas, alquileres, mensajes, también las reservas de prueba que llegaron de Cal.com) y se cargan los datos de demostración, con fechas alrededor de hoy. Se puede repetir antes de cada sesión de entrenamiento.
+4. Mientras esté en modo demostración, **WhatsApp se abre sin número**: nunca se le escribe a nadie por error.
+5. Las reservas nuevas de Cal.com siguen llegando solas y aparecen en "Hoy" junto con las de la demostración.
+
+### 9.4. Qué probar
+Todo lo del prototipo, ahora sobre la base: mensajes (mandado, no mandar, deshacer), pruebas (vino, no vino, eligió prenda, anotar), alquiler (con prenda existente y con alta nueva con foto), trastienda (ajuste hecho), retiros (entregar, cobrar, retira hoy, deshacer), devoluciones, tintorería, buscar prenda, inventario (alta, foto, "En la web"). Con dos personas a la vez: lo que hace una aparece en la pantalla de la otra al volver a la pestaña (o en 2 minutos).
+
+**Si algo da error:** el mensaje que aparece abajo viene de la base y dice qué pasó. Si no se entiende, mandame una captura (sin contraseñas).
+
+### 9.5. Al abrir con datos reales (más adelante)
+Cuando María y Nazarena den el OK: borrar los datos de demostración y apagar el modo demostración (WhatsApp empieza a abrirse con el número de la clienta). Lo hacemos juntos con un script; no lo hagas antes.

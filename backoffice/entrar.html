@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entrar · Sastrería Taya</title>
+<meta name="description" content="Back-office de Sastrería Taya: inicio de sesión del equipo.">
+<meta name="theme-color" content="#fbf8f2">
+<!-- Back-office: nunca debe aparecer en buscadores. -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../img/marca/logo-taya.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=DM+Serif+Display&display=swap">
+<!-- Inicio de sesión del equipo (11/12/2026). Las usuarias se crean en Supabase → Authentication (ver docs/guia-supabase.md).
+     El registro de cuentas nuevas está apagado: solo entra quien dio de alta Ale. -->
+<link rel="stylesheet" href="css/backoffice.css">
+</head>
+<body>
+
+<main class="caja entrar">
+  <form class="bloque entrar__form" id="form-entrar" novalidate>
+    <img class="entrar__logo" src="../img/marca/logo-taya.png" width="98" height="98" alt="Sastrería Taya">
+    <h1>Back-office</h1>
+    <p class="ayuda">Entrá con tu correo y tu contraseña.</p>
+    <div class="campo">
+      <label for="correo">Correo</label>
+      <input id="correo" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" required>
+    </div>
+    <div class="campo">
+      <label for="clave">Contraseña</label>
+      <input id="clave" type="password" autocomplete="current-password" required>
+    </div>
+    <p class="hoja__error" id="entrar-error" role="alert"></p>
+    <button class="boton boton--oscuro boton--ancho" type="submit" id="entrar-boton">Entrar</button>
+    <p class="ayuda ayuda--chica">¿Te olvidaste la contraseña? Pedile a Ale que te ponga una nueva.</p>
+  </form>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js"></script>
+<script src="js/entrar.js"></script>
+</body>
+</html>

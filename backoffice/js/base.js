@@ -1,0 +1,156 @@
+/* Sastrería Taya — back-office: conexión con Supabase (11/12/2026).
+   · Inicio de sesión: sin sesión, manda a entrar.html. La clave publicable es pública a propósito (va en la página):
+     lo que protege los datos son las reglas de la base (RLS) y el inicio de sesión. Nunca poner acá la clave secreta.
+   · recargar(): lee las tablas y arma los datos con la misma forma que usaba el prototipo, así las pantallas
+     siguen igual. Las acciones llaman a las funciones de la base (supabase/001 a 006) y después se vuelve a leer.
+   · Datos de demostración: aDemo() convierte los datos del prototipo (datos-prueba.js) para cargar_demo(). */
+(function () {
+  "use strict";
+  const T = window.Taya;
+
+  const URL_SUPABASE = "https://conbiihwunqawrwuwunw.supabase.co";
+  const CLAVE_PUBLICABLE = "sb_publishable_wP2HzcaD2BSsm2zxL-iaqw_BK7pFBAV";
+  const sb = window.supabase.createClient(URL_SUPABASE, CLAVE_PUBLICABLE);
+  const CARPETA_FOTOS = "prendas";
+
+  // ── Fechas y horas en Uruguay (la base guarda los momentos en UTC) ──
+  const formato = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Montevideo", year: "numeric", month: "2-digit",
+    day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  function enUruguay(momento) {
+    const o = {};
+    for (const p of formato.formatToParts(new Date(momento))) o[p.type] = p.value;
+    return { fecha: o.year + "-" + o.month + "-" + o.day, hora: o.hour + ":" + o.minute };
+  }
+  const hoyReal = () => enUruguay(Date.now()).fecha;
+  // Uruguay no tiene horario de verano desde 2015: siempre UTC−3.
+  const momento = (fecha, hora) => fecha + "T" + hora + ":00-03:00";
+
+  // Los datos que usan las pantallas (se reemplazan en cada recargar, el objeto es siempre el mismo).
+  const datos = { clientas: [], prendas: [], pruebas: [], alquileres: [], avisos: [], avisosDeHoy: [], plantillas: {},
+    textos: {}, yo: null, modoDemo: true, esAdmin: false };
+
+  const fallo = (error) => {
+    const m = error && (error.message || String(error));
+    if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return new Error("No hay conexión con la base. Revisá internet y probá de nuevo.");
+    if (/JWT|not authenticated|401/i.test(m)) { location.replace(paginaEntrar()); }
+    return new Error(m || "Algo salió mal. Probá de nuevo.");
+  };
+  async function leer(tabla, filtro) {
+    let q = sb.from(tabla).select("*");
+    if (filtro) q = filtro(q);
+    const { data, error } = await q;
+    if (error) throw fallo(error);
+    return data;
+  }
+  async function rpc(funcion, args) {
+    const { data, error } = await sb.rpc(funcion, args || {});
+    if (error) throw fallo(error);
+    return data;
+  }
+  async function actualizar(tabla, id, cambios) {
+    const { error } = await sb.from(tabla).update(cambios).eq("id", id);
+    if (error) throw fallo(error);
+  }
+
+  // ── Fotos: dos tamaños en Storage. foto_url guarda la grande; la miniatura tiene el mismo nombre con "-mini". ──
+  async function subirFoto(codigo, foto) {
+    const base = codigo + "/" + Date.now().toString(36);
+    for (const [nombre, blob] of [[base + ".jpg", foto.grande], [base + "-mini.jpg", foto.mini]]) {
+      const { error } = await sb.storage.from(CARPETA_FOTOS).upload(nombre, blob, { contentType: "image/jpeg", upsert: false });
+      if (error) throw fallo(error);
+    }
+    return sb.storage.from(CARPETA_FOTOS).getPublicUrl(base + ".jpg").data.publicUrl;
+  }
+  const miniDe = (url) => (url && /\/storage\/v1\/object\/public\/prendas\/.+\.jpg$/.test(url) ? url.replace(/\.jpg$/, "-mini.jpg") : url);
+
+  // ── Leer todo y armarlo como lo usan las pantallas ──
+  async function recargar() {
+    const hoy = hoyReal();
+    const hace60 = T.iso(T.sumarDias(new Date(hoy + "T00:00:00"), -60));
+    const [clientas, prendas, pruebas, alquileres, items, pagos, avisos, avisosDeHoy, plantillas, perfiles, roles, config] = await Promise.all([
+      leer("clientas"), leer("prendas"),
+      leer("pruebas", (q) => q.gte("inicio", hace60 + "T00:00:00-03:00")),
+      leer("alquileres"), leer("alquiler_prendas"), leer("pagos"),
+      leer("avisos", (q) => q.eq("para_dia", hoy)),
+      leer("avisos_de_hoy"), leer("plantillas"), leer("perfiles"), leer("perfil_roles"), leer("configuracion"),
+    ]);
+    const nombreDe = Object.fromEntries(perfiles.map((p) => [p.id, p.nombre]));
+
+    datos.yo = perfiles.find((p) => p.id === datos.usuaria) || null;
+    datos.esAdmin = roles.some((r) => r.perfil_id === datos.usuaria && r.rol === "administracion");
+    datos.modoDemo = config[0] ? config[0].modo_demo !== false : true;
+    datos.plantillas = Object.fromEntries(plantillas.map((p) => [p.tipo, { titulo: p.titulo, texto: p.texto }]));
+
+    datos.clientas = clientas.map((c) => ({ id: c.id, nombre: c.nombre, apellido: c.apellido, celular: c.celular, correo: c.correo,
+      cumpleDia: c.cumple_dia, cumpleMes: c.cumple_mes }));
+    datos.prendas = prendas.map((p) => ({ id: p.id, codigo: p.codigo, nombre: p.nombre, area: p.area, codigoViejo: p.codigo_viejo,
+      foto: miniDe(p.foto_url), fotoGrande: p.foto_url, generico: p.generico, estado: p.estado, disponibleDesde: p.disponible_desde,
+      web: p.publicacion === "publicada", tipo: p.tipo, talle: p.talle, color: p.color, descripcion: p.descripcion,
+      volvioHoy: p.volvio_en && enUruguay(p.volvio_en).fecha === hoy && p.estado !== "tintoreria" ? enUruguay(p.volvio_en).hora : null }));
+    datos.pruebas = pruebas.map((t) => ({ id: t.id, clienta: t.clienta_id, ...enUruguay(t.inicio), estado: t.estado, origen: t.origen, notas: t.notas || "" }));
+    datos.alquileres = alquileres.map((a) => {
+      const suyos = pagos.filter((p) => p.alquiler_id === a.id);
+      const x = { id: a.id, clienta: a.clienta_id, prueba: a.prueba_id, estado: a.estado, retiro: a.fecha_retiro, devolucion: a.fecha_devolucion,
+        precio: a.precio, evento: a.tipo_evento, usaNombre: a.usa_nombre || "", regalo: a.regalo, regaloDetalle: a.regalo_detalle || "",
+        retiroAgendado: a.retiro_agendado || null, creado: a.creado_en,
+        items: items.filter((i) => i.alquiler_id === a.id).map((i) => ({ prenda: i.prenda_id, arreglos: i.arreglos || "", hechos: i.arreglos_hechos })),
+        pagos: suyos.map((p) => ({ monto: p.monto, tipo: p.tipo, medio: p.medio, fecha: p.fecha })) };
+      if (a.estado === "retirado" && a.retirado_en && enUruguay(a.retirado_en).fecha === hoy)
+        x.retiradoHoy = { hora: enUruguay(a.retirado_en).hora, cobro: suyos.filter((p) => p.tipo === "saldo" && p.fecha === hoy).reduce((s, p) => s + p.monto, 0) };
+      if (a.estado === "devuelto" && a.devuelto_en && enUruguay(a.devuelto_en).fecha === hoy)
+        x.devueltoHoy = { hora: enUruguay(a.devuelto_en).hora, destino: a.destino_devolucion || "disponible" };
+      return x;
+    });
+    // El orden de los ítems: como se cargaron (para "Prenda 2 de 3" en las etiquetas).
+    datos.avisos = avisos.map((v) => ({ id: v.id, tipo: v.tipo, referencia: v.referencia, clienta: v.clienta_id, paraDia: v.para_dia,
+      estado: v.estado, texto: v.texto, quien: nombreDe[v.enviado_por] || "alguien del equipo", hora: enUruguay(v.enviado_en).hora }));
+    datos.avisosDeHoy = avisosDeHoy.map((v) => ({ tipo: v.tipo, ref: v.referencia, clienta: v.clienta_id, fecha: v.fecha, hora: v.hora || "" }));
+    return datos;
+  }
+
+  // ── Sesión ──
+  const paginaEntrar = () => "entrar.html?volver=" + encodeURIComponent((location.pathname.split("/").pop() || "hoy.html") + location.hash);
+  async function iniciar() {
+    const { data } = await sb.auth.getSession();
+    if (!data.session) { location.replace(paginaEntrar()); return new Promise(() => {}); }
+    datos.usuaria = data.session.user.id;
+    datos.correo = data.session.user.email;
+    await recargar();
+    if (!datos.yo) {
+      document.body.innerHTML = '<main class="caja" style="padding:2rem 1rem"><h1>Tu usuaria no está habilitada</h1>'
+        + "<p>Iniciaste sesión, pero no estás en el equipo del back-office. Pedile a Ale que te agregue (supabase/002_equipo.sql).</p>"
+        + '<p><a href="entrar.html" id="otra">Entrar con otra cuenta</a></p></main>';
+      document.getElementById("otra").addEventListener("click", async (e) => { e.preventDefault(); await sb.auth.signOut(); location.replace("entrar.html"); });
+      return new Promise(() => {});
+    }
+    return datos;
+  }
+  async function salir() {
+    await sb.auth.signOut();
+    location.replace("entrar.html");
+  }
+
+  // ── Demostración: los datos del prototipo, en la forma que espera cargar_demo() ──
+  function aDemo(dia) {
+    const p = window.crearDatosDePrueba(dia);
+    const hoy = T.iso(dia);
+    const antes = (iso, dias) => { const f = T.iso(T.sumarDias(new Date(iso + "T00:00:00"), -dias)); return f < hoy ? f : hoy; };
+    return {
+      clientas: p.clientas.map((c) => ({ k: c.id, nombre: c.nombre, apellido: c.apellido, celular: c.celular, correo: c.correo,
+        cumple_dia: c.cumpleDia, cumple_mes: c.cumpleMes })),
+      prendas: p.prendas.map((x) => ({ k: x.id, codigo: x.codigo, nombre: x.nombre, area: x.area, codigo_viejo: x.codigoViejo,
+        foto_url: x.foto, generico: x.generico, estado: x.estado, disponible_desde: x.disponibleDesde, publicada: !!(x.web && x.foto) })),
+      pruebas: p.pruebas.map((t) => ({ k: t.id, clienta: t.clienta, inicio: momento(t.fecha, t.hora), estado: t.estado, origen: t.origen, notas: t.notas })),
+      alquileres: p.alquileres.map((a) => ({ k: a.id, clienta: a.clienta, prueba: a.prueba || null, tipo_evento: a.evento, fecha_retiro: a.retiro,
+        fecha_devolucion: a.devolucion, estado: a.estado, precio: a.precio, regalo: a.regalo, regalo_detalle: a.regaloDetalle, usa_nombre: a.usaNombre,
+        retirado_en: ["retirado", "devuelto"].includes(a.estado) ? momento(a.retiro, "11:00") : null,
+        devuelto_en: a.estado === "devuelto" ? momento(a.devolucion, "11:00") : null,
+        items: a.items.map((i) => ({ prenda: i.prenda, arreglos: i.arreglos, hechos: i.hechos })),
+        pagos: a.pagos.map((x) => ({ monto: x.monto, tipo: x.tipo, medio: x.medio || "efectivo", fecha: x.tipo === "sena" ? antes(a.retiro, 10) : a.retiro < hoy ? a.retiro : hoy })) })),
+      avisos: p.avisos.map((v) => ({ tipo: v.tipo, referencia: v.referencia, clienta: p.alquileres.find((a) => a.id === v.referencia).clienta,
+        para_dia: v.paraDia, estado: v.estado, texto: v.texto })),
+    };
+  }
+
+  window.TayaBase = { sb, datos, listo: iniciar(), recargar, rpc, actualizar, subirFoto, salir, aDemo, enUruguay, hoyReal, momento };
+})();

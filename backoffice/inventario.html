@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=DM+Serif+Display&display=swap">
-<!-- Prototipo de la pantalla "Inventario" (etapa 4). Usa los mismos datos de prueba que "Hoy" (este navegador). -->
+<!-- Pantalla "Inventario" (etapa 4), conectada a Supabase desde el 11/12/2026: pide iniciar sesión (entrar.html). -->
 <link rel="stylesheet" href="css/backoffice.css">
 </head>
 <body>
@@ -24,7 +24,7 @@
       <h1>Inventario</h1>
       <p class="barra__fecha">Prendas y clientas</p>
     </div>
-    <a class="boton boton--borde boton--chico" href="hoy.html">Volver a Hoy</a>
+    <div class="yo" id="yo"></div>
   </div>
   <nav class="caja atajos" aria-label="Qué mostrar">
     <a href="#prendas" data-vista="prendas">Prendas <span class="cuenta" id="n-prendas"></span></a>
@@ -33,9 +33,10 @@
 </header>
 
 <div class="caja avisos-pagina">
-  <div class="nota-prueba">
-    <p><strong>Datos de prueba.</strong> Son los mismos que ves en "Hoy" y quedan solo en este navegador. Los códigos de prueba son correlativos por área para ubicarlos fácil.</p>
-    <button type="button" class="boton boton--texto" id="reiniciar">Empezar de nuevo</button>
+  <p class="volver"><a href="hoy.html">← Volver a Hoy</a></p>
+  <div class="nota-prueba" id="nota-demo" hidden>
+    <p><strong>Modo demostración.</strong> Los datos son de prueba. Los códigos de prueba son correlativos por área para ubicarlos fácil.</p>
+    <button type="button" class="boton boton--texto" id="cargar-demo" hidden>Cargar demostración para hoy</button>
   </div>
 </div>
 
@@ -126,8 +127,10 @@
 
 <div class="flotante" id="flotante" role="status" aria-live="polite"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js"></script>
 <script src="js/codigo.js"></script>
 <script src="js/datos-prueba.js"></script>
+<script src="js/base.js"></script>
 <script src="js/comun.js"></script>
 <script src="js/inventario.js"></script>
 </body>

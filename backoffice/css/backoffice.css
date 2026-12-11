@@ -43,9 +43,12 @@ button, .boton, summary, .segmento { user-select: none; -webkit-user-select: non
 .barra__titulo { margin-right: auto; min-width: 0; }
 .barra h1 { font: 400 28px/1 var(--titulos); }
 .barra__fecha { font-size: 14px; color: var(--tinta-suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.quien { display: grid; font-size: 12px; color: var(--tinta-suave); }
-.quien select { min-height: 40px; padding: 0 8px; border: 1px solid var(--linea); border-radius: 8px; background: var(--blanco);
-  font: 500 16px var(--texto); color: var(--tinta); }
+/* Quien inició sesión (firma los mensajes) y "Salir" (11/12/2026) */
+.yo { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; white-space: nowrap; }
+.yo .boton--texto { min-height: 40px; padding: 0 4px; font-size: 14px; }
+.volver { font-size: 15px; }
+/* Mientras se guarda algo en la base */
+html.ocupado, html.ocupado * { cursor: progress; }
 .atajos { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-bottom: 8px; }
 .atajos::-webkit-scrollbar { display: none; }
 .atajos a { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 999px;
@@ -385,3 +388,9 @@ button, .boton, summary, .segmento { user-select: none; -webkit-user-select: non
   html.imprimiendo .zona-impresion { display: block; }
   html.imprimiendo .etq { box-shadow: none; }
 }
+
+/* ── Entrar (inicio de sesión, 11/12/2026) ── */
+.entrar { min-height: 100svh; display: grid; place-items: center; padding-block: 24px; }
+.entrar__form { width: 100%; max-width: 400px; gap: 16px; }
+.entrar__logo { width: 64px; height: 64px; border-radius: 50%; }
+.entrar h1 { font: 400 32px/1.1 var(--titulos); }

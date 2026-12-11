@@ -1,10 +1,10 @@
 /* Sastrería Taya — back-office: lo que comparten las pantallas (Hoy, Inventario).
-   Mientras no esté Supabase, los datos de prueba viven en este navegador (localStorage), una copia por día:
-   así las fechas de prueba siempre quedan alrededor del día que se muestra.
-   Cuando conectemos Supabase, este archivo pasa a leer y escribir en la base. */
+   Los datos vienen de Supabase (base.js, desde el 11/12/2026). Cada acción llama a una función de la base
+   y después se vuelve a leer todo (accion()). Los textos de mensajes editados quedan en este navegador. */
 (function () {
   "use strict";
   const T = window.Taya;
+  const B = window.TayaBase;
   const $ = (id) => document.getElementById(id);
 
   // ── El día que se muestra: hoy, o el próximo día abierto si hoy el local cierra ──
@@ -20,17 +20,41 @@
   const fecha = (s) => new Date(s + "T00:00:00");
   const DIAS_TINTORERIA = 2;
 
-  // ── Datos (try/catch: puede no haber almacenamiento, por ejemplo en una ventana privada) ──
-  const CLAVE = "taya-prueba:v7:" + HOY;
-  let datos = null;
-  try { datos = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) { /* sin almacenamiento */ }
-  if (!datos || datos.version !== 7) datos = window.crearDatosDePrueba(DIA);
-  // Devuelve false si no se pudo guardar (por ejemplo, el navegador se quedó sin lugar por las fotos).
-  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(datos)); return true; } catch (e) { return false; } };
-  function reiniciar() {
-    try { localStorage.removeItem(CLAVE); } catch (e) { /* nada */ }
-    location.reload();
+  // ── Datos: los de la base (el objeto es siempre el mismo; base.js lo vuelve a llenar en cada lectura) ──
+  const datos = B.datos;
+  // Textos de mensajes que se editaron antes de mandarlos: quedan en este navegador, uno por día
+  // (try/catch: puede no haber almacenamiento, por ejemplo en una ventana privada).
+  const CLAVE_TEXTOS = "taya-textos:" + HOY;
+  try { datos.textos = JSON.parse(localStorage.getItem(CLAVE_TEXTOS)) || {}; } catch (e) { datos.textos = {}; }
+  const guardarTextos = () => { try { localStorage.setItem(CLAVE_TEXTOS, JSON.stringify(datos.textos)); } catch (e) { /* nada */ } };
+
+  // ── Acciones: llaman a la base, vuelven a leer y repintan. Si la base dice que no, se muestra su mensaje. ──
+  let ocupado = false;
+  const pantalla = { pintar: () => {} };
+  // enError (opcional): recibe el mensaje en vez del aviso flotante (por ejemplo, para mostrarlo dentro de una hoja abierta).
+  async function accion(hacer, exito, enError) {
+    if (ocupado) return false;
+    ocupado = true;
+    document.documentElement.classList.add("ocupado");
+    let ok = true, resultado;
+    try { resultado = await hacer(); }
+    catch (e) { ok = false; (enError || avisar)(e.message); }
+    try { await B.recargar(); } catch (e) { if (ok) avisar(e.message); }
+    ocupado = false;
+    document.documentElement.classList.remove("ocupado");
+    pantalla.pintar();
+    if (ok && exito) avisar(typeof exito === "function" ? exito(resultado) : exito);
+    return ok;
   }
+  // Al volver a la pestaña (o cada 2 minutos), se lee de nuevo: así se ve lo que hizo la otra persona.
+  async function refrescar() {
+    if (ocupado || document.hidden || document.querySelector("dialog[open]")) return;
+    const activo = document.activeElement;
+    if (activo && activo.matches("input, textarea, select")) return;
+    try { await B.recargar(); pantalla.pintar(); } catch (e) { /* sin conexión: se intenta la próxima vez */ }
+  }
+  document.addEventListener("visibilitychange", refrescar);
+  setInterval(refrescar, 120000);
 
   const clienta = (id) => datos.clientas.find((c) => c.id === id);
   const prenda = (id) => datos.prendas.find((p) => p.id === id);
@@ -120,8 +144,9 @@
     temporizador = setTimeout(() => f.classList.remove("visible"), 3500);
   }
   const textoSinFoto = (clase) => (clase === "mini" ? "Sin foto" : "Foto pendiente");
-  const fotoHtml = (p, clase) => p.foto
-    ? `<img class="${clase}" src="${T.esc(p.foto)}" alt="" loading="lazy" data-foto>`
+  // Las listas usan la miniatura; la ficha de la prenda, la foto grande.
+  const fotoHtml = (p, clase) => (p.foto || p.vista)
+    ? `<img class="${clase}" src="${T.esc(p.vista || (clase === "ficha__foto" && p.fotoGrande) || p.foto)}" alt="" loading="lazy" data-foto>`
     : `<span class="${clase} foto--falta">${textoSinFoto(clase)}</span>`;
   // Si una foto no carga (por ejemplo, una sacada en otra sesión), se muestra el aviso en su lugar.
   document.addEventListener("error", (e) => {
@@ -135,9 +160,8 @@
   }, true);
   // ── Foto de la prenda: "Sacar foto" abre la cámara del celular; "Elegir archivo", la galería o una carpeta.
   // Nunca es obligatoria. Pensada para el catálogo de la web (carrusel): vertical 3:4 y al menos 1200 × 1600 px
-  // (ver docs/back-office.md, "Fotos para el catálogo"). Con Supabase se subirán dos tamaños a Storage:
-  // catálogo (1200 × 1600) y miniatura (450 × 600). En el prototipo solo se guarda la miniatura en este navegador,
-  // porque el almacenamiento del navegador es chico; la calidad se controla con la foto original.
+  // (ver docs/back-office.md, "Fotos para el catálogo"). Se suben dos tamaños a Supabase Storage:
+  // catálogo (lado mayor 1600 px) y miniatura (lado mayor 600 px). La calidad se controla con la foto original.
   const FOTO_MIN = { ancho: 1200, alto: 1600 };
   // Aviso si la foto original no sirve bien para el carrusel ("" si está bien).
   function revisarFoto(ancho, alto) {
@@ -154,14 +178,20 @@
       if (!archivo || !archivo.type.startsWith("image/")) return fallar(new Error("no es imagen"));
       const img = new Image();
       const url = URL.createObjectURL(archivo);
-      img.onload = () => {
-        const escala = Math.min(1, 600 / Math.max(img.naturalWidth, img.naturalHeight)); // miniatura del prototipo
+      // Achica la foto a un lado mayor de "lado" px y la devuelve como JPEG.
+      const achicar = (lado, calidad) => new Promise((listo) => {
+        const escala = Math.min(1, lado / Math.max(img.naturalWidth, img.naturalHeight));
         const lienzo = document.createElement("canvas");
         lienzo.width = Math.round(img.naturalWidth * escala);
         lienzo.height = Math.round(img.naturalHeight * escala);
         lienzo.getContext("2d").drawImage(img, 0, 0, lienzo.width, lienzo.height);
+        lienzo.toBlob(listo, "image/jpeg", calidad);
+      });
+      img.onload = async () => {
+        const [grande, mini] = [await achicar(1600, 0.85), await achicar(600, 0.78)];
         URL.revokeObjectURL(url);
-        resolver({ foto: lienzo.toDataURL("image/jpeg", 0.78), aviso: revisarFoto(img.naturalWidth, img.naturalHeight) });
+        if (!grande || !mini) return fallar(new Error("no se pudo achicar"));
+        resolver({ vista: URL.createObjectURL(mini), grande, mini, aviso: revisarFoto(img.naturalWidth, img.naturalHeight) });
       };
       img.onerror = () => { URL.revokeObjectURL(url); fallar(new Error("no se pudo leer")); };
       img.src = url;
@@ -171,12 +201,13 @@
   const fotos = new WeakMap();
   function pintarSelectorFoto(el) {
     const f = fotos.get(el);
-    el.innerHTML = (f ? `<img class="foto-elegir__vista" src="${f.foto}" alt="Foto elegida">` : "")
+    el.innerHTML = (f ? `<img class="foto-elegir__vista" src="${f.vista}" alt="Foto elegida">` : "")
       + `<div class="foto-elegir__botones">${f ? botonesFoto("Cambiar foto") + '<button type="button" class="boton boton--texto boton--chico" data-quitar-foto>Quitar</button>' : botonesFoto()}</div>`
       + (f && f.aviso ? `<p class="foto-elegir__aviso" role="status">${f.aviso}</p>`
         : f ? "" : '<p class="ayuda ayuda--chica foto-elegir__consejo">Vertical, con la prenda entera y fondo liso: así se verá bien en el catálogo de la web.</p>');
   }
-  const fotoDe = (el) => (fotos.get(el) || {}).foto || null;
+  // La foto elegida en un formulario: { vista, grande, mini, aviso } o null. Se sube al guardar.
+  const fotoDe = (el) => fotos.get(el) || null;
   const limpiarFoto = (el) => { fotos.delete(el); pintarSelectorFoto(el); };
   document.querySelectorAll("[data-foto-elegir]").forEach(pintarSelectorFoto);
   document.addEventListener("change", (e) => {
@@ -190,19 +221,19 @@
     const b = e.target.closest("[data-quitar-foto]");
     if (b) { const el = b.closest("[data-foto-elegir]"); limpiarFoto(el); el.querySelector("input").focus(); }
   });
-  // Agregar o cambiar la foto de una prenda ya dada de alta (<div data-foto-prenda="id"> con botonesFoto dentro).
+  // Agregar o cambiar la foto de una prenda ya dada de alta (<div data-foto-prenda="id"> con botonesFoto dentro):
+  // se sube a Storage y se guarda en prendas.foto_url.
   function fotoDePrendaEn(contenedor, alTerminar) {
-    contenedor.addEventListener("change", (e) => {
+    contenedor.addEventListener("change", async (e) => {
       const caja = e.target.closest("[data-foto-prenda]");
       if (!caja || e.target.type !== "file") return;
       const p = prenda(caja.dataset.fotoPrenda);
-      leerFoto(e.target.files[0]).then((f) => {
-        const antes = p.foto;
-        p.foto = f.foto;
-        if (!guardar()) { p.foto = antes; return avisar("No hay más lugar en este navegador para fotos de prueba. Tocá \"Empezar de nuevo\"."); }
-        alTerminar(p);
-        avisar("Foto guardada: " + T.verCodigo(p.codigo) + " · " + p.nombre + "." + (f.aviso ? " " + f.aviso : ""));
-      }).catch(() => avisar("No se pudo leer esa foto. Probá con otra."));
+      let f;
+      try { f = await leerFoto(e.target.files[0]); } catch (err) { return avisar("No se pudo leer esa foto. Probá con otra."); }
+      avisar("Subiendo la foto…");
+      const ok = await accion(async () => B.actualizar("prendas", p.id, { foto_url: await B.subirFoto(p.codigo, f) }),
+        "Foto guardada: " + T.verCodigo(p.codigo) + " · " + p.nombre + "." + (f.aviso ? " " + f.aviso : ""));
+      if (ok) alTerminar(prenda(p.id));
     });
   }
 
@@ -216,9 +247,29 @@
     if (e.target.closest("[data-cerrar]")) e.target.closest("dialog").close();
   });
 
+  // ── Cabecera: quién inició sesión, "Salir" y, en modo demostración, el aviso y "Cargar demostración para hoy" ──
+  function pintarCabecera() {
+    const yo = $("yo");
+    if (yo) yo.innerHTML = `<span class="yo__nombre">${T.esc(datos.yo.nombre)}</span> <button type="button" class="boton boton--texto boton--chico" id="salir">Salir</button>`;
+    const nota = $("nota-demo");
+    if (nota) nota.hidden = !datos.modoDemo;
+    const cargar = $("cargar-demo");
+    if (cargar) cargar.hidden = !(datos.modoDemo && datos.esAdmin);
+  }
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#salir")) B.salir();
+    if (e.target.closest("#cargar-demo")) {
+      if (!confirm("Se borran TODOS los datos (clientas, prendas, pruebas, alquileres y mensajes, también las reservas que llegaron de Cal.com) y se cargan los de demostración, con fechas alrededor de hoy. ¿Seguimos?")) return;
+      accion(() => B.rpc("cargar_demo", { p: B.aDemo(DIA) }), (r) => r + ".");
+    }
+  });
+
+  // Las pantallas esperan a tener los datos: TayaDatos.listo.then(() => { … }).
+  const listo = B.listo.then(() => { pintarCabecera(); });
+
   window.TayaDatos = {
     ahora, DIA, HOY, notaCerrado, esHoyReal: T.mismaFecha(DIA, ahora), PROXIMO: T.siguienteDiaAbierto(DIA), DIAS_TINTORERIA,
-    datos, guardar, reiniciar, fecha, clienta, prenda, prendaPorCodigo, nombreCompleto, compromisos, chocaFechas, regalosDe, cambiarEstado,
+    datos, listo, accion, pantalla, guardarTextos, base: B, fecha, clienta, prenda, prendaPorCodigo, nombreCompleto, compromisos, chocaFechas, regalosDe, cambiarEstado,
     tintoreriaAtrasada, textoTintoreria, apartadaPara, fueraDelLocal, NOMBRE_ESTADO, avisar, fotoHtml, botonesFoto, fotoDe, revisarFoto, limpiarFoto, fotoDePrendaEn, verCumple, avisoCumple, llenarCumple, leerCumple,
   };
 })();

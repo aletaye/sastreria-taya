@@ -12,8 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=DM+Serif+Display&display=swap">
-<!-- Prototipo de la pantalla "Hoy" (etapa 4). Funciona solo, con datos de prueba y sin base de datos.
-     Lo que se hace queda guardado en este navegador (localStorage) hasta que conectemos Supabase.
+<!-- Pantalla "Hoy" (etapa 4), conectada a Supabase desde el 11/12/2026: pide iniciar sesión (entrar.html).
      El recorrido completo está en mapa.html. -->
 <link rel="stylesheet" href="css/backoffice.css">
 </head>
@@ -26,15 +25,8 @@
       <h1>Hoy</h1>
       <p id="fecha" class="barra__fecha"></p>
     </div>
-    <label class="quien">
-      <span>Te llamás</span>
-      <select id="quien" aria-describedby="quien-ayuda">
-        <option>María</option>
-        <option>Nazarena</option>
-      </select>
-    </label>
+    <div class="yo" id="yo" title="Tu nombre va en la firma de los mensajes y en el registro de lo que hacés."></div>
   </div>
-  <p id="quien-ayuda" class="sr">Tu nombre va en la firma de los mensajes y en el registro de lo que hacés.</p>
   <nav class="caja atajos" aria-label="Secciones de hoy">
     <a href="#mensajes">Mensajes <span class="cuenta" id="n-mensajes"></span></a>
     <a href="#pruebas">Pruebas <span class="cuenta" id="n-pruebas"></span></a>
@@ -46,9 +38,9 @@
 </header>
 
 <div class="caja avisos-pagina">
-  <div class="nota-prueba">
-    <p><strong>Datos de prueba.</strong> Lo que hagas queda solo en este navegador. WhatsApp se abre sin número y te pide elegir el contacto. <a href="inventario.html">Ver prendas y clientas</a> · <a href="mapa.html">Mapa del recorrido</a>.</p>
-    <button type="button" class="boton boton--texto" id="reiniciar">Empezar de nuevo</button>
+  <div class="nota-prueba" id="nota-demo" hidden>
+    <p><strong>Modo demostración.</strong> Los datos son de prueba. WhatsApp se abre sin número y te pide elegir el contacto. <a href="inventario.html">Ver prendas y clientas</a> · <a href="mapa.html">Mapa del recorrido</a>.</p>
+    <button type="button" class="boton boton--texto" id="cargar-demo" hidden>Cargar demostración para hoy</button>
   </div>
   <p class="nota-cerrado" id="cerrado" hidden></p>
 </div>
@@ -318,8 +310,10 @@
 
 <div class="flotante" id="flotante" role="status" aria-live="polite"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js"></script>
 <script src="js/codigo.js"></script>
 <script src="js/datos-prueba.js"></script>
+<script src="js/base.js"></script>
 <script src="js/comun.js"></script>
 <script src="js/hoy.js"></script>
 </body>
