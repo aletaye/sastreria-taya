@@ -840,18 +840,115 @@ window.TayaDatos.listo.then(function () {
     if (e.target.closest("[data-deshacer-tintoreria]")) accion(() => B.rpc("deshacer_volvio", { p_prenda: p.id }));
   });
 
-  // ══════════════ Buscar prenda por código ══════════════
+  // ══════════════ Buscar: código de prenda, nombre o celular de la clienta (11/12/2026) ══════════════
+  // Un solo campo. Se reconoce solo qué se escribió:
+  //   7 números que empiezan con 1 a 5 → la prenda (ficha, como antes)
+  //   otros números (3 o más)          → clientas con ese celular
+  //   letras                           → clientas por nombre o apellido, y prendas por su nombre
+  // De cada clienta se ve lo que está en curso (prueba, trastienda, retiro, la tiene) con un enlace a su tarjeta.
+  const sinTildes = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const MAX_RESULTADOS = 5;
+
+  // "Alquileres en los últimos 6 meses" (11/12/2026): alquileres no cancelados con retiro desde hace 6 meses
+  // (incluye los apartados para más adelante). De una clienta: los que hizo. De una prenda: las veces que se alquiló.
+  const HACE_6_MESES = (() => { const d = new Date(DIA); d.setMonth(d.getMonth() - 6); return T.iso(d); })();
+  const recientes = (filtro) => datos.alquileres.filter((a) => a.estado !== "cancelado" && a.retiro >= HACE_6_MESES && filtro(a)).length;
+  const lineaSeisMeses = (n) => `<p class="hallazgo__historial">Alquileres en los últimos 6 meses: <b>${n}</b></p>`;
+
+  // Lo que la clienta tiene en curso, en frases cortas; "ir" lleva a la tarjeta de la sección donde está.
+  function enCursoDe(c) {
+    const lineas = [];
+    datos.pruebas.filter((t) => t.clienta === c.id && t.fecha >= HOY && t.estado !== "cancelada")
+      .sort((x, y) => (x.fecha + x.hora).localeCompare(y.fecha + y.hora))
+      .forEach((t) => lineas.push({ texto: `Prueba ${esc(T.cuando(fecha(t.fecha), DIA))} a las ${esc(t.hora)}`,
+        ir: t.fecha === HOY ? { seccion: "pruebas", nombre: "Pruebas" } : null }));
+    datos.alquileres.filter((a) => a.clienta === c.id && ["reservado", "listo", "retirado"].includes(a.estado))
+      .sort((x, y) => x.retiro.localeCompare(y.retiro))
+      .forEach((a) => {
+        const prendas = a.items.map((i) => { const p = prenda(i.prenda); return `<span class="codigo">${T.verCodigo(p.codigo)}</span> ${esc(p.nombre)}`; }).join(" · ");
+        const s = saldo(a);
+        const plata = s > 0 ? ` · saldo ${T.pesos.format(s)}` : " · pagado";
+        if (a.estado === "reservado")
+          lineas.push({ texto: `En la Trastienda (ajustes sin terminar) · retira ${esc(T.cuando(fecha(a.retiro), DIA))}${plata}`, prendas, ir: { seccion: "trastienda", id: a.id, nombre: "Trastienda" } });
+        else if (a.estado === "listo")
+          lineas.push({ texto: `Pronta en Retiros · retira ${esc(T.cuando(fecha(a.retiro), DIA))}${plata}`, prendas, ir: { seccion: "retiros", id: a.id, nombre: "Retiros" } });
+        else
+          lineas.push({ texto: `La tiene · devuelve ${esc(T.cuando(fecha(a.devolucion), DIA))}`, prendas,
+            ir: a.devolucion <= HOY ? { seccion: "devoluciones", id: a.id, nombre: "Devoluciones" } : null });
+      });
+    return lineas;
+  }
+  function tarjetaClienta(c) {
+    const lineas = enCursoDe(c);
+    const ultimo = datos.alquileres.filter((a) => a.clienta === c.id && a.estado === "devuelto").sort((x, y) => y.devolucion.localeCompare(x.devolucion))[0];
+    return `<li class="fila hallazgo">
+      <p><strong>${esc(nombreCompleto(c))}</strong> <a class="tel" href="tel:${esc(c.celular)}">${esc(T.celularLocal(c.celular))}</a></p>
+      ${lineas.length ? lineas.map((l) => `<div class="hallazgo__linea"><p>${l.texto}</p>${l.prendas ? `<p class="hallazgo__prendas">${l.prendas}</p>` : ""}
+        ${l.ir ? `<a href="#${l.ir.seccion}" data-ir="${l.ir.id || ""}">Ver en ${l.ir.nombre}</a>` : ""}</div>`).join("")
+        : `<p class="ayuda">Nada en curso.${ultimo ? " Último alquiler: devolvió " + esc(T.diaCorto.format(fecha(ultimo.devolucion))) + "." : ""}</p>`}
+      ${lineaSeisMeses(recientes((a) => a.clienta === c.id))}
+    </li>`;
+  }
+
   $("form-buscar").addEventListener("submit", (e) => {
     e.preventDefault();
     const entrada = $("codigo");
-    const r = T.revisarCodigo(entrada.value);
     const salida = $("resultado");
     const error = (msg) => { entrada.setAttribute("aria-invalid", "true"); salida.innerHTML = `<p class="resultado__error">${msg}</p>`; };
     entrada.removeAttribute("aria-invalid");
+    const texto = entrada.value.trim();
+    if (!texto) return error("Escribí un código de prenda, un nombre o un celular.");
 
-    if (!r.ok) return error(T.problemaCodigo(r));
+    // Solo números: código de prenda (7 cifras, empieza con 1 a 5) o celular.
+    const digitos = texto.replace(/[\s.-]/g, "");
+    if (/^\d+$/.test(digitos)) {
+      const r = T.revisarCodigo(digitos);
+      if (!r.ok) {
+        if (digitos.length < 3) return error("Escribí al menos 3 números del celular, o los 7 del código.");
+        const conCelular = datos.clientas.filter((c) => String(c.celular || "").replace(/\D/g, "").includes(digitos));
+        if (!conCelular.length) return error("No hay ninguna clienta con el celular " + esc(texto) + ".");
+        return mostrarClientas(conCelular, []);
+      }
+      return fichaPrenda(r);
+    }
+
+    // Letras: clientas por nombre o apellido (todas las palabras, sin importar tildes) y prendas por su nombre.
+    const palabras = sinTildes(texto).split(/\s+/).filter(Boolean);
+    const pasa = (s) => palabras.every((w) => sinTildes(s).includes(w));
+    const clientas = datos.clientas.filter((c) => pasa(nombreCompleto(c))).sort((x, y) => nombreCompleto(x).localeCompare(nombreCompleto(y), "es"));
+    const prendas = datos.prendas.filter((p) => pasa(p.nombre + " " + (p.descripcion || ""))).sort((x, y) => x.codigo.localeCompare(y.codigo));
+    if (!clientas.length && !prendas.length) return error("No encontré clientas ni prendas con «" + esc(texto) + "».");
+    mostrarClientas(clientas, prendas);
+  });
+
+  function mostrarClientas(clientas, prendas) {
+    const masDe = (n, que) => n > MAX_RESULTADOS ? `<p class="ayuda ayuda--chica">Hay ${n} ${que}: escribí más para achicar la lista.</p>` : "";
+    $("resultado").innerHTML =
+      (clientas.length ? `<ul class="filas" role="list">${clientas.slice(0, MAX_RESULTADOS).map(tarjetaClienta).join("")}</ul>${masDe(clientas.length, "clientas")}` : "")
+      + (prendas.length ? `<p class="hallazgo__titulo">Prendas</p><ul class="hallazgo__prendas-lista" role="list">${prendas.slice(0, MAX_RESULTADOS).map((p) =>
+          `<li><button type="button" class="boton boton--texto" data-ver-codigo="${p.codigo}"><span class="codigo">${T.verCodigo(p.codigo)}</span> ${esc(p.nombre)}</button> <span class="estado estado--${p.estado}">${NOMBRE_ESTADO[p.estado]}</span></li>`).join("")}</ul>${masDe(prendas.length, "prendas")}` : "");
+  }
+
+  $("resultado").addEventListener("click", (e) => {
+    // Una prenda de la lista: abre su ficha.
+    const b = e.target.closest("[data-ver-codigo]");
+    if (b) { $("codigo").value = T.verCodigo(b.dataset.verCodigo); $("codigo").dispatchEvent(new Event("input")); $("form-buscar").requestSubmit(); return; }
+    // "Ver en Retiros/Trastienda/…": baja a la tarjeta del alquiler y la marca un momento.
+    const ir = e.target.closest("[data-ir]");
+    if (!ir || !ir.dataset.ir) return;
+    const fila = document.querySelector(`#${ir.getAttribute("href").slice(1)} .fila[data-id="${ir.dataset.ir}"]`);
+    if (!fila) return;
+    e.preventDefault();
+    fila.setAttribute("tabindex", "-1");
+    fila.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    fila.focus({ preventScroll: true });
+    fila.classList.remove("fila--encontrada"); void fila.offsetWidth; fila.classList.add("fila--encontrada");
+  });
+
+  function fichaPrenda(r) {
     const p = prendaPorCodigo(r.codigo);
-    if (!p) return error("No hay ninguna prenda con el código " + T.verCodigo(r.codigo) + ".");
+    if (!p) { $("codigo").setAttribute("aria-invalid", "true"); $("resultado").innerHTML = `<p class="resultado__error">No hay ninguna prenda con el código ${T.verCodigo(r.codigo)}.</p>`; return; }
+    const salida = $("resultado");
 
     const situaciones = compromisos(p).sort((x, y) => x.retiro.localeCompare(y.retiro)).map((a) => {
       const c = esc(nombreCompleto(clienta(a.clienta)));
@@ -871,9 +968,22 @@ window.TayaDatos.listo.then(function () {
         <p class="ficha__nombre">${esc(p.nombre)}</p>
         <p class="ficha__datos"><span class="estado estado--${p.estado}">${NOMBRE_ESTADO[p.estado]}</span> ${T.NOMBRE_AREA[p.area]}</p>
         ${situaciones.map((s) => `<p class="ficha__situacion">${s}</p>`).join("")}
+        ${p.generico ? "" : lineaSeisMeses(recientes((a) => a.items.some((i) => i.prenda === p.id)))}
         <div class="foto-elegir__botones" data-foto-prenda="${p.id}">${p.foto ? D.botonesFoto("Cambiar foto") : D.botonesFoto()}</div>
       </div>
     </div>`;
+  }
+
+  // La cruz del campo: borra lo escrito y el último resultado. Se ve solo cuando hay algo escrito.
+  const borrarBusqueda = $("buscar-borrar");
+  const mostrarCruz = () => { borrarBusqueda.hidden = !$("codigo").value; };
+  $("codigo").addEventListener("input", mostrarCruz);
+  borrarBusqueda.addEventListener("click", () => {
+    $("codigo").value = "";
+    $("codigo").removeAttribute("aria-invalid");
+    $("resultado").innerHTML = "";
+    mostrarCruz();
+    $("codigo").focus();
   });
 
   // Foto agregada desde la ficha: se vuelve a mostrar la ficha (y las listas, que también muestran las fotos).

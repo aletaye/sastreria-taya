@@ -90,6 +90,29 @@ html.ocupado, html.ocupado * { cursor: progress; }
   background: var(--blanco); font: 600 20px var(--texto); letter-spacing: 0.08em; font-variant-numeric: tabular-nums; color: var(--tinta); }
 .buscar__fila input::placeholder { font-weight: 400; letter-spacing: 0; font-size: 16px; color: #8a807c; }
 .buscar__fila input[aria-invalid="true"] { border-color: var(--bordo); border-width: 2px; }
+/* Buscador de "Hoy" (11/12/2026): código, nombre o celular en el mismo campo */
+.buscar__fila input.campo-buscar { font: 500 18px var(--texto); letter-spacing: 0; }
+/* La cruz para borrar va dentro del campo, a la derecha (la del navegador se oculta para que no haya dos) */
+.buscar__campo { position: relative; flex: 1; min-width: 0; display: flex; }
+.buscar__campo input.campo-buscar { width: 100%; padding-right: 48px; }
+.campo-buscar::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
+.buscar__borrar { position: absolute; top: 0; right: 0; width: 48px; height: 48px; border: 0; border-radius: 8px; background: none;
+  font-size: 26px; line-height: 1; color: var(--tinta-suave); cursor: pointer; }
+.hallazgo__historial { font-size: 14px; color: var(--tinta-suave); }
+.hallazgo__historial b { color: var(--tinta); font-variant-numeric: tabular-nums; }
+.resultado { display: grid; gap: 10px; }
+.hallazgo { gap: 10px; }
+.hallazgo .tel { text-decoration: none; }
+.hallazgo__linea { display: grid; gap: 2px; padding-top: 8px; border-top: 1px solid var(--linea); font-size: 15px; overflow-wrap: anywhere; }
+.hallazgo__linea a { justify-self: start; min-height: 40px; display: inline-flex; align-items: center; font-weight: 600; }
+.hallazgo__prendas { color: var(--tinta-suave); font-size: 14px; }
+.hallazgo__titulo { font-weight: 600; font-size: 15px; }
+.hallazgo__prendas-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.hallazgo__prendas-lista li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.hallazgo__prendas-lista .boton--texto { min-height: 44px; padding: 0; text-align: left; }
+/* La tarjeta a la que se llegó desde el buscador se marca un momento */
+.fila--encontrada { animation: encontrada 2.4s var(--ease-out); }
+@keyframes encontrada { 0%, 40% { box-shadow: 0 0 0 3px var(--esmeralda); } 100% { box-shadow: 0 0 0 3px transparent; } }
 .resultado:empty { display: none; }
 .resultado__error { color: var(--bordo); font-weight: 500; }
 .ficha { display: grid; gap: 4px; padding: 12px; border-radius: 8px; background: var(--blanco); border: 1px solid var(--linea); }
@@ -388,6 +411,7 @@ html.ocupado, html.ocupado * { cursor: progress; }
   .boton { transition: none; }
   .boton:active { transform: none; }
   .flotante { transition: opacity 200ms ease; translate: -50% 0; }
+  .fila--encontrada { animation: none; outline: 3px solid var(--esmeralda); }
 }
 
 /* Imprimir: solo la etiqueta, del tamaño del rollo */

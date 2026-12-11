@@ -51,15 +51,18 @@
 <main class="caja tablero">
   <div class="columna">
     <section class="bloque buscar" id="buscar" aria-labelledby="buscar-titulo">
-      <h2 id="buscar-titulo">Buscar prenda</h2>
+      <h2 id="buscar-titulo">Buscar</h2>
       <form id="form-buscar" class="buscar__form" novalidate>
-        <label for="codigo">Código de la prenda</label>
+        <label for="codigo">Código, nombre o celular</label>
         <div class="buscar__fila">
-          <input id="codigo" name="codigo" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="search"
-                 maxlength="9" placeholder="1 000 001" class="campo-codigo" aria-describedby="codigo-ayuda resultado">
+          <span class="buscar__campo">
+            <input id="codigo" name="codigo" type="search" autocomplete="off" enterkeyhint="search" autocapitalize="words"
+                   placeholder="1 000 001 · Rosa · 099…" class="campo-buscar" aria-describedby="codigo-ayuda resultado">
+            <button type="button" class="buscar__borrar" id="buscar-borrar" aria-label="Borrar la búsqueda" hidden>&times;</button>
+          </span>
           <button class="boton boton--oscuro" type="submit">Buscar</button>
         </div>
-        <p id="codigo-ayuda" class="ayuda">Los 7 números de la grifa cosida. El primero es el área: 1 mujer, 2 hombre, 3 niñas, 4 niños, 5 accesorios.</p>
+        <p id="codigo-ayuda" class="ayuda">Los 7 números de la grifa, el nombre o apellido de la clienta, o su celular. También encuentra prendas por su nombre.</p>
       </form>
       <div id="resultado" class="resultado" aria-live="polite"></div>
     </section>
