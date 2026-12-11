@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hoy (colores) · Sastrería Taya</title>
+<meta name="description" content="Back-office de Sastrería Taya: lo que hay que hacer hoy.">
+<meta name="theme-color" content="#fbf8f2">
+<!-- Back-office: nunca debe aparecer en buscadores. -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../img/marca/logo-taya.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=DM+Serif+Display&display=swap">
+<!-- Pantalla "Hoy" (etapa 4), conectada a Supabase desde el 11/12/2026: pide iniciar sesión (entrar.html).
+     El recorrido completo está en mapa.html. -->
+<link rel="stylesheet" href="css/backoffice.css">
+<!-- Versión en evaluación (11/12/2026): cada sección con su fondo pastel. Es una copia de hoy.html que solo suma esta hoja;
+     si se elige, se agrega esta línea a hoy.html y se borra esta copia. -->
+<link rel="stylesheet" href="css/backoffice-colores.css">
+</head>
+<body>
+
+<header class="barra">
+  <div class="caja barra__fila">
+    <img class="barra__logo" src="../img/marca/logo-taya.png" width="98" height="98" alt="">
+    <div class="barra__titulo">
+      <h1>Hoy</h1>
+      <p id="fecha" class="barra__fecha"></p>
+    </div>
+    <div class="yo" id="yo" title="Tu nombre va en la firma de los mensajes y en el registro de lo que hacés."></div>
+  </div>
+  <nav class="caja atajos" aria-label="Secciones de hoy">
+    <a href="#mensajes">Mensajes <span class="cuenta" id="n-mensajes"></span></a>
+    <a href="#pruebas">Pruebas <span class="cuenta" id="n-pruebas"></span></a>
+    <a href="#retiros">Retiros <span class="cuenta" id="n-retiros"></span></a>
+    <a href="#devoluciones">Devoluciones <span class="cuenta" id="n-devoluciones"></span></a>
+    <a href="#trastienda">Trastienda <span class="cuenta" id="n-trastienda"></span></a>
+    <a href="#tintoreria">Tintorería <span class="cuenta" id="n-tintoreria"></span></a>
+  </nav>
+</header>
+
+<div class="caja avisos-pagina">
+  <div class="nota-prueba" id="nota-demo" hidden>
+    <p><strong>Modo demostración.</strong> Los datos son de prueba. WhatsApp se abre sin número y te pide elegir el contacto. <a href="inventario.html">Ver prendas y clientas</a> · <a href="mapa.html">Mapa del recorrido</a>.</p>
+    <button type="button" class="boton boton--texto" id="cargar-demo" hidden>Cargar demostración para hoy</button>
+  </div>
+  <p class="nota-cerrado" id="cerrado" hidden></p>
+</div>
+
+<main class="caja tablero">
+  <div class="columna">
+    <section class="bloque buscar" id="buscar" aria-labelledby="buscar-titulo">
+      <h2 id="buscar-titulo">Buscar prenda</h2>
+      <form id="form-buscar" class="buscar__form" novalidate>
+        <label for="codigo">Código de la prenda</label>
+        <div class="buscar__fila">
+          <input id="codigo" name="codigo" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="search"
+                 maxlength="9" placeholder="1 000 001" class="campo-codigo" aria-describedby="codigo-ayuda resultado">
+          <button class="boton boton--oscuro" type="submit">Buscar</button>
+        </div>
+        <p id="codigo-ayuda" class="ayuda">Los 7 números de la grifa cosida. El primero es el área: 1 mujer, 2 hombre, 3 niñas, 4 niños, 5 accesorios.</p>
+      </form>
+      <div id="resultado" class="resultado" aria-live="polite"></div>
+    </section>
+
+    <section class="bloque mensajes" id="mensajes" aria-labelledby="mensajes-titulo">
+      <div class="bloque__cabeza">
+        <h2 id="mensajes-titulo" tabindex="-1">Mensajes para mandar</h2>
+        <p class="progreso" id="progreso" aria-live="polite"></p>
+      </div>
+      <p class="ayuda">Leé el mensaje, cambiá lo que quieras y tocá <strong>Abrir WhatsApp</strong>: se abre tu WhatsApp con el texto escrito y lo mandás vos.</p>
+      <ul class="lista-mensajes" id="lista-mensajes" role="list"></ul>
+      <p class="vacio" id="mensajes-vacio" hidden>No queda nada por mandar hoy.</p>
+      <details class="mandados" id="mandados" hidden>
+        <summary>Resueltos hoy <span id="n-mandados"></span></summary>
+        <ul id="lista-mandados" role="list"></ul>
+      </details>
+    </section>
+  </div>
+
+  <div class="columna">
+    <section class="bloque pruebas" id="pruebas" aria-labelledby="pruebas-titulo">
+      <div class="bloque__cabeza">
+        <h2 id="pruebas-titulo" tabindex="-1">Pruebas</h2>
+        <p class="ayuda ayuda--chica" id="pruebas-resumen"></p>
+      </div>
+      <button type="button" class="boton boton--borde boton--ancho" data-anotar="">Anotar una prueba en el local</button>
+      <ol class="turnos" id="turnos" role="list"></ol>
+    </section>
+
+    <section class="bloque retiros" id="retiros" aria-labelledby="retiros-titulo">
+      <div class="bloque__cabeza">
+        <h2 id="retiros-titulo">Retiros</h2>
+        <p class="ayuda ayuda--chica">Lo que está pronto para entregar: hoy y próximos días.</p>
+      </div>
+      <ul class="filas" id="lista-retiros" role="list"></ul>
+    </section>
+
+    <section class="bloque devoluciones" id="devoluciones" aria-labelledby="devoluciones-titulo">
+      <h2 id="devoluciones-titulo">Devoluciones</h2>
+      <ul class="filas" id="lista-devoluciones" role="list"></ul>
+    </section>
+
+    <section class="bloque trastienda" id="trastienda" aria-labelledby="trastienda-titulo">
+      <div class="bloque__cabeza">
+        <h2 id="trastienda-titulo">Trastienda</h2>
+        <p class="ayuda ayuda--chica">Ajustes pendientes. Al terminarlos, pasa a Retiros.</p>
+      </div>
+      <ul class="filas" id="lista-trastienda" role="list"></ul>
+    </section>
+
+    <section class="bloque tintoreria" id="tintoreria" aria-labelledby="tintoreria-titulo">
+      <h2 id="tintoreria-titulo">Tintorería</h2>
+      <ul class="filas" id="lista-tintoreria" role="list"></ul>
+    </section>
+  </div>
+</main>
+
+<!-- Anotar una prueba en el local (clienta extra o que llamó por teléfono) -->
+<dialog class="hoja" id="dlg-prueba" aria-labelledby="dlg-prueba-titulo">
+  <form id="form-prueba" novalidate>
+    <div class="hoja__cabeza">
+      <h2 id="dlg-prueba-titulo">Anotar prueba</h2>
+      <button type="button" class="cerrar" data-cerrar aria-label="Cerrar">&times;</button>
+    </div>
+    <div class="hoja__cuerpo">
+      <div class="campo">
+        <label for="ap-celular">Celular</label>
+        <input id="ap-celular" type="tel" inputmode="tel" autocomplete="off" placeholder="099 123 456" aria-describedby="ap-existe">
+        <p class="campo__nota" id="ap-existe" aria-live="polite"></p>
+      </div>
+      <div class="campo">
+        <label for="ap-nombre">Nombre</label>
+        <input id="ap-nombre" type="text" autocomplete="off" autocapitalize="words">
+      </div>
+      <div class="campo">
+        <label for="ap-apellido">Apellido <span class="opcional">(opcional)</span></label>
+        <input id="ap-apellido" type="text" autocomplete="off" autocapitalize="words">
+      </div>
+      <fieldset class="campo cumple">
+        <legend>Cumpleaños <span class="opcional">(opcional, sin año)</span></legend>
+        <div class="cumple__fila">
+          <label for="ap-cumple-dia" class="sr">Día del cumpleaños</label><select id="ap-cumple-dia"></select>
+          <label for="ap-cumple-mes" class="sr">Mes del cumpleaños</label><select id="ap-cumple-mes"></select>
+        </div>
+      </fieldset>
+      <div class="campo">
+        <label for="ap-hora">Turno</label>
+        <select id="ap-hora"></select>
+      </div>
+      <div class="campo">
+        <label for="ap-notas">Notas <span class="opcional">(opcional)</span></label>
+        <input id="ap-notas" type="text" autocomplete="off" placeholder="Ocasión, qué busca…">
+      </div>
+      <p class="hoja__error" id="ap-error" role="alert"></p>
+    </div>
+    <div class="hoja__pie">
+      <button type="submit" class="boton boton--oscuro boton--ancho">Anotar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Alquiler: al terminar la prueba, la prenda elegida pasa a la trastienda -->
+<dialog class="hoja" id="dlg-alquiler" aria-labelledby="dlg-alquiler-titulo">
+  <form id="form-alquiler" novalidate>
+    <div class="hoja__cabeza">
+      <div>
+        <h2 id="dlg-alquiler-titulo">Nuevo alquiler</h2>
+        <p class="ayuda" id="al-clienta"></p>
+      </div>
+      <button type="button" class="cerrar" data-cerrar aria-label="Cerrar">&times;</button>
+    </div>
+    <div class="hoja__cuerpo">
+      <fieldset class="grupo">
+        <legend>Prendas que eligió</legend>
+        <label for="al-codigo" class="sr">Código de la prenda</label>
+        <div class="buscar__fila">
+          <input id="al-codigo" type="text" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="1 000 001"
+                 class="campo-codigo" aria-describedby="al-codigo-error">
+          <button type="button" class="boton boton--borde" id="al-agregar">Agregar</button>
+        </div>
+        <p class="campo__error" id="al-codigo-error" aria-live="polite"></p>
+        <ul class="al-prendas" id="al-prendas" role="list"></ul>
+        <button type="button" class="boton boton--texto" id="al-nueva-abrir" aria-expanded="false" aria-controls="al-nueva">Es una prenda nueva, todavía no está en el catálogo</button>
+        <div class="sub" id="al-nueva" hidden>
+          <p class="ayuda">Sacá una grifa de la bolsa del área y escribí su número: con ese código queda dada de alta.</p>
+          <div class="campo">
+            <label for="al-nueva-codigo">Código de la grifa</label>
+            <input id="al-nueva-codigo" type="text" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="1 000 001" class="campo-codigo">
+          </div>
+          <div class="campo">
+            <label for="al-nueva-nombre">Nombre de la prenda</label>
+            <input id="al-nueva-nombre" type="text" autocomplete="off" placeholder="Vestido largo azul de raso">
+          </div>
+          <div class="campo">
+            <label for="al-nueva-area">Para <span class="opcional">(sale del primer número; se puede cambiar)</span></label>
+            <select id="al-nueva-area">
+              <option value="mujer">Mujer</option><option value="hombre">Hombre</option>
+              <option value="nina">Niña</option><option value="nino">Niño</option><option value="accesorio">Accesorio</option>
+            </select>
+          </div>
+          <div class="campo" id="al-nueva-generico-campo" hidden>
+            <label class="regalo__check"><input type="checkbox" id="al-nueva-generico"> Accesorio genérico</label>
+            <p class="ayuda ayuda--chica">Un código para un tipo de accesorio (collar, anillos, zapatos) sin catalogar cada pieza: no se controla si está en otro alquiler.</p>
+          </div>
+          <div class="campo">
+            <p class="campo__titulo" id="al-nueva-foto-titulo">Foto <span class="opcional">(no es obligatoria: se puede sacar después, desde Inventario)</span></p>
+            <div class="foto-elegir" id="al-nueva-foto" data-foto-elegir role="group" aria-labelledby="al-nueva-foto-titulo"></div>
+          </div>
+          <button type="button" class="boton boton--borde" id="al-nueva-agregar">Dar de alta y agregar</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="grupo" id="al-fechas">
+        <legend>Fechas</legend>
+        <div class="campos-2">
+          <div class="campo">
+            <label for="al-evento">Ocasión <span class="opcional">(opcional)</span></label>
+            <select id="al-evento">
+              <option value="">Sin indicar</option><option>Casamiento</option><option>Quince</option><option>Graduación</option>
+              <option>Fiesta de fin de año</option><option>Comunión o ceremonia</option><option>Cumpleaños</option><option>Otra</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="al-fecha-evento">Día de la fiesta</label>
+            <input id="al-fecha-evento" type="date" aria-describedby="al-fechas-ayuda">
+          </div>
+          <div class="campo">
+            <label for="al-retiro">Retira</label>
+            <input id="al-retiro" type="date">
+          </div>
+          <div class="campo">
+            <label for="al-devolucion">Devuelve</label>
+            <input id="al-devolucion" type="date">
+          </div>
+        </div>
+        <p class="ayuda ayuda--chica" id="al-fechas-ayuda">Con el día de la fiesta se completan solas: retira el día hábil anterior y devuelve el lunes siguiente. Podés cambiarlas.</p>
+      </fieldset>
+
+      <fieldset class="grupo" id="al-dinero">
+        <legend>Dinero</legend>
+        <div class="campos-2">
+          <div class="campo">
+            <label for="al-precio">Precio total ($)</label>
+            <input id="al-precio" type="text" inputmode="numeric" autocomplete="off">
+          </div>
+          <div class="campo">
+            <label for="al-sena">Seña que deja hoy ($, obligatoria)</label>
+            <input id="al-sena" type="text" inputmode="numeric" autocomplete="off">
+          </div>
+          <div class="campo">
+            <label for="al-medio">Pagó con</label>
+            <select id="al-medio"><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="tarjeta">Tarjeta</option></select>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="grupo" id="al-persona">
+        <legend>Quién la usa <span class="opcional">(opcional)</span></legend>
+        <div class="campo">
+          <label for="al-usa">Lo usa otra persona</label>
+          <input id="al-usa" type="text" autocomplete="off" autocapitalize="words" maxlength="80" placeholder="Nombre y edad: Tomás (8 años)" aria-describedby="al-usa-ayuda">
+          <p class="ayuda ayuda--chica" id="al-usa-ayuda">Para un menor: el alquiler queda a nombre del adulto, que firma, paga y recibe los mensajes.</p>
+        </div>
+        <fieldset class="campo cumple">
+          <legend id="al-cumple-titulo">Cumpleaños de la clienta <span class="opcional">(sin año)</span></legend>
+          <div class="cumple__fila">
+            <label for="al-cumple-dia" class="sr">Día del cumpleaños</label><select id="al-cumple-dia"></select>
+            <label for="al-cumple-mes" class="sr">Mes del cumpleaños</label><select id="al-cumple-mes"></select>
+          </div>
+        </fieldset>
+      </fieldset>
+
+      <fieldset class="grupo" id="al-regalo">
+        <legend>Regalo o cortesía <span class="opcional">(opcional)</span></legend>
+        <p class="ayuda ayuda--chica" id="al-regalos-antes"></p>
+        <label class="regalo__check"><input type="checkbox" id="al-regalo-si"> Recibió regalo o cortesía</label>
+        <label for="al-regalo-detalle" class="sr">Qué se le regaló</label>
+        <input id="al-regalo-detalle" class="regalo__detalle" type="text" autocomplete="off" placeholder="¿Qué se le regaló? (opcional)" hidden>
+      </fieldset>
+
+      <div class="campo" id="al-suma" hidden>
+        <label for="al-suma-precio">Suma al precio ($) <span class="opcional">(opcional)</span></label>
+        <input id="al-suma-precio" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+      </div>
+      <p class="hoja__error" id="al-error" role="alert"></p>
+    </div>
+    <div class="hoja__pie">
+      <button type="submit" class="boton boton--oscuro boton--ancho" id="al-guardar">Guardar alquiler</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Etiqueta adhesiva: vista previa e impresión con el diálogo del navegador hasta que esté la impresora -->
+<dialog class="hoja hoja--chica" id="dlg-etiqueta" aria-labelledby="dlg-etiqueta-titulo">
+  <div class="hoja__cabeza">
+    <div>
+      <h2 id="dlg-etiqueta-titulo">Etiqueta adhesiva</h2>
+      <p class="ayuda ayuda--chica">Vista previa en tamaño real aproximado (rollo de 62 mm).</p>
+    </div>
+    <button type="button" class="cerrar" data-cerrar aria-label="Cerrar">&times;</button>
+  </div>
+  <div class="hoja__cuerpo">
+    <div id="etiqueta-vista" class="etiqueta-vista"></div>
+    <p class="hoja__error" id="etiqueta-falta"></p>
+  </div>
+  <div class="hoja__pie">
+    <button type="button" class="boton boton--oscuro boton--ancho" id="etiqueta-imprimir">Imprimir etiqueta</button>
+  </div>
+</dialog>
+<div id="zona-impresion" class="zona-impresion" aria-hidden="true"></div>
+
+<div class="flotante" id="flotante" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js"></script>
+<script src="js/codigo.js"></script>
+<script src="js/datos-prueba.js"></script>
+<script src="js/base.js"></script>
+<script src="js/comun.js"></script>
+<script src="js/hoy.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+/* Sastrería Taya — back-office, versión "secciones de colores" (propuesta del 11/12/2026)
+   Se carga DESPUÉS de backoffice.css y solo cambia colores: cada sección de "Hoy" tiene su fondo pastel
+   para reconocerla de un vistazo en el celular, y las tarjetas de adentro quedan blancas para que resalten.
+   Los tonos salen de la paleta de la marca (rosa, mostaza, menta, azul) muy aclarados; el texto sigue en tinta.
+   Cada color va también en su atajo de la barra de arriba, para unir el botón con su sección. */
+
+:root {
+  /* fondo de la sección · borde · franja de arriba */
+  --s-mensajes: #f6ebdd;     --s-mensajes-borde: #e6d3b9;     --s-mensajes-franja: #d9b88c;     /* durazno */
+  --s-pruebas: #f9e8ec;      --s-pruebas-borde: #ecc9d1;      --s-pruebas-franja: #e7a1b0;      /* rosa */
+  --s-retiros: #e4f2eb;      --s-retiros-borde: #bfdfcf;      --s-retiros-franja: #8cceb5;      /* menta */
+  --s-devoluciones: #e7ebf6; --s-devoluciones-borde: #c7cfe8; --s-devoluciones-franja: #8f9fd3; /* azul */
+  --s-trastienda: #f8eed6;   --s-trastienda-borde: #ead9a8;   --s-trastienda-franja: #d9a441;   /* mostaza */
+  --s-tintoreria: #efe9f5;   --s-tintoreria-borde: #d8cce6;   --s-tintoreria-franja: #b5a2cf;   /* lila */
+}
+
+/* Cada sección: su fondo, su borde y una franja de color arriba */
+.bloque { border-top-width: 5px; }
+.buscar       { border-top-color: var(--linea); }
+.mensajes     { background: var(--s-mensajes);     border-color: var(--s-mensajes-borde);     border-top-color: var(--s-mensajes-franja); }
+.pruebas      { background: var(--s-pruebas);      border-color: var(--s-pruebas-borde);      border-top-color: var(--s-pruebas-franja); }
+.retiros      { background: var(--s-retiros);      border-color: var(--s-retiros-borde);      border-top-color: var(--s-retiros-franja); }
+.devoluciones { background: var(--s-devoluciones); border-color: var(--s-devoluciones-borde); border-top-color: var(--s-devoluciones-franja); }
+.trastienda   { background: var(--s-trastienda);   border-color: var(--s-trastienda-borde);   border-top-color: var(--s-trastienda-franja); }
+.tintoreria   { background: var(--s-tintoreria);   border-color: var(--s-tintoreria-borde);   border-top-color: var(--s-tintoreria-franja); }
+
+/* Tarjetas blancas con una sombra suave: se despegan del fondo de color */
+.msj, .lugar:not(.lugar--libre), .fila { border-color: transparent; box-shadow: 0 1px 3px rgb(30 27 28 / 0.12); }
+/* Lugar libre en un turno: punteado sobre el color, sin caja blanca */
+.lugar--libre { border-color: rgb(30 27 28 / 0.25); }
+/* Lo ya hecho: blanco más apagado, para que se note que terminó */
+.fila--hecha { background: rgb(255 255 255 / 0.55); box-shadow: none; border-color: rgb(30 27 28 / 0.12); }
+.msj__confirmar { background: rgb(255 255 255 / 0.7); border: 1px solid var(--linea); }
+.mandados li { border-top-color: rgb(30 27 28 / 0.12); }
+.turno { border-top-color: rgb(30 27 28 / 0.12); }
+
+/* Atajos de la barra: el mismo color que su sección.
+   La sección donde está parada (aria-current) sigue marcada en tinta, como en la versión actual. */
+.atajos a[href="#mensajes"]:not([aria-current])     { background: var(--s-mensajes);     box-shadow: inset 0 -3px 0 var(--s-mensajes-franja); }
+.atajos a[href="#pruebas"]:not([aria-current])      { background: var(--s-pruebas);      box-shadow: inset 0 -3px 0 var(--s-pruebas-franja); }
+.atajos a[href="#retiros"]:not([aria-current])      { background: var(--s-retiros);      box-shadow: inset 0 -3px 0 var(--s-retiros-franja); }
+.atajos a[href="#devoluciones"]:not([aria-current]) { background: var(--s-devoluciones); box-shadow: inset 0 -3px 0 var(--s-devoluciones-franja); }
+.atajos a[href="#trastienda"]:not([aria-current])   { background: var(--s-trastienda);   box-shadow: inset 0 -3px 0 var(--s-trastienda-franja); }
+.atajos a[href="#tintoreria"]:not([aria-current])   { background: var(--s-tintoreria);   box-shadow: inset 0 -3px 0 var(--s-tintoreria-franja); }
+
+@media (hover: hover) and (pointer: fine) {
+  .atajos a:not([aria-current]):hover { filter: brightness(0.96); }
+}
