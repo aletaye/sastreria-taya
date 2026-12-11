@@ -136,7 +136,8 @@ window.TayaDatos.listo.then(function () {
       if (web) await B.actualizar("prendas", id, { publicacion: "publicada" });
     }, () => {
       dlg.close();
-      area = ""; $("buscar-prenda").value = T.verCodigo(r.codigo); $("filtro-estado").value = "";
+      // Después del alta se ve el catálogo completo (antes se buscaba solo la prenda nueva y parecía que faltaban las demás).
+      area = ""; $("buscar-prenda").value = ""; $("filtro-estado").value = "";
       pintarPrendas();
       return "Dada de alta: " + T.verCodigo(r.codigo) + " · " + nombre + ".";
     }, (msg) => { $("alta-error").textContent = msg; });
