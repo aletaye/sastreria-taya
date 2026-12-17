@@ -9,7 +9,7 @@ window.TayaDatos.listo.then(function () {
   const esc = T.esc;
   const B = D.base;
   const { datos, accion, clienta, prendaPorCodigo, nombreCompleto, compromisos, fecha, DIA, NOMBRE_ESTADO, avisar, fotoHtml,
-    tintoreriaAtrasada, textoTintoreria } = D;
+    tintoreriaAtrasada, textoTintoreria, avisoDebe, debeAlquiler, verDebe } = D;
 
   // ── Prendas vs. clientas (la elección queda en la dirección: #prendas o #clientas) ──
   function mostrarVista() {
@@ -154,9 +154,9 @@ window.TayaDatos.listo.then(function () {
     $("lista-clientas").innerHTML = lista.map((c) => {
       const alqs = datos.alquileres.filter((a) => a.clienta === c.id).sort((x, y) => y.retiro.localeCompare(x.retiro));
       const regalos = alqs.filter((a) => a.regalo).map((a) => a.regaloDetalle || "sin detalle");
-      const detalle = alqs.map((a) => `<li>${esc(T.diaCorto.format(fecha(a.retiro)))} · ${esc(ESTADO_ALQUILER[a.estado])} · ${a.items.map((i) => T.verCodigo(D.prenda(i.prenda).codigo)).join(", ")}${a.usaNombre ? " · lo usa " + esc(a.usaNombre) : ""}</li>`).join("");
+      const detalle = alqs.map((a) => `<li>${esc(T.diaCorto.format(fecha(a.retiro)))} · ${esc(ESTADO_ALQUILER[a.estado])} · ${a.items.map((i) => T.verCodigo(D.prenda(i.prenda).codigo)).join(", ")}${a.usaNombre ? " · lo usa " + esc(a.usaNombre) : ""}${debeAlquiler(a) > 0 ? ` · <span class="debe debe--linea">${verDebe(debeAlquiler(a))}</span>` : ""}</li>`).join("");
       return `<li class="fila">
-        <div class="fila__cabeza"><p><strong>${esc(nombreCompleto(c))}</strong> <span class="tel">${esc(T.celularLocal(c.celular))}</span>${c.cumpleDia ? ` <span class="marca">Cumple ${D.verCumple(c)}</span>` : ""}</p>
+        <div class="fila__cabeza"><p><strong>${esc(nombreCompleto(c))}</strong> <span class="tel">${esc(T.celularLocal(c.celular))}</span>${c.cumpleDia ? ` <span class="marca">Cumple ${D.verCumple(c)}</span>` : ""}${avisoDebe(c)}</p>
           <span class="ayuda ayuda--chica">${alqs.length ? alqs.length + (alqs.length === 1 ? " alquiler" : " alquileres") : "Sin alquileres"}</span></div>
         ${detalle ? `<ul class="inv-alquileres" role="list">${detalle}</ul>` : ""}
         ${regalos.length ? `<p class="regalo__antes">Regalos: ${esc(regalos.join("; "))}</p>` : ""}

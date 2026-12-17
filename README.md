@@ -1,31 +1,39 @@
-# Sastrería Taya — sitio web
+# Sastrería Taya — sitio web y back-office
 
-Sitio de presentación de Sastrería Taya (Santa Lucía, Canelones): alquiler de vestidos, trajes y accesorios de fiesta.
+Alquiler de vestidos, trajes y accesorios de fiesta en Santa Lucía, Canelones (Uruguay).
+El proyecto tiene dos partes sobre la misma base de datos:
+
+- **Web pública:** presenta el local y lleva a reservar la prueba de vestuario (agenda en Cal.com).
+- **Back-office:** la herramienta de trabajo de María y Nazarena: pruebas del día, alquileres, ajustes,
+  retiros, devoluciones, tintorería, inventario y los mensajes de WhatsApp para mandar.
+
+Todavía no se difunde: el sitio y el back-office tienen `noindex` hasta que María y Nazarena den el OK.
 
 ## Estructura
 
 ```
-index.html            la portada (una sola página, responsiva)
-css/styles.css        estilos: primero celular, luego 600px y 1024px
-js/main.js            menú, acordeón, balanceo del tendedero, WhatsApp
-img/catalogo/         fotos de prendas (WebP, 720px de ancho), nombradas por código
-img/historia/         foto de la sastrería original
-img/marca/            logo
+propuesta-3.html        web pública: modelo elegido (el que lleva a la agenda)
+index.html              primera portada; propuesta-2 a propuesta-12: alternativas de diseño para comparar
+css/, js/, img/         estilos, comportamiento e imágenes de la web pública
+backoffice/             back-office: entrar.html (inicio de sesión), hoy.html, inventario.html, mapa.html
+supabase/               base de datos: 001 a 006 se ejecutan en orden en el SQL Editor de Supabase
+supabase/functions/     cal-webhook: recibe las reservas de Cal.com
+docs/                   diseño del back-office, guías de Cal.com y Supabase, manual de marca
+assets/banners/         pruebas de publicaciones para Instagram
 ```
 
 ## Cómo verlo
 
-Abrir `index.html` en el navegador, o publicar la carpeta en GitHub Pages o Netlify.
+- **Publicado:** GitHub Pages, desde la rama `main` (carpeta raíz).
+- **En la computadora:** abrir `propuesta-3.html` en el navegador. El back-office pide iniciar sesión con una usuaria de Supabase.
 
-## Pendientes antes de publicar
+## Tecnología
 
-- Número de WhatsApp en `js/main.js` (constante `WHATSAPP`).
-- Horario exacto del local.
-- Logo original en alta resolución (el actual es un recorte de Instagram).
-- Enlace de "Reservá tu prueba" a la página de reservas de Google Calendar (etapa 2).
-- Imágenes del catálogo: son ilustrativas (generadas en Canva); reemplazar por fotos reales con el mismo código.
+HTML, CSS y JavaScript sin frameworks ni compilación. Supabase (plan gratis) para la base de datos,
+el inicio de sesión y las fotos. Cal.com (plan gratis) para la agenda de pruebas.
+La clave secreta de Supabase nunca va en el código: las tablas se protegen con Row Level Security.
 
-## Agregar una prenda al tendedero
+## Estado y decisiones
 
-1. Guardar la foto en `img/catalogo/<CÓDIGO>.webp` (vertical 3:4, prenda sola en percha, fondo crema).
-2. Copiar un `<li>` del tendedero en `index.html`, cambiar código, nombre, `alt` y etiqueta, y el número de `--i` (posición).
+El estado por etapas, las decisiones del negocio y del sistema, y los pendientes están en `CLAUDE.md`.
+El diseño del back-office, en `docs/back-office.md`.

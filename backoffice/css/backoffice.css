@@ -218,6 +218,10 @@ html.ocupado, html.ocupado * { cursor: progress; }
 .lugar__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .lugar__hecho { font-size: 14px; font-weight: 600; color: var(--esmeralda); }
 /* Cumpleaños cerca de la prueba: para ofrecer una atención */
+/* "Debe $ xxx" (17/12/2026): solo informativo, en su propia línea debajo del nombre; en la lista de alquileres de
+   Clientas va al final de la línea del alquiler que corresponde. */
+.debe { display: block; margin-top: 2px; font-size: 14px; font-weight: 600; color: var(--bordo); font-variant-numeric: tabular-nums; }
+.debe--linea { display: inline; margin: 0; }
 .cumple-aviso { display: block; margin-top: 4px; font-size: 14px; font-weight: 600; color: var(--bordo); overflow-wrap: anywhere; }
 .cumple { margin: 0; padding: 0; border: 0; min-width: 0; }
 .cumple legend { padding: 0; margin-bottom: 4px; font-weight: 500; font-size: 15px; }

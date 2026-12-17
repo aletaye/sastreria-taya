@@ -29,6 +29,7 @@ Además: en Retiros, "Cobré y entregué" o "Entregar sin cobrar" (`entregar_alq
 ## Segunda revisión (08/12/2026)
 1. **Datos de prueba con catálogo:** 33 prendas (12 de mujer, 7 de hombre, 3 de niñas, 3 de niños, 8 accesorios) con códigos correlativos por área solo para ubicarlas (`1 000 001…`, `2 000 001…`). Fotos: las 7 ilustrativas de la web y 22 fotos con licencia libre (Wikimedia Commons y Flickr vía Openverse; créditos en Inventario y en `js/datos-prueba.js`). Algunas no tienen foto a propósito. Sin fotos de caras de chicos reales: las de niñas son vestidos sobre muñecas o sueltos.
 2. **Pantalla Inventario** (`backoffice/inventario.html`): prendas con filtro por área y estado, buscador por código o nombre, alta con el número de la grifa y lista de clientas con sus alquileres y regalos.
+   **Aviso "Debe $ xxx"** (17/12/2026, solo informativo): deuda de cada alquiler ya entregado (la tiene o devuelto) = precio total − lo pagado. El saldo de un alquiler reservado o listo no es deuda. No traba ninguna acción. Va debajo del nombre de la clienta en todas las pantallas (suma de sus alquileres) y, en Clientas, al final de la línea de cada alquiler que debe. Se calcula igual que la vista `alquileres_saldo`; la deuda se cerrará desde la administración contable.
 3. **Regalo o cortesía:** casilla opcional por alquiler y qué se regaló (`alquileres.regalo`, `regalo_detalle`). Se marca al crear el alquiler, en Retiros o en Trastienda. Si la clienta ya recibió algo antes, se avisa ("Ya recibió antes: muestra de perfume") para no repetir.
 4. **Agregar prendas a un alquiler** en cualquier momento antes de la entrega: botón "Agregar prenda" en Pruebas (si ya alquiló), Retiros y Trastienda. Mismos controles que al alquilar (código, choque de fechas). Se puede sumar un monto al precio. Si lo agregado trae ajustes, el alquiler vuelve a "Esperando ajustes"; el mensaje "Prenda lista" no se repite si ya se mandó. Función `agregar_prendas`. Todo lo que se agrega se alquila y vuelve.
 5. **Etiqueta adhesiva:** cada prenda del alquiler tiene "Imprimir etiqueta" con la vista previa (rollo de 62 mm, negro y rojo): nombre y apellido, día de retiro grande, recuadro AJUSTES en rojo y el código de la prenda. Se imprime con el diálogo del navegador hasta que esté la impresora. En la Trastienda se puede reimprimir. Sin QR por ahora.
@@ -149,12 +150,17 @@ Revisado con las skills oficiales de Supabase (`supabase` y `supabase-postgres-b
 
 "Próximo día que abre" quiere decir que un sábado se recuerdan las pruebas y devoluciones del lunes, y que se saltean los feriados.
 
-## Pantalla "Hoy" (prototipo)
-1. **Buscar prenda:** se escribe el código y se ve el estado y quién la tiene.
+## Pantalla "Hoy"
+1. **Buscar** (ampliado el 11/12/2026): un solo campo que reconoce qué se escribió.
+   - 7 números que empiezan con 1 a 5 → la ficha de la prenda: estado, quién la tiene o para quién está apartada, ajustes, foto y "Alquileres en los últimos 6 meses" (veces que se alquiló).
+   - Otros números (desde 3) → clientas con esos números en el celular.
+   - Letras → clientas por nombre o apellido (sin importar tildes) y prendas por nombre o descripción (hasta 5 de cada uno; si hay más, pide escribir más).
+   - De cada clienta: celular (tocarlo llama), lo que tiene en curso (prueba, Trastienda, Retiros con saldo, la tiene y cuándo devuelve) con un enlace "Ver en …" que baja a su tarjeta y la marca en verde un momento, y "Alquileres en los últimos 6 meses" (alquileres no cancelados con retiro desde hace 6 meses, incluye los apartados).
+   - Una cruz dentro del campo borra lo escrito y el último resultado.
 2. **Mensajes para mandar:** los más urgentes primero. Cada mensaje trae el texto editable y el botón **Abrir WhatsApp**. Al volver, la pantalla pregunta "¿Lo mandaste?" y lo registra con el nombre de quien lo mandó; "Deshacer" lo devuelve a la lista.
 3. **Pruebas:** los turnos del día con sus 2 lugares cada uno, con "Vino" y "No vino".
 4. **Retiros** (perchero de lo que está pronto): arriba lo que se retira hoy, con el saldo a cobrar y "Entregar"; abajo, **Próximos días**, con "Retira hoy".
-5. **Trastienda** (perchero de los ajustes pendientes): cada alquiler con sus ajustes para marcar; los urgentes y atrasados, avisados.
+5. **Trastienda** (perchero de los ajustes pendientes): cada alquiler con sus ajustes para marcar; los urgentes y atrasados, avisados. Cada prenda dice si ya está pronta (11/12/2026): "Prenda 1/2 · Pronta, sin ajustes" en menta, "Prenda 2/2 · Ajustes sin terminar" en bordó, "Ajustes hechos" al marcarlos. Sirve sobre todo cuando se agrega una prenda con ajuste a un alquiler que estaba en Retiros: el alquiler entero pasa a la Trastienda (un alquiler en un solo lugar) y vuelve a Retiros al terminar el último ajuste.
 6. **Devoluciones:** las atrasadas primero.
 7. **Tintorería:** cuándo vuelve cada prenda y "Volvió: disponible".
 
@@ -162,17 +168,25 @@ La barra de arriba (Mensajes, Pruebas, Retiros…) queda siempre a la vista y **
 
 En modo prueba WhatsApp se abre **sin número**, para no escribirle por error a un número real.
 
+**Avisos flotantes** (11/12/2026): quedan a la vista hasta que se tocan (en cualquier parte o en la ×), para leerlos con calma aunque estén atendiendo a varias personas. Un aviso nuevo reemplaza al anterior. Vale para Hoy e Inventario (`comun.js`).
+
+**Versión de colores, elegida el 17/12/2026:** `hoy.html` tiene un fondo pastel por sección (Mensajes durazno, Pruebas rosa, Retiros menta, Devoluciones celeste, Trastienda mostaza, Tintorería lila), tarjetas blancas con sombra y el mismo color en cada atajo de la barra (`css/backoffice-colores.css`, que se carga después de `backoffice.css`).
+
+**Inventario** (11/12/2026): después de dar de alta una prenda se ve el catálogo completo (antes quedaba filtrado por el código nuevo y parecía que faltaban prendas).
+
 ## Pruebas hechas
 - El esquema se ejecutó en Postgres (PGlite) imitando Supabase y pasó 76 controles: códigos por área, días hábiles, avisos, saldo, reglas de acceso y el flujo completo (anotar con cumpleaños, alquilar con alta nueva por número de grifa y quién la usa, código repetido, regalo, agregar prendas antes y después de la entrega, choque de fechas, ajuste, entrega, devolución, agradecimiento, tintorería) y el cálculo del cumpleaños (cambio de año, 29 de febrero, fechas imposibles).
 - El prototipo se recorrió entero en Chrome (99 controles en Hoy e Inventario, más 23 de fotos con imágenes reales: cámara, archivo, quitar, agregar después, recargar y el aviso de calidad para el catálogo; sin errores de JavaScript) y se revisó a 320, 375 y 1366 px.
 
 ## Próximos pasos
-1. Mostrarles el prototipo a María y Nazarena y ajustar los textos de los mensajes.
-2. Crear el proyecto de Supabase (plan gratis), ejecutar el esquema y crear sus usuarias.
+1. Mostrarles el prototipo a María y Nazarena y ajustar los textos de los mensajes. (Respuestas del 06/12 y 08/12 aplicadas; falta la revisión de la versión conectada.)
+2. Crear el proyecto de Supabase (plan gratis), ejecutar el esquema y crear sus usuarias. **Hecho el 10/12/2026.**
 2b. Dar de alta al equipo con `supabase/002_equipo.sql` y aplicar `supabase/003_revision.sql` (guía: `docs/guia-supabase.md`). **Hecho el 10/12/2026**, salvo Nazarena (falta su correo).
-3. Conectar "Hoy" a la base: inicio de sesión y lectura y escritura de datos. **Hecho el 11/12/2026** (`006`, `base.js`, `entrar.html`); falta que Ale ejecute `006` y lo pruebe (guía, sección 9).
-4. Pasar las reservas de Cal.com a la tabla `pruebas` con un webhook. **Preparado el 10/12/2026** (`004` y la función `cal-webhook`); falta instalarlo con la guía (sección 7) y confirmar si el plan gratis de Cal.com tiene webhooks.
-5. Pantallas siguientes: Ficha de prenda y Agenda de otros días (ver el mapa).
+3. Conectar "Hoy" a la base: inicio de sesión y lectura y escritura de datos. **Hecho el 11/12/2026** (`006`, `base.js`, `entrar.html`); ejecutado y probado por Ale en la plataforma real el mismo día.
+4. Pasar las reservas de Cal.com a la tabla `pruebas` con un webhook. **Hecho el 10/12/2026** (`004` y la función `cal-webhook`), instalado y probado por Ale. El celular es obligatorio en el formulario de Cal.com.
+5. Ajustes de uso tras la primera prueba real (11/12/2026): **hechos** (buscador ampliado, avisos que quedan, notas por prenda en la Trastienda, Inventario después del alta, versión de colores para evaluar).
+6. Antes de la pausa de fiestas (21/12): revisión con María y Nazarena (elegir versión de colores, practicar con la demostración), alta de Nazarena.
+7. Pantallas siguientes: Configuración (probadores, duración del turno, horarios, días de bloqueo), Preguntas frecuentes, Ficha de prenda y Agenda de otros días (ver el mapa).
 
 ## Respuestas de María y Nazarena (06/12/2026)
 - **Reservar una prenda que hoy está alquilada para una fecha más adelante:** sí. El sistema lo permite si las fechas no se pisan (contando los días de tintorería).

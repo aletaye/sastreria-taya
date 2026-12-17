@@ -13,7 +13,7 @@ window.TayaDatos.listo.then(function () {
   const { ahora, DIA, HOY, PROXIMO, esHoyReal, notaCerrado, datos, guardar, fecha, clienta, prenda, prendaPorCodigo,
     nombreCompleto, compromisos, chocaFechas, regalosDe, cambiarEstado, NOMBRE_ESTADO, avisar, fotoHtml,
     tintoreriaAtrasada, textoTintoreria, apartadaPara, fueraDelLocal,
-    avisoCumple, llenarCumple, leerCumple, accion, guardarTextos } = D;
+    avisoCumple, llenarCumple, leerCumple, accion, guardarTextos, avisoDebe } = D;
   const B = D.base;
 
   // En modo demostración, WhatsApp se abre SIN número: así nunca le escribimos a un desconocido.
@@ -86,7 +86,7 @@ window.TayaDatos.listo.then(function () {
       const texto = textoDe(v);
       return `<li class="msj" data-clave="${esc(v.clave)}" tabindex="-1">
         <span class="etiqueta etiqueta--${v.tipo}">${esc(datos.plantillas[v.tipo].titulo)}</span>
-        <p class="msj__persona"><strong>${esc(nombreCompleto(c))}</strong> <span class="tel">${esc(T.celularLocal(c.celular))}</span></p>
+        <p class="msj__persona"><strong>${esc(nombreCompleto(c))}</strong> <span class="tel">${esc(T.celularLocal(c.celular))}</span>${avisoDebe(c)}</p>
         <p class="msj__detalle">${esc(detalle(v))}</p>
         <label class="sr" for="txt-${esc(v.clave)}">Mensaje para ${esc(c.nombre)}</label>
         <textarea id="txt-${esc(v.clave)}" class="msj__texto" rows="5">${esc(texto)}</textarea>
@@ -202,6 +202,7 @@ window.TayaDatos.listo.then(function () {
           <div class="lugar__datos">
             <strong>${esc(nombreCompleto(c))}</strong>
             <span class="tel">${esc(T.celularLocal(c.celular))}</span>
+            ${avisoDebe(c)}
             ${t.notas ? `<span class="lugar__nota">${esc(t.notas)}</span>` : ""}
             ${marcas ? `<span class="lugar__marcas">${marcas}</span>` : ""}
             ${cumple ? `<span class="cumple-aviso">${esc(cumple)} · ofrecé una atención</span>` : ""}
@@ -659,7 +660,7 @@ window.TayaDatos.listo.then(function () {
 
   // Cabecera de cada fila: la clienta (o el adulto responsable) y, si la usa otra persona, quién.
   const cabezaFila = (c, extra, a) => `<div class="fila__cabeza">
-      <p><strong>${esc(nombreCompleto(c))}</strong> <span class="tel">${esc(T.celularLocal(c.celular))}</span></p>${extra || ""}
+      <p><strong>${esc(nombreCompleto(c))}</strong> <span class="tel">${esc(T.celularLocal(c.celular))}</span>${avisoDebe(c)}</p>${extra || ""}
     </div>${a && a.usaNombre ? `<p class="fila__usa">Lo usa: ${esc(a.usaNombre)}</p>` : ""}`;
 
   // Retiros = el perchero de lo que está pronto (sin ajustes pendientes): primero lo de hoy, después los próximos días.
@@ -882,7 +883,7 @@ window.TayaDatos.listo.then(function () {
     const lineas = enCursoDe(c);
     const ultimo = datos.alquileres.filter((a) => a.clienta === c.id && a.estado === "devuelto").sort((x, y) => y.devolucion.localeCompare(x.devolucion))[0];
     return `<li class="fila hallazgo">
-      <p><strong>${esc(nombreCompleto(c))}</strong> <a class="tel" href="tel:${esc(c.celular)}">${esc(T.celularLocal(c.celular))}</a></p>
+      <p><strong>${esc(nombreCompleto(c))}</strong> <a class="tel" href="tel:${esc(c.celular)}">${esc(T.celularLocal(c.celular))}</a>${avisoDebe(c)}</p>
       ${lineas.length ? lineas.map((l) => `<div class="hallazgo__linea"><p>${l.texto}</p>${l.prendas ? `<p class="hallazgo__prendas">${l.prendas}</p>` : ""}
         ${l.ir ? `<a href="#${l.ir.seccion}" data-ir="${l.ir.id || ""}">Ver en ${l.ir.nombre}</a>` : ""}</div>`).join("")
         : `<p class="ayuda">Nada en curso.${ultimo ? " Último alquiler: devolvió " + esc(T.diaCorto.format(fecha(ultimo.devolucion))) + "." : ""}</p>`}

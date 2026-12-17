@@ -85,6 +85,18 @@
   // Prendas del alquiler que todavía no están en el local: en tintorería o con otra clienta (prendas_en_el_local).
   const fueraDelLocal = (a) => a.items.map((i) => prenda(i.prenda)).filter((p) => !p.generico && ["tintoreria", "alquilada"].includes(p.estado));
 
+  // ── Deuda (17/12/2026, solo informativa) ──
+  // La deuda es de cada alquiler YA ENTREGADO (la tiene o devuelto) que no se pagó entero: precio total − lo pagado,
+  // igual que la vista alquileres_saldo de la base. Lo que falta pagar de un alquiler reservado o listo NO es deuda
+  // (es su saldo, que se cobra al entregar). Es solo informativo: no traba alquileres, reservas ni nada del sistema;
+  // María y Nazarena deciden si vuelven a alquilar. Se cerrará desde la administración contable (etapa futura).
+  const ENTREGADOS = ["retirado", "devuelto"];
+  const debeAlquiler = (a) => ENTREGADOS.includes(a.estado) ? Math.max(a.precio - a.pagos.reduce((s, p) => s + p.monto, 0), 0) : 0;
+  const debeClienta = (c) => datos.alquileres.filter((a) => a.clienta === c.id).reduce((s, a) => s + debeAlquiler(a), 0);
+  const verDebe = (monto) => "Debe " + T.pesos.format(monto);
+  // Aviso chico debajo del nombre; vacío si no debe nada.
+  const avisoDebe = (c) => { const d = debeClienta(c); return d > 0 ? `<span class="debe">${verDebe(d)}</span>` : ""; };
+
   // Cambia el estado de una prenda; los genéricos quedan siempre disponibles (igual que en la base).
   const cambiarEstado = (p, cambios) => { if (!p.generico) Object.assign(p, cambios); };
 
@@ -274,5 +286,6 @@
     ahora, DIA, HOY, notaCerrado, esHoyReal: T.mismaFecha(DIA, ahora), PROXIMO: T.siguienteDiaAbierto(DIA), DIAS_TINTORERIA,
     datos, listo, accion, pantalla, guardarTextos, base: B, fecha, clienta, prenda, prendaPorCodigo, nombreCompleto, compromisos, chocaFechas, regalosDe, cambiarEstado,
     tintoreriaAtrasada, textoTintoreria, apartadaPara, fueraDelLocal, NOMBRE_ESTADO, avisar, fotoHtml, botonesFoto, fotoDe, revisarFoto, limpiarFoto, fotoDePrendaEn, verCumple, avisoCumple, llenarCumple, leerCumple,
+    debeAlquiler, debeClienta, verDebe, avisoDebe,
   };
 })();
