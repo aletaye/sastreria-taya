@@ -181,11 +181,11 @@ En modo prueba WhatsApp se abre **sin número**, para no escribirle por error a 
 ## Próximos pasos
 1. Mostrarles el prototipo a María y Nazarena y ajustar los textos de los mensajes. (Respuestas del 06/12 y 08/12 aplicadas; falta la revisión de la versión conectada.)
 2. Crear el proyecto de Supabase (plan gratis), ejecutar el esquema y crear sus usuarias. **Hecho el 10/12/2026.**
-2b. Dar de alta al equipo con `supabase/002_equipo.sql` y aplicar `supabase/003_revision.sql` (guía: `docs/guia-supabase.md`). **Hecho el 10/12/2026**, salvo Nazarena (falta su correo).
+2b. Dar de alta al equipo con `supabase/002_equipo.sql` y aplicar `supabase/003_revision.sql` (guía: `docs/guia-supabase.md`). **Hecho el 10/12/2026**; Nazarena, el 19/12/2026.
 3. Conectar "Hoy" a la base: inicio de sesión y lectura y escritura de datos. **Hecho el 11/12/2026** (`006`, `base.js`, `entrar.html`); ejecutado y probado por Ale en la plataforma real el mismo día.
 4. Pasar las reservas de Cal.com a la tabla `pruebas` con un webhook. **Hecho el 10/12/2026** (`004` y la función `cal-webhook`), instalado y probado por Ale. El celular es obligatorio en el formulario de Cal.com.
 5. Ajustes de uso tras la primera prueba real (11/12/2026): **hechos** (buscador ampliado, avisos que quedan, notas por prenda en la Trastienda, Inventario después del alta, versión de colores para evaluar).
-6. Antes de la pausa de fiestas (21/12): revisión con María y Nazarena (elegir versión de colores, practicar con la demostración), alta de Nazarena.
+6. Antes de la pausa de fiestas (21/12): revisión con María y Nazarena (practicar con la demostración). Colores elegidos el 17/12 y Nazarena dada de alta el 19/12.
 7. Pantallas siguientes: Configuración (probadores, duración del turno, horarios, días de bloqueo), Preguntas frecuentes, Ficha de prenda y Agenda de otros días (ver el mapa).
 
 ## Respuestas de María y Nazarena (06/12/2026)
