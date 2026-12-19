@@ -294,24 +294,8 @@
   </form>
 </dialog>
 
-<!-- Etiqueta adhesiva: vista previa e impresión con el diálogo del navegador hasta que esté la impresora -->
-<dialog class="hoja hoja--chica" id="dlg-etiqueta" aria-labelledby="dlg-etiqueta-titulo">
-  <div class="hoja__cabeza">
-    <div>
-      <h2 id="dlg-etiqueta-titulo">Etiqueta adhesiva</h2>
-      <p class="ayuda ayuda--chica">Vista previa en tamaño real aproximado (rollo de 62 mm).</p>
-    </div>
-    <button type="button" class="cerrar" data-cerrar aria-label="Cerrar">&times;</button>
-  </div>
-  <div class="hoja__cuerpo">
-    <div id="etiqueta-vista" class="etiqueta-vista"></div>
-    <p class="hoja__error" id="etiqueta-falta"></p>
-  </div>
-  <div class="hoja__pie">
-    <button type="button" class="boton boton--oscuro boton--ancho" id="etiqueta-imprimir">Imprimir etiqueta</button>
-  </div>
-</dialog>
-<div id="zona-impresion" class="zona-impresion" aria-hidden="true"></div>
+<!-- La etiqueta adhesiva (vista previa e impresión) y la hoja "Cambiar grifa" las agrega js/comun.js (19/12/2026),
+     porque se usan también en Inventario. -->
 
 <div class="flotante" id="flotante" role="status" aria-live="polite"></div>
 

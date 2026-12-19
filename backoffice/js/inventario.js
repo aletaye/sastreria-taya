@@ -1,6 +1,7 @@
 /* Sastrería Taya — pantalla "Inventario", conectada a Supabase (11/12/2026).
    Lista de prendas (con filtro por área y estado) y de clientas, y alta de prendas con el código de la grifa
-   (función alta_prenda de la base; la foto se sube a Storage). */
+   (función alta_prenda de la base; la foto se sube a Storage). Cada tarjeta tiene "Cambiar grifa" (19/12/2026, 009;
+   la hoja está en comun.js) y el buscador encuentra también por un código anterior. */
 window.TayaDatos.listo.then(function () {
   "use strict";
   const T = window.Taya;
@@ -9,7 +10,8 @@ window.TayaDatos.listo.then(function () {
   const esc = T.esc;
   const B = D.base;
   const { datos, accion, clienta, prendaPorCodigo, nombreCompleto, compromisos, fecha, DIA, NOMBRE_ESTADO, avisar, fotoHtml,
-    tintoreriaAtrasada, textoTintoreria, avisoDebe, debeAlquiler, verDebe } = D;
+    tintoreriaAtrasada, textoTintoreria, avisoDebe, debeAlquiler, verDebe,
+    problemaCodigoAnterior, anterioresHtml, avisoReemplazadaHtml, botonCambiarGrifa } = D;
 
   // ── Prendas vs. clientas (la elección queda en la dirección: #prendas o #clientas) ──
   function mostrarVista() {
@@ -44,7 +46,9 @@ window.TayaDatos.listo.then(function () {
     const texto = $("buscar-prenda").value.trim().toLowerCase();
     const digitos = texto.replace(/\D/g, "");
     const estado = $("filtro-estado").value;
-    const pasaTexto = (p) => !texto || p.nombre.toLowerCase().includes(texto) || (digitos.length >= 2 && p.codigo.includes(digitos));
+    // Un código anterior (grifa reemplazada, 009) también encuentra la prenda; la tarjeta lo avisa.
+    const porAnterior = (p) => digitos.length >= 2 && !p.codigo.includes(digitos) && (p.anteriores || []).some((a) => a.codigo.includes(digitos));
+    const pasaTexto = (p) => !texto || p.nombre.toLowerCase().includes(texto) || (digitos.length >= 2 && p.codigo.includes(digitos)) || porAnterior(p);
     const pasaEstado = (p) => !estado || (estado === "sin_foto" ? !p.foto : estado === "en_web" ? p.web : p.estado === estado);
     const base = datos.prendas.filter((p) => pasaTexto(p) && pasaEstado(p));
     const lista = base.filter((p) => !area || p.area === area).sort((x, y) => x.codigo.localeCompare(y.codigo));
@@ -58,12 +62,15 @@ window.TayaDatos.listo.then(function () {
       return `<li class="inv-prenda">
         ${fotoHtml(p, "inv-prenda__foto")}
         <div class="inv-prenda__texto">
+          ${porAnterior(p) ? avisoReemplazadaHtml(p) : ""}
           <p class="codigo">${T.verCodigo(p.codigo)}</p>
+          ${anterioresHtml(p)}
           <p class="inv-prenda__nombre">${esc(p.nombre)}</p>
           <p><span class="estado estado--${p.estado}">${NOMBRE_ESTADO[p.estado]}</span>${p.generico ? ' <span class="marca">Genérico</span>' : ""}</p>
           ${sit ? `<p class="inv-prenda__sit${tintoreriaAtrasada(p) ? " cuando--atrasado" : ""}">${esc(sit)}</p>` : ""}
           <label class="inv-web"><input type="checkbox" data-web="${p.id}"${p.web ? " checked" : ""}${p.foto ? "" : " disabled"}> En la web${p.foto ? "" : ' <span class="opcional">(necesita foto)</span>'}</label>
           <div class="foto-elegir__botones" data-foto-prenda="${p.id}">${p.foto ? D.botonesFoto("Cambiar foto") : D.botonesFoto()}</div>
+          ${botonCambiarGrifa(p)}
         </div>
       </li>`;
     }).join("");
@@ -123,6 +130,7 @@ window.TayaDatos.listo.then(function () {
     if (!r.ok) return mal(T.problemaCodigo(r), "alta-codigo");
     const existe = prendaPorCodigo(r.codigo);
     if (existe) return mal("El código " + T.verCodigo(r.codigo) + " ya es de «" + existe.nombre + "». Sacá otra grifa de la bolsa.", "alta-codigo");
+    if (problemaCodigoAnterior(r.codigo)) return mal(problemaCodigoAnterior(r.codigo), "alta-codigo");
     const nombre = $("alta-nombre").value.trim();
     if (!nombre) return mal("Escribí el nombre de la prenda.", "alta-nombre");
     if ($("alta-web").checked && !D.fotoDe($("alta-foto"))) return mal("Para mostrarla en la web necesita foto: sacala o desmarcá la casilla.", "alta-web");

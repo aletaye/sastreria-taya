@@ -1,5 +1,5 @@
 /* Sastrería Taya — pantalla "Hoy", conectada a Supabase (11/12/2026).
-   Cada acción llama a una función de la base (supabase/001 a 007):
+   Cada acción llama a una función de la base (supabase/001 a 009; "Cambiar grifa" → cambiar_codigo_prenda, en comun.js):
      anotar prueba → anotar_prueba · alquilar → crear_alquiler · agregar prenda → agregar_prendas
      ajuste hecho → marcar_ajuste · entregar → entregar_alquiler · recibir → registrar_devolucion
      volvió → volver_de_tintoreria · retira hoy → adelantar_retiro · mensajes → estado_aviso (al abrir WhatsApp) y registrar_aviso
@@ -13,7 +13,8 @@ window.TayaDatos.listo.then(function () {
   const { ahora, DIA, HOY, PROXIMO, esHoyReal, notaCerrado, datos, guardar, fecha, clienta, prenda, prendaPorCodigo,
     nombreCompleto, compromisos, chocaFechas, regalosDe, cambiarEstado, NOMBRE_ESTADO, avisar, fotoHtml,
     tintoreriaAtrasada, textoTintoreria, apartadaPara, fueraDelLocal,
-    avisoCumple, llenarCumple, leerCumple, accion, guardarTextos, avisoDebe } = D;
+    avisoCumple, llenarCumple, leerCumple, accion, guardarTextos, avisoDebe,
+    prendaPorCodigoAnterior, problemaCodigoAnterior, anterioresHtml, avisoReemplazadaHtml, botonCambiarGrifa } = D;
   const B = D.base;
 
   // En modo demostración, WhatsApp se abre SIN número: así nunca le escribimos a un desconocido.
@@ -427,6 +428,8 @@ window.TayaDatos.listo.then(function () {
     const mal = (msg) => { err.textContent = msg; $("al-codigo").setAttribute("aria-invalid", "true"); };
     if (!r.ok) return mal(T.problemaCodigo(r));
     const p = prendaPorCodigo(r.codigo);
+    const fue = !p && prendaPorCodigoAnterior(r.codigo);
+    if (fue) return mal("La grifa " + T.verCodigo(r.codigo) + " se reemplazó: «" + fue.prenda.nombre + "» ahora es " + T.verCodigo(fue.prenda.codigo) + ". Escribí ese código.");
     if (!p) return mal("No hay ninguna prenda con el código " + T.verCodigo(r.codigo) + ". Si es nueva, usá «Es una prenda nueva».");
     if (enBorrador(r.codigo)) return mal("Esa prenda ya está en la lista.");
     if (borrador.alquiler && borrador.alquiler.items.some((i) => i.prenda === p.id)) return mal("Esa prenda ya es parte de este alquiler.");
@@ -490,6 +493,7 @@ window.TayaDatos.listo.then(function () {
     if (!r.ok) return mal(T.problemaCodigo(r) + " (código de la grifa)", "al-nueva-codigo");
     const existe = prendaPorCodigo(r.codigo);
     if (existe) return mal("El código " + T.verCodigo(r.codigo) + " ya es de «" + existe.nombre + "». Sacá otra grifa de la bolsa.", "al-nueva-codigo");
+    if (problemaCodigoAnterior(r.codigo)) return mal(problemaCodigoAnterior(r.codigo), "al-nueva-codigo");
     if (enBorrador(r.codigo)) return mal("Ese código ya está en la lista.", "al-nueva-codigo");
     const nombre = $("al-nueva-nombre").value.trim();
     if (!nombre) return mal("Escribí el nombre de la prenda nueva.", "al-nueva-nombre");
@@ -597,54 +601,10 @@ window.TayaDatos.listo.then(function () {
     }
   });
 
-  // ══════════════ Etiqueta adhesiva (vista previa hasta que esté la impresora) ══════════════
-  // Rollo continuo de 62 mm (Brother DK-22251, negro y rojo): nombre, día de retiro grande, AJUSTES en rojo y el código.
-  const diaEtiqueta = (iso) => {
-    if (!iso) return "A definir";
-    const f = fecha(iso);
-    const sem = new Intl.DateTimeFormat("es-UY", { weekday: "short" }).format(f).replace(".", "");
-    const mes = new Intl.DateTimeFormat("es-UY", { month: "short" }).format(f).replace(".", "");
-    return (sem + " " + f.getDate() + " " + mes).toUpperCase();
-  };
-  function etiquetaHtml(e) {
-    return `<div class="etq">
-      <div class="etq__cabeza"><span>Sastrería Taya</span><span>${esc(e.evento || "")}</span></div>
-      <p class="etq__nombre">${esc(nombreCompleto(e.clienta))}</p>
-      ${e.usa ? `<p class="etq__usa">Lo usa: ${esc(e.usa)}</p>` : ""}
-      <p class="etq__retira"><span>Retira</span> ${esc(diaEtiqueta(e.retiro))}</p>
-      ${e.total > 1 ? `<p class="etq__parte">Prenda ${e.numero} de ${e.total}</p>` : ""}
-      ${e.arreglos && e.arreglos.trim()
-        ? `<div class="etq__ajustes"><b>Ajustes</b> ${esc(e.arreglos.trim())}</div>`
-        : '<p class="etq__sin">Sin ajustes</p>'}
-      <p class="etq__prenda"><span class="etq__codigo">${T.verCodigo(e.prenda.codigo)}</span> ${esc(e.prenda.nombre)}</p>
-    </div>`;
-  }
-  const dlgEtq = $("dlg-etiqueta");
-  function mostrarEtiqueta(e) {
-    $("etiqueta-vista").innerHTML = etiquetaHtml(e);
-    $("etiqueta-falta").textContent = e.retiro ? "" : "Todavía no está el día de retiro: completalo antes de imprimir.";
-    dlgEtq.showModal();
-  }
-  $("etiqueta-imprimir").addEventListener("click", () => {
-    // Se imprime solo la etiqueta: se copia a una zona aparte y el resto de la página se oculta al imprimir.
-    $("zona-impresion").innerHTML = $("etiqueta-vista").innerHTML;
-    document.documentElement.classList.add("imprimiendo");
-    window.print();
-  });
-  window.addEventListener("afterprint", () => {
-    document.documentElement.classList.remove("imprimiendo");
-    $("zona-impresion").innerHTML = "";
-  });
-  // Etiquetas de prendas que ya están en la trastienda (para reimprimir).
-  document.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-etiqueta]");
-    if (!b) return;
-    const [aId, pId] = b.dataset.etiqueta.split("|");
-    const a = datos.alquileres.find((x) => x.id === aId);
-    const it = a.items.find((i) => i.prenda === pId);
-    mostrarEtiqueta({ clienta: clienta(a.clienta), retiro: a.retiro, prenda: prenda(pId), arreglos: it.arreglos, evento: a.evento, usa: a.usaNombre,
-      numero: a.items.indexOf(it) + 1, total: a.items.length });
-  });
+  // ══════════════ Etiqueta adhesiva ══════════════
+  // Desde el 19/12/2026 está en comun.js (mostrarEtiqueta y los botones data-etiqueta="alquiler|prenda"),
+  // porque también se reimprime después de cambiar una grifa en Inventario.
+  const mostrarEtiqueta = D.mostrarEtiqueta;
 
   // ══════════════ Retiros, devoluciones, trastienda y tintorería ══════════════
   // Regalo o cortesía del alquiler (opcional), con los que ya recibió antes para no repetir.
@@ -998,7 +958,9 @@ window.TayaDatos.listo.then(function () {
   });
 
   function fichaPrenda(r) {
-    const p = prendaPorCodigo(r.codigo);
+    // Un código anterior (grifa reemplazada, 009) también encuentra la prenda, con el aviso arriba.
+    const fue = prendaPorCodigo(r.codigo) ? null : prendaPorCodigoAnterior(r.codigo);
+    const p = fue ? fue.prenda : prendaPorCodigo(r.codigo);
     if (!p) { $("codigo").setAttribute("aria-invalid", "true"); $("resultado").innerHTML = `<p class="resultado__error">No hay ninguna prenda con el código ${T.verCodigo(r.codigo)}.</p>`; return; }
     const salida = $("resultado");
 
@@ -1013,18 +975,26 @@ window.TayaDatos.listo.then(function () {
     if (p.generico) situaciones.push("Accesorio genérico: se presta sin controlar si está en otro alquiler.");
     if (p.estado === "tintoreria") situaciones.unshift(`<span class="${tintoreriaAtrasada(p) ? "cuando--atrasado" : ""}">En tintorería · ${esc(textoTintoreria(p))}.</span>`);
 
-    salida.innerHTML = `<div class="ficha">
+    salida.innerHTML = `${fue ? avisoReemplazadaHtml(p) : ""}<div class="ficha">
       ${fotoHtml(p, "ficha__foto")}
       <div class="ficha__texto">
         <p class="ficha__codigo"><span class="codigo">${T.verCodigo(p.codigo)}</span>${p.codigoViejo ? ` <span class="ficha__viejo">antes ${esc(p.codigoViejo)}</span>` : ""}</p>
+        ${anterioresHtml(p)}
         <p class="ficha__nombre">${esc(p.nombre)}</p>
         <p class="ficha__datos"><span class="estado estado--${p.estado}">${NOMBRE_ESTADO[p.estado]}</span> ${T.NOMBRE_AREA[p.area]}</p>
         ${situaciones.map((s) => `<p class="ficha__situacion">${s}</p>`).join("")}
         ${p.generico ? "" : lineaSeisMeses(recientes((a) => a.items.some((i) => i.prenda === p.id)))}
         <div class="foto-elegir__botones" data-foto-prenda="${p.id}">${p.foto ? D.botonesFoto("Cambiar foto") : D.botonesFoto()}</div>
+        ${botonCambiarGrifa(p)}
       </div>
     </div>`;
   }
+  // Después de "Cambiar grifa": la ficha se vuelve a mostrar con el código nuevo.
+  document.addEventListener("grifa-cambiada", (e) => {
+    if (!$("resultado").querySelector(".ficha")) return;
+    $("codigo").value = T.verCodigo(e.detail.prenda.codigo);
+    $("form-buscar").requestSubmit();
+  });
 
   // La cruz del campo: borra lo escrito y el último resultado. Se ve solo cuando hay algo escrito.
   const borrarBusqueda = $("buscar-borrar");

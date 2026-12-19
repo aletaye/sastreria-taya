@@ -2,7 +2,7 @@
    · Inicio de sesión: sin sesión, manda a entrar.html. La clave publicable es pública a propósito (va en la página):
      lo que protege los datos son las reglas de la base (RLS) y el inicio de sesión. Nunca poner acá la clave secreta.
    · recargar(): lee las tablas y arma los datos con la misma forma que usaba el prototipo, así las pantallas
-     siguen igual. Las acciones llaman a las funciones de la base (supabase/001 a 006) y después se vuelve a leer.
+     siguen igual. Las acciones llaman a las funciones de la base (supabase/001 a 009) y después se vuelve a leer.
    · Datos de demostración: aDemo() convierte los datos del prototipo (datos-prueba.js) para cargar_demo(). */
 (function () {
   "use strict";
@@ -42,6 +42,10 @@
     if (error) throw fallo(error);
     return data;
   }
+  // Para tablas que agrega un script nuevo: si todavía no se corrió en Supabase, la pantalla sigue andando sin ellas.
+  async function leerSiHay(tabla) {
+    try { return await leer(tabla); } catch (e) { return []; }
+  }
   async function rpc(funcion, args) {
     const { data, error } = await sb.rpc(funcion, args || {});
     if (error) throw fallo(error);
@@ -67,12 +71,13 @@
   async function recargar() {
     const hoy = hoyReal();
     const hace60 = T.iso(T.sumarDias(new Date(hoy + "T00:00:00"), -60));
-    const [clientas, prendas, pruebas, alquileres, items, pagos, avisos, avisosDeHoy, plantillas, perfiles, roles, config] = await Promise.all([
+    const [clientas, prendas, pruebas, alquileres, items, pagos, avisos, avisosDeHoy, plantillas, perfiles, roles, config, anteriores] = await Promise.all([
       leer("clientas"), leer("prendas"),
       leer("pruebas", (q) => q.gte("inicio", hace60 + "T00:00:00-03:00")),
       leer("alquileres"), leer("alquiler_prendas"), leer("pagos"),
       leer("avisos", (q) => q.eq("para_dia", hoy)),
       leer("avisos_de_hoy"), leer("plantillas"), leer("perfiles"), leer("perfil_roles"), leer("configuracion"),
+      leerSiHay("prenda_codigos_anteriores"), // 009: grifas reemplazadas
     ]);
     const nombreDe = Object.fromEntries(perfiles.map((p) => [p.id, p.nombre]));
 
@@ -86,7 +91,10 @@
     datos.prendas = prendas.map((p) => ({ id: p.id, codigo: p.codigo, nombre: p.nombre, area: p.area, codigoViejo: p.codigo_viejo,
       foto: miniDe(p.foto_url), fotoGrande: p.foto_url, generico: p.generico, estado: p.estado, disponibleDesde: p.disponible_desde,
       web: p.publicacion === "publicada", tipo: p.tipo, talle: p.talle, color: p.color, descripcion: p.descripcion,
-      volvioHoy: p.volvio_en && enUruguay(p.volvio_en).fecha === hoy && p.estado !== "tintoreria" ? enUruguay(p.volvio_en).hora : null }));
+      volvioHoy: p.volvio_en && enUruguay(p.volvio_en).fecha === hoy && p.estado !== "tintoreria" ? enUruguay(p.volvio_en).hora : null,
+      // Códigos de grifa que tuvo antes (009), del más viejo al más nuevo.
+      anteriores: anteriores.filter((x) => x.prenda_id === p.id).sort((x, y) => x.reemplazado_en.localeCompare(y.reemplazado_en))
+        .map((x) => ({ codigo: x.codigo, motivo: x.motivo, nota: x.nota || "", fecha: enUruguay(x.reemplazado_en).fecha })) }));
     datos.pruebas = pruebas.map((t) => ({ id: t.id, clienta: t.clienta_id, ...enUruguay(t.inicio), estado: t.estado, origen: t.origen, notas: t.notas || "" }));
     datos.alquileres = alquileres.map((a) => {
       const suyos = pagos.filter((p) => p.alquiler_id === a.id);

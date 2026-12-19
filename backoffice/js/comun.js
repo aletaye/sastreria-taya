@@ -252,6 +252,202 @@
     });
   }
 
+  // ══════════════ Grifa reemplazada (19/12/2026, supabase/009_cambiar_grifa.sql) ══════════════
+  // Si la grifa se pierde o se deteriora, se le cose otra: el código actual queda como "anterior" y no se vuelve a usar.
+  const MOTIVO_GRIFA = { perdida: "perdida", deteriorada: "deteriorada", otro: "otro motivo" };
+  const diaMes = (iso) => iso.slice(8, 10) + "/" + iso.slice(5, 7);
+  // ¿Ese código fue de alguna prenda? → { prenda, anterior }
+  function prendaPorCodigoAnterior(codigo) {
+    for (const p of datos.prendas) {
+      const a = (p.anteriores || []).find((x) => x.codigo === codigo);
+      if (a) return { prenda: p, anterior: a };
+    }
+    return null;
+  }
+  // Para el alta: el mismo mensaje que da la base.
+  function problemaCodigoAnterior(codigo) {
+    const r = prendaPorCodigoAnterior(codigo);
+    return r ? "El código " + T.verCodigo(codigo) + " fue de «" + r.prenda.nombre + "» (grifa reemplazada el " + diaMes(r.anterior.fecha) + "). Sacá otra grifa de la bolsa." : "";
+  }
+  // "Antes: 1 000 001, perdida, 19/12" (chiquito, en la ficha)
+  const anterioresHtml = (p) => (p.anteriores || []).length
+    ? `<p class="grifa-antes">Antes: ${p.anteriores.map((a) => `<span class="grifa-antes__codigo">${T.verCodigo(a.codigo)}</span>, ${MOTIVO_GRIFA[a.motivo]}, ${diaMes(a.fecha)}${a.nota ? " (" + T.esc(a.nota) + ")" : ""}`).join(" · ")}</p>` : "";
+  const avisoReemplazadaHtml = (p) => `<p class="grifa-aviso" role="status">Grifa reemplazada: ahora es <span class="codigo">${T.verCodigo(p.codigo)}</span></p>`;
+  const botonCambiarGrifa = (p) => `<button type="button" class="boton boton--texto boton--chico grifa-cambiar" data-cambiar-grifa="${p.id}">Cambiar grifa</button>`;
+
+  // ══════════════ Etiqueta adhesiva (vista previa hasta que esté la impresora) ══════════════
+  // Rollo continuo de 62 mm (Brother DK-22251, negro y rojo): nombre, día de retiro grande, AJUSTES en rojo y el código.
+  // (Estaba en hoy.js; desde el 19/12/2026 está acá para reimprimirla también después de cambiar una grifa en Inventario.)
+  document.body.insertAdjacentHTML("beforeend", `
+<dialog class="hoja hoja--chica" id="dlg-etiqueta" aria-labelledby="dlg-etiqueta-titulo">
+  <div class="hoja__cabeza">
+    <div>
+      <h2 id="dlg-etiqueta-titulo">Etiqueta adhesiva</h2>
+      <p class="ayuda ayuda--chica">Vista previa en tamaño real aproximado (rollo de 62 mm).</p>
+    </div>
+    <button type="button" class="cerrar" data-cerrar aria-label="Cerrar">&times;</button>
+  </div>
+  <div class="hoja__cuerpo">
+    <div id="etiqueta-vista" class="etiqueta-vista"></div>
+    <p class="hoja__error" id="etiqueta-falta"></p>
+  </div>
+  <div class="hoja__pie">
+    <button type="button" class="boton boton--oscuro boton--ancho" id="etiqueta-imprimir">Imprimir etiqueta</button>
+  </div>
+</dialog>
+<div id="zona-impresion" class="zona-impresion" aria-hidden="true"></div>`);
+  const diaEtiqueta = (iso) => {
+    if (!iso) return "A definir";
+    const f = fecha(iso);
+    const sem = new Intl.DateTimeFormat("es-UY", { weekday: "short" }).format(f).replace(".", "");
+    const mes = new Intl.DateTimeFormat("es-UY", { month: "short" }).format(f).replace(".", "");
+    return (sem + " " + f.getDate() + " " + mes).toUpperCase();
+  };
+  function etiquetaHtml(e) {
+    const esc = T.esc;
+    return `<div class="etq">
+      <div class="etq__cabeza"><span>Sastrería Taya</span><span>${esc(e.evento || "")}</span></div>
+      <p class="etq__nombre">${esc(nombreCompleto(e.clienta))}</p>
+      ${e.usa ? `<p class="etq__usa">Lo usa: ${esc(e.usa)}</p>` : ""}
+      <p class="etq__retira"><span>Retira</span> ${esc(diaEtiqueta(e.retiro))}</p>
+      ${e.total > 1 ? `<p class="etq__parte">Prenda ${e.numero} de ${e.total}</p>` : ""}
+      ${e.arreglos && e.arreglos.trim()
+        ? `<div class="etq__ajustes"><b>Ajustes</b> ${esc(e.arreglos.trim())}</div>`
+        : '<p class="etq__sin">Sin ajustes</p>'}
+      <p class="etq__prenda"><span class="etq__codigo">${T.verCodigo(e.prenda.codigo)}</span> ${esc(e.prenda.nombre)}</p>
+    </div>`;
+  }
+  function mostrarEtiqueta(e) {
+    $("etiqueta-vista").innerHTML = etiquetaHtml(e);
+    $("etiqueta-falta").textContent = e.retiro ? "" : "Todavía no está el día de retiro: completalo antes de imprimir.";
+    $("dlg-etiqueta").showModal();
+  }
+  $("etiqueta-imprimir").addEventListener("click", () => {
+    // Se imprime solo la etiqueta: se copia a una zona aparte y el resto de la página se oculta al imprimir.
+    $("zona-impresion").innerHTML = $("etiqueta-vista").innerHTML;
+    document.documentElement.classList.add("imprimiendo");
+    window.print();
+  });
+  window.addEventListener("afterprint", () => {
+    document.documentElement.classList.remove("imprimiendo");
+    $("zona-impresion").innerHTML = "";
+  });
+  // Etiquetas de prendas de un alquiler ya cargado (para reimprimir): data-etiqueta="alquiler|prenda".
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-etiqueta]");
+    if (!b) return;
+    const [aId, pId] = b.dataset.etiqueta.split("|");
+    const a = datos.alquileres.find((x) => x.id === aId);
+    const it = a && a.items.find((i) => i.prenda === pId);
+    if (!it) return;
+    const abierta = b.closest("dialog[open]");
+    if (abierta) abierta.close();
+    mostrarEtiqueta({ clienta: clienta(a.clienta), retiro: a.retiro, prenda: prenda(pId), arreglos: it.arreglos, evento: a.evento, usa: a.usaNombre,
+      numero: a.items.indexOf(it) + 1, total: a.items.length });
+  });
+
+  // ── Hoja "Cambiar grifa" (desde la ficha de la prenda en Hoy y en Inventario) ──
+  document.body.insertAdjacentHTML("beforeend", `
+<dialog class="hoja" id="dlg-grifa" aria-labelledby="dlg-grifa-titulo">
+  <form id="form-grifa" novalidate>
+    <div class="hoja__cabeza">
+      <h2 id="dlg-grifa-titulo">Cambiar grifa</h2>
+      <button type="button" class="cerrar" data-cerrar aria-label="Cerrar">&times;</button>
+    </div>
+    <div class="hoja__cuerpo" id="grifa-pedir">
+      <p class="ayuda">Para cuando la grifa se perdió o se deterioró. La prenda sigue siendo la misma, con sus alquileres; el código actual queda guardado y no se vuelve a usar.</p>
+      <p class="grifa-prenda" id="grifa-prenda"></p>
+      <div class="campo">
+        <p class="campo__titulo">Código actual</p>
+        <p class="codigo grifa-actual" id="grifa-actual"></p>
+      </div>
+      <div class="campo">
+        <label for="grifa-codigo">Código nuevo <span class="opcional">(el de la grifa que le vas a coser)</span></label>
+        <input id="grifa-codigo" type="text" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="1 000 001" class="campo-codigo inv-codigo">
+        <p class="ayuda ayuda--chica grifa-area" id="grifa-area" aria-live="polite"></p>
+      </div>
+      <fieldset class="grupo grifa-motivo">
+        <legend>Motivo</legend>
+        <label class="regalo__check"><input type="radio" name="grifa-motivo" value="perdida"> Se perdió</label>
+        <label class="regalo__check"><input type="radio" name="grifa-motivo" value="deteriorada"> Está deteriorada</label>
+        <label class="regalo__check"><input type="radio" name="grifa-motivo" value="otro"> Otro</label>
+      </fieldset>
+      <div class="campo">
+        <label for="grifa-nota">Nota <span class="opcional">(opcional)</span></label>
+        <input id="grifa-nota" type="text" autocomplete="off" placeholder="Por ejemplo: se descosió en la tintorería">
+      </div>
+      <p class="hoja__error" id="grifa-error" role="alert"></p>
+    </div>
+    <div class="hoja__cuerpo" id="grifa-listo" hidden>
+      <p class="grifa-listo" id="grifa-listo-texto" tabindex="-1"></p>
+      <div class="grifa-etiquetas" id="grifa-etiquetas"></div>
+    </div>
+    <div class="hoja__pie">
+      <button type="submit" class="boton boton--oscuro boton--ancho" id="grifa-guardar">Cambiar grifa</button>
+      <button type="button" class="boton boton--borde boton--ancho" id="grifa-cerrar" data-cerrar hidden>Listo</button>
+    </div>
+  </form>
+</dialog>`);
+  let grifaDe = null; // id de la prenda de la hoja abierta
+  function abrirCambiarGrifa(id) {
+    const p = prenda(id);
+    if (!p) return;
+    grifaDe = p.id;
+    $("form-grifa").reset();
+    $("grifa-pedir").hidden = false; $("grifa-listo").hidden = true;
+    $("grifa-guardar").hidden = false; $("grifa-cerrar").hidden = true;
+    $("grifa-prenda").innerHTML = `Prenda: <strong>${T.esc(p.nombre)}</strong>`;
+    $("grifa-actual").textContent = T.verCodigo(p.codigo);
+    $("grifa-error").textContent = ""; $("grifa-area").textContent = "";
+    $("dlg-grifa").showModal();
+    $("grifa-codigo").focus();
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-cambiar-grifa]");
+    if (b) abrirCambiarGrifa(b.dataset.cambiarGrifa);
+  });
+  // Si la grifa nueva es de otra bolsa, se avisa pero no se impide (el área de la prenda no cambia, igual que en el alta).
+  $("grifa-codigo").addEventListener("input", () => {
+    const p = prenda(grifaDe);
+    const a = T.areaDeCodigo($("grifa-codigo").value.replace(/\D/g, ""));
+    $("grifa-area").textContent = p && a && a !== p.area && $("grifa-codigo").value.replace(/\D/g, "").length === 7
+      ? "Es una grifa de la bolsa de " + T.NOMBRE_AREA[a] + ". La prenda sigue en " + T.NOMBRE_AREA[p.area] + "." : "";
+  });
+  $("form-grifa").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const p = prenda(grifaDe);
+    if (!p) return;
+    const mal = (msg, foco) => { $("grifa-error").textContent = msg; if (foco) foco.focus(); };
+    const r = T.revisarCodigo($("grifa-codigo").value);
+    if (!r.ok) return mal(T.problemaCodigo(r), $("grifa-codigo"));
+    if (r.codigo === p.codigo) return mal("Es el mismo código que ya tiene. Escribí el de la grifa nueva.", $("grifa-codigo"));
+    const otra = prendaPorCodigo(r.codigo);
+    if (otra) return mal("El código " + T.verCodigo(r.codigo) + " ya es de «" + otra.nombre + "». Usá otra grifa.", $("grifa-codigo"));
+    const fue = prendaPorCodigoAnterior(r.codigo);
+    if (fue) return mal("El código " + T.verCodigo(r.codigo) + " fue de «" + fue.prenda.nombre + "» (grifa reemplazada el " + diaMes(fue.anterior.fecha) + "). Usá otra grifa.", $("grifa-codigo"));
+    const motivo = ($("form-grifa").querySelector('[name="grifa-motivo"]:checked') || {}).value;
+    if (!motivo) return mal("Elegí el motivo.", $("form-grifa").querySelector('[name="grifa-motivo"]'));
+    if (!confirm("Vas a cambiar " + T.verCodigo(p.codigo) + " por " + T.verCodigo(r.codigo) + ". ¿Seguro?")) return;
+    $("grifa-error").textContent = "";
+    accion(() => B.rpc("cambiar_codigo_prenda", { p_prenda: p.id, p_codigo_nuevo: r.codigo, p_motivo: motivo, p_nota: $("grifa-nota").value.trim() || null }),
+      () => {
+        const ahora = prenda(p.id);
+        $("grifa-pedir").hidden = true; $("grifa-listo").hidden = false;
+        $("grifa-guardar").hidden = true; $("grifa-cerrar").hidden = false;
+        $("grifa-listo-texto").innerHTML = `Grifa cambiada: ahora es <span class="codigo">${T.verCodigo(ahora.codigo)}</span>. Cosele la grifa nueva a «${T.esc(ahora.nombre)}».`;
+        // La etiqueta adhesiva es de cada alquiler: se ofrece reimprimir la de los que están en curso, ya con el código nuevo.
+        const enCurso = compromisos(ahora).sort((x, y) => x.retiro.localeCompare(y.retiro));
+        $("grifa-etiquetas").innerHTML = enCurso.length
+          ? `<p class="ayuda ayuda--chica">Imprimí la etiqueta nueva del alquiler:</p>` + enCurso.map((a) =>
+            `<button type="button" class="boton boton--borde boton--ancho" data-etiqueta="${a.id}|${ahora.id}">Imprimir etiqueta · ${T.esc(nombreCompleto(clienta(a.clienta)))} (retira ${T.diaCorto.format(fecha(a.retiro))})</button>`).join("")
+          : `<p class="ayuda ayuda--chica">No está en ningún alquiler en curso: no hay etiqueta para reimprimir. Las próximas ya salen con el código nuevo.</p>`;
+        $("grifa-listo-texto").focus();
+        document.dispatchEvent(new CustomEvent("grifa-cambiada", { detail: { prenda: ahora } }));
+        return "Grifa cambiada: ahora es " + T.verCodigo(ahora.codigo) + ".";
+      },
+      (msg) => { $("grifa-error").textContent = msg; });
+  });
+
   // Los campos de código se escriben solos con el formato 1 000 017.
   document.addEventListener("input", (e) => {
     if (!e.target.classList.contains("campo-codigo")) return;
@@ -287,5 +483,6 @@
     datos, listo, accion, pantalla, guardarTextos, base: B, fecha, clienta, prenda, prendaPorCodigo, nombreCompleto, compromisos, chocaFechas, regalosDe, cambiarEstado,
     tintoreriaAtrasada, textoTintoreria, apartadaPara, fueraDelLocal, NOMBRE_ESTADO, avisar, fotoHtml, botonesFoto, fotoDe, revisarFoto, limpiarFoto, fotoDePrendaEn, verCumple, avisoCumple, llenarCumple, leerCumple,
     debeAlquiler, debeClienta, verDebe, avisoDebe,
+    prendaPorCodigoAnterior, problemaCodigoAnterior, anterioresHtml, avisoReemplazadaHtml, botonCambiarGrifa, mostrarEtiqueta,
   };
 })();

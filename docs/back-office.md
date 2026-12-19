@@ -25,6 +25,7 @@ Además: en Retiros, "Cobré y entregué" o "Entregar sin cobrar" (`entregar_alq
 - La primera cifra **propone** el área en el alta, pero se puede cambiar: si se acaban las grifas de una bolsa, se usa una de otra. Más adelante, cuando María y Nazarena estén entrenadas, se puede agregar un aviso si no coinciden.
 - Como no hay dígito de control, un error de tipeo puede encontrar otra prenda: por eso la búsqueda y el alquiler **muestran la foto y el nombre** para confirmar.
 - Antes (hasta el 06/12) el código era correlativo con dígito de control (`siguiente_codigo()`); se quitó porque las grifas vienen numeradas de fábrica.
+- **Si la grifa se pierde o se deteriora** (19/12/2026): se le cose otra y se cambia el código con "Cambiar grifa". El código anterior queda guardado y **no se vuelve a usar** (ver "Cambiar la grifa de una prenda", más abajo).
 
 ## Segunda revisión (08/12/2026)
 1. **Datos de prueba con catálogo:** 33 prendas (12 de mujer, 7 de hombre, 3 de niñas, 3 de niños, 8 accesorios) con códigos correlativos por área solo para ubicarlas (`1 000 001…`, `2 000 001…`). Fotos: las 7 ilustrativas de la web y 22 fotos con licencia libre (Wikimedia Commons y Flickr vía Openverse; créditos en Inventario y en `js/datos-prueba.js`). Algunas no tienen foto a propósito. Sin fotos de caras de chicos reales: las de niñas son vestidos sobre muñecas o sueltos.
@@ -219,3 +220,36 @@ En modo prueba WhatsApp se abre **sin número**, para no escribirle por error a 
 - **Sin función de limpieza:** los datos de prueba se borran a mano en el SQL Editor. Para ver qué cargó cada una: consulta de ejemplo en `docs/guia-supabase.md`, sección 11.
 - **Dar de baja a alguien del equipo:** conviene desactivarla (`perfiles.activo = false`) en lugar de borrarla. Borrarla vacía sus marcas de auditoría, pero `pagos.registrado_por` y `avisos.enviado_por` (de antes del 008) no tienen `on delete`: si registró pagos o mandó mensajes, la base no deja borrarla.
 - **Probado el 19/12/2026** sobre una copia local de la base con 001 a 008 y María y Nazarena en dos navegadores: 46 controles de auditoría (altas desde la pantalla, cambios, intentos desde la consola, webhook de Cal.com, demostración, baja de alguien del equipo, filas que ya existían y correr el script dos veces), más las pruebas anteriores sin cambios (76, 47, 40, 34, 17 y 44 controles, y volver de WhatsApp).
+
+## Cambiar la grifa de una prenda (19/12/2026) — `supabase/009_cambiar_grifa.sql`
+Es algo poco habitual: la grifa se perdió o se deterioró y se le cose otra. Se hace desde la ficha de una prenda puntual, no desde la lista.
+
+- **Dónde:** botón discreto "Cambiar grifa" en cada tarjeta de Inventario y en la ficha del buscador de "Hoy". Abre una hoja con el código actual, el código nuevo (mismo campo, formato y controles que el alta: `1 000 001`), el motivo (se perdió / está deteriorada / otro) y una nota opcional. Antes de guardar pregunta "Vas a cambiar 1 000 001 por 1 000 245. ¿Seguro?".
+- **Al terminar:** aviso "Grifa cambiada: ahora es 1 000 245". Si la prenda está en un alquiler en curso, ofrece imprimir la etiqueta adhesiva de ese alquiler, que ya sale con el código nuevo. Si no está en ninguno, avisa que no hay etiqueta para reimprimir.
+- **Cualquier estado:** también si está alquilada, en la trastienda o en tintorería. Los alquileres, pagos y mensajes apuntan a la prenda (`prenda_id`), no al código, así que en todas las pantallas aparece sola con el código nuevo.
+- **El área no cambia** aunque la grifa nueva sea de otra bolsa (igual que en el alta). La hoja lo avisa en bordó ("Es una grifa de la bolsa de Hombre. La prenda sigue en Mujer."), pero no lo impide.
+- **Un código que fue de una prenda no se vuelve a usar:** una grifa perdida puede aparecer, y no queremos dos prendas con el mismo número. Lo rechazan el cambio de grifa, el alta (Inventario y prenda nueva dentro de un alquiler) y la base, con mensajes claros:
+  - "El código 1 000 123 ya es de «Vestido largo verde»"
+  - "El código 1 000 123 fue de «Vestido largo negro» (grifa reemplazada el 19/12)"
+- **Buscar por un código viejo** (en "Hoy" y en Inventario) encuentra la prenda y muestra "Grifa reemplazada: ahora es 1 000 245". En "Agregar prenda" de un alquiler, el código viejo avisa cuál es el nuevo.
+- **En la ficha**, si tuvo códigos anteriores, van chiquitos: "Antes: 1 000 001, perdida, 19/12 (nota)", del más viejo al más nuevo.
+- **La foto no se renombra:** aunque el archivo tenga el código viejo en el nombre, sigue funcionando igual.
+- **No se mezcla con `codigo_viejo`:** esa columna es la referencia vieja de la web (VM-02…) y queda como estaba.
+- **Etiqueta:** la vista previa y la impresión pasaron de `hoy.js` a `comun.js` (la hoja la arma la página), para reimprimirla también desde Inventario. En "Hoy" funciona igual que antes.
+
+**En la base:**
+- Tabla `prenda_codigos_anteriores`: `prenda_id`, `codigo` (único: un código aparece una sola vez), `motivo` (`perdida`, `deteriorada` u `otro`), `nota`, `reemplazado_por` (perfil) y `reemplazado_en`, más las 4 columnas de auditoría del 008 con su mismo trigger. El equipo la lee. **Nadie la escribe desde la pantalla:** solo la función, y borrar solo administración. Si se borra la prenda (por ejemplo, al cargar la demostración) se borran sus códigos anteriores.
+- `cambiar_codigo_prenda(p_prenda, p_codigo_nuevo, p_motivo, p_nota)`: controla el permiso (`puede_atender`), valida con `codigo_valido` y que el código no sea de otra prenda ni anterior de ninguna. Después guarda el actual como anterior y pone el nuevo, todo en un solo paso (si algo falla, no cambia nada). Es "security definer" con search_path vacío, porque la tabla de anteriores no se puede escribir desde la pantalla.
+- `alta_prenda` también rechaza un código anterior. Además se le vació el search_path (nombres completos); lo demás sigue igual.
+- **Agregado a lo pedido:** un trigger en `prendas` (`prendas_codigo`). Antes, el código de una prenda se podía cambiar desde la consola del navegador con un cambio directo, porque la regla "equipo cambia" de prendas lo permite, y así se salteaba el historial. Ahora el código solo cambia con `cambiar_codigo_prenda`. El trigger también rechaza un código anterior en cualquier alta, venga de donde venga.
+- Para correrlo hace falta el 008 (usa su trigger de auditoría): si falta, el 009 se frena con un aviso y no aplica nada.
+- `base.js` lee la tabla nueva solo si existe: la pantalla nueva funciona aunque el 009 todavía no se haya corrido (sin códigos anteriores y sin poder cambiar la grifa).
+
+**Probado el 19/12/2026** sobre una copia local de la base (001 a 009), con María en computadora y Nazarena en celular (390 × 844): 63 controles.
+- a) Cambiar la grifa de una prenda disponible, una alquilada y una en la trastienda: alquileres, pagos y mensajes siguen con la misma prenda y "Hoy" y Clientas muestran el código nuevo. La etiqueta sale con el código nuevo desde Hoy y desde Inventario.
+- b) Código de otra prenda, código anterior de otra, el mismo código, sin motivo: error claro en la pantalla y en la base, y no cambia nada. Cambio directo desde la consola y escritura en la tabla de anteriores: rechazados. Solo con el rol de arreglos, o sin sesión: no puede.
+- c) Alta con un código anterior, desde Inventario, desde un alquiler y desde la consola: rechazada.
+- d) Buscar por el código viejo, en Hoy y en Inventario: la encuentra con el aviso.
+- e) Dos cambios a la misma prenda: quedan los dos anteriores.
+- Además: la página no queda más ancha que la pantalla del celular, la demostración se carga bien y el 009 se puede correr dos veces.
+- f) Las pruebas anteriores dan lo mismo que sin el 009: 17, 44, 46, 3, 76, 44 y 40 controles, y volver de WhatsApp. En la revisión del 003 sigue la falla que ya venía de antes (cuenta 3 funciones "security definer"; hay más desde el 006); `reemplazado_por` queda sin índice, igual que `registrado_por`.

@@ -121,6 +121,20 @@ html.ocupado, html.ocupado * { cursor: progress; }
 .ficha__nombre { font-weight: 600; }
 .ficha__datos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 15px; color: var(--tinta-suave); }
 .ficha__situacion { font-size: 15px; }
+/* Grifa reemplazada (19/12/2026): códigos anteriores chiquitos, aviso al buscar por uno viejo y el botón discreto */
+.grifa-antes { font-size: 13px; color: var(--tinta-suave); line-height: 1.35; overflow-wrap: anywhere; }
+.grifa-antes__codigo { white-space: nowrap; }
+.grifa-aviso { padding: 8px 12px; border-radius: 8px; background: var(--mostaza); color: var(--tinta); font-weight: 600; font-size: 15px; }
+.grifa-aviso .codigo { white-space: nowrap; }
+.boton--texto.grifa-cambiar { justify-self: start; min-height: 40px; padding: 0 4px; font-size: 14px; }
+.grifa-actual { font-size: 20px; font-weight: 600; letter-spacing: 0.08em; }
+.grifa-area:empty { display: none; }
+.grifa-area { color: var(--bordo); }
+.grifa-motivo legend { font-size: 15px; font-weight: 500; margin-bottom: 0; }
+.grifa-motivo { gap: 0; }
+.grifa-listo { font-size: 18px; font-weight: 600; }
+.grifa-listo .codigo { white-space: nowrap; }
+.grifa-etiquetas { display: grid; gap: 8px; }
 
 /* Estados de prenda (manual de marca) */
 .estado { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--tinta); }

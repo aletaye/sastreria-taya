@@ -233,3 +233,19 @@ Cuando María y Nazarena den el OK: borrar los datos de demostración y apagar e
    order by x.en;
    ```
    Muestra qué es (clienta, prueba, alquiler o pago), cuándo se cargó, un detalle para reconocerlo y su `id` (el que se usa para borrarlo a mano).
+
+## 12. Cambiar la grifa de una prenda (19/12/2026)
+1. Primero tiene que estar corrido el `008` (sección 11). Si no está, el 009 se frena con el aviso "Falta la auditoría: corré primero 008_auditoria.sql…" y no aplica nada.
+2. **SQL Editor** → **New query**. Pegá el contenido de `supabase/009_cambiar_grifa.sql` y tocá **Run**. Se puede correr más de una vez y no borra nada.
+3. Abajo tiene que aparecer una fila con `tabla`, `funcion`, `control_en_prendas` y `auditoria`, todas en `true`.
+4. **Qué cambia:** en cada prenda (tarjeta de Inventario y ficha del buscador de "Hoy") aparece "Cambiar grifa". El código anterior queda guardado y no se puede volver a usar. Buscar por un código viejo encuentra la prenda con el aviso "Grifa reemplazada: ahora es …".
+5. **Publicar la pantalla:** después de correr el 009, subí los cambios a GitHub. Si la pantalla nueva se publica antes, funciona igual, pero "Cambiar grifa" da error hasta que corras el script.
+6. Para ver todos los cambios de grifa (solo mira, no borra nada):
+   ```sql
+   select p.codigo as ahora, x.codigo as antes, x.motivo, x.nota,
+          to_char(x.reemplazado_en at time zone 'America/Montevideo', 'DD/MM/YYYY HH24:MI') as cuando, f.nombre as quien, p.nombre
+   from public.prenda_codigos_anteriores x
+   join public.prendas p on p.id = x.prenda_id
+   left join public.perfiles f on f.id = x.reemplazado_por
+   order by x.reemplazado_en;
+   ```
