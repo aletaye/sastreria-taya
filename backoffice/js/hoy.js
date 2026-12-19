@@ -1,8 +1,8 @@
 /* Sastrería Taya — pantalla "Hoy", conectada a Supabase (11/12/2026).
-   Cada acción llama a una función de la base (supabase/001 a 006):
+   Cada acción llama a una función de la base (supabase/001 a 007):
      anotar prueba → anotar_prueba · alquilar → crear_alquiler · agregar prenda → agregar_prendas
      ajuste hecho → marcar_ajuste · entregar → entregar_alquiler · recibir → registrar_devolucion
-     volvió → volver_de_tintoreria · retira hoy → adelantar_retiro · mensajes → registrar_aviso
+     volvió → volver_de_tintoreria · retira hoy → adelantar_retiro · mensajes → estado_aviso (al abrir WhatsApp) y registrar_aviso
      y los "Deshacer" (deshacer_entrega, deshacer_devolucion, deshacer_volvio, deshacer_aviso).
    Los mensajes del día salen de la vista avisos_de_hoy. Los datos y utilidades comunes están en comun.js y base.js. */
 window.TayaDatos.listo.then(function () {
@@ -95,6 +95,7 @@ window.TayaDatos.listo.then(function () {
           ${v.clave in datos.textos ? '<button type="button" class="boton boton--texto" data-accion="original">Volver al texto original</button>' : ""}
           <button type="button" class="boton boton--texto" data-accion="omitir">No mandar</button>
         </div>
+        <p class="ayuda ayuda--chica msj__listo" role="status" hidden>Nadie lo mandó todavía. Tocá otra vez "Abrir WhatsApp".</p>
         <div class="msj__confirmar" hidden>
           <p>¿Lo mandaste?</p>
           <button type="button" class="boton boton--oscuro" data-accion="enviado">Sí, mandado</button>
@@ -121,6 +122,41 @@ window.TayaDatos.listo.then(function () {
   }
 
   const avisoPorClave = (clave) => calcularAvisos().find((v) => v.clave === clave);
+
+  // ── Que un mensaje no se mande dos veces (19/12/2026, supabase/007) ──
+  // Al tocar "Abrir WhatsApp" se pregunta a la base si alguien ya lo mandó hoy. Si lo mandó otra persona, no se abre
+  // WhatsApp: se avisa quién y a qué hora y la lista se vuelve a leer (pasa a "Mandados").
+  // Abrir una ventana después de esperar la respuesta: los navegadores solo lo permiten mientras todavía cuentan el
+  // toque (Chrome de Android, unos 5 segundos; Safari de iPhone, alrededor de 1). Si ya no lo permiten, el mensaje
+  // queda "verificado" por un minuto y el segundo toque abre el enlace común, sin preguntar de nuevo.
+  // Sin conexión (o si la base tarda más de 3 segundos) se abre igual: no se traba el trabajo, y la base controla
+  // de todos modos al marcar "Sí, mandado".
+  const conLimite = (promesa, ms) => Promise.race([promesa, new Promise((_, no) => setTimeout(() => no(new Error("tarda")), ms))]);
+  async function abrirSiNadieLoMando(enlace, li, v, confirmar) {
+    if (enlace.getAttribute("aria-busy") === "true") return;
+    const etiqueta = enlace.textContent;
+    enlace.setAttribute("aria-busy", "true");
+    enlace.textContent = "Revisando…";
+    let fila = null;
+    try { fila = (await conLimite(B.rpc("estado_aviso", { p_tipo: v.tipo, p_referencia: v.ref }), 3000) || [])[0] || null; }
+    catch (err) { fila = null; }
+    enlace.removeAttribute("aria-busy");
+    enlace.textContent = etiqueta;
+    if (fila && fila.estado === "enviado" && !fila.mio) {
+      accion(async () => { throw new Error("Ya lo mandó " + fila.quien + " a las " + fila.hora); });
+      return;
+    }
+    const sePuede = !navigator.userActivation || navigator.userActivation.isActive;
+    const ventana = sePuede ? window.open(enlace.href, "_blank") : null;
+    if (ventana) {
+      try { ventana.opener = null; } catch (err) { /* otra página: no hace falta */ }
+      confirmar.hidden = false;
+      return;
+    }
+    li.dataset.verificado = String(Date.now());
+    li.querySelector(".msj__listo").hidden = false;
+    enlace.focus();
+  }
   $("lista-mensajes").addEventListener("input", (e) => {
     if (!e.target.matches("textarea")) return;
     const li = e.target.closest(".msj");
@@ -136,7 +172,12 @@ window.TayaDatos.listo.then(function () {
     const v = avisoPorClave(li.dataset.clave);
     const confirmar = li.querySelector(".msj__confirmar");
     switch (control.dataset.accion) {
-      case "abrir": confirmar.hidden = false; break; // al volver de WhatsApp, preguntamos si se mandó
+      case "abrir":
+        // Ya se consultó hace menos de un minuto y nadie lo había mandado: el enlace se abre solo, como siempre.
+        if (Date.now() - Number(li.dataset.verificado || 0) < 60000) { confirmar.hidden = false; break; }
+        e.preventDefault();
+        abrirSiNadieLoMando(control, li, v, confirmar);
+        break;
       case "todavia": confirmar.hidden = true; li.querySelector('[data-accion="abrir"]').focus(); break;
       case "enviado":
       case "omitir":

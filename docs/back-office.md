@@ -127,6 +127,7 @@ Revisado con las skills oficiales de Supabase (`supabase` y `supabase-postgres-b
    | Retira hoy / Volver a esa fecha | `adelantar_retiro` / `volver_retiro` (columna `retiro_agendado`) |
    | Recibida / Deshacer | `registrar_devolucion` (guarda `destino_devolucion`) / `deshacer_devolucion` |
    | Volvió / Deshacer | `volver_de_tintoreria` (guarda `volvio_en`) / `deshacer_volvio` |
+   | Abrir WhatsApp (¿ya lo mandó otra?) | `estado_aviso` (007) |
    | Sí, mandado / No mandar / Deshacer | `registrar_aviso` / `deshacer_aviso` |
    | Regalo o cortesía | `update alquileres` |
 | Alta de prenda / En la web / Foto | `alta_prenda` / `update prendas` |
@@ -158,6 +159,13 @@ Revisado con las skills oficiales de Supabase (`supabase` y `supabase-postgres-b
    - De cada clienta: celular (tocarlo llama), lo que tiene en curso (prueba, Trastienda, Retiros con saldo, la tiene y cuándo devuelve) con un enlace "Ver en …" que baja a su tarjeta y la marca en verde un momento, y "Alquileres en los últimos 6 meses" (alquileres no cancelados con retiro desde hace 6 meses, incluye los apartados).
    - Una cruz dentro del campo borra lo escrito y el último resultado.
 2. **Mensajes para mandar:** los más urgentes primero. Cada mensaje trae el texto editable y el botón **Abrir WhatsApp**. Al volver, la pantalla pregunta "¿Lo mandaste?" y lo registra con el nombre de quien lo mandó; "Deshacer" lo devuelve a la lista.
+   **Que no se mande dos veces (19/12/2026, `supabase/007_aviso_ya_mandado.sql`):** con dos personas conectadas, la lista se refresca al volver a la pestaña o cada 2 minutos, y en ese rato las dos podían abrir el mismo mensaje. Ahora:
+   - Al tocar **Abrir WhatsApp** se consulta a la base (`estado_aviso`). Si otra persona ya lo marcó como mandado hoy, **no se abre WhatsApp**: aparece "Ya lo mandó María a las 15:40" y la lista se vuelve a leer (el mensaje pasa a "Mandados"). Mientras consulta, el botón dice "Revisando…".
+   - Si nadie lo mandó, se abre WhatsApp como antes. **Por qué así:** después de esperar la respuesta, el navegador solo deja abrir una ventana si todavía cuenta el toque (Chrome de Android, unos 5 s; Safari de iPhone, alrededor de 1 s). Abrir una ventana vacía en el toque y llevarla a WhatsApp después tiene dos problemas: en iPhone una dirección cambiada por código no abre la app de WhatsApp (queda la página de wa.me), y si ya estaba mandado aparece y se cierra una pestaña. Por eso: si el toque todavía vale, se abre; si no, aparece "Nadie lo mandó todavía. Tocá otra vez "Abrir WhatsApp"" y el segundo toque abre el enlace común (es un toque de verdad, así que el celular abre la app), sin volver a consultar durante un minuto.
+   - **Sin conexión** o si la base tarda más de 3 segundos: se abre igual, para no trabar el trabajo; la base controla de todos modos al marcar.
+   - **"Sí, mandado"** cuando la otra ya lo marcó: la base lo rechaza (no pisa el registro de la primera), se ve su mensaje "Ya lo mandó María a las 15:40" y la lista se recarga. Si es la misma persona, o el anterior era "No mandar", se actualiza como antes. "Deshacer" no cambia.
+   - En modo demostración funciona igual. Sin Realtime por ahora. Los textos editados siguen guardados en cada navegador.
+   - Probado el 19/12/2026 con 44 controles en Chrome (María en computadora y Nazarena en celular 390 × 844, en navegadores separados) sobre una copia local de la base con 001 a 007, y 17 controles de la base.
 3. **Pruebas:** los turnos del día con sus 2 lugares cada uno, con "Vino" y "No vino".
 4. **Retiros** (perchero de lo que está pronto): arriba lo que se retira hoy, con el saldo a cobrar y "Entregar"; abajo, **Próximos días**, con "Retira hoy".
 5. **Trastienda** (perchero de los ajustes pendientes): cada alquiler con sus ajustes para marcar; los urgentes y atrasados, avisados. Cada prenda dice si ya está pronta (11/12/2026): "Prenda 1/2 · Pronta, sin ajustes" en menta, "Prenda 2/2 · Ajustes sin terminar" en bordó, "Ajustes hechos" al marcarlos. Sirve sobre todo cuando se agrega una prenda con ajuste a un alquiler que estaba en Retiros: el alquiler entero pasa a la Trastienda (un alquiler en un solo lugar) y vuelve a Retiros al terminar el último ajuste.

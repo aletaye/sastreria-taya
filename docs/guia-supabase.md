@@ -182,3 +182,10 @@ Todo lo del prototipo, ahora sobre la base: mensajes (mandado, no mandar, deshac
 
 ### 9.5. Al abrir con datos reales (más adelante)
 Cuando María y Nazarena den el OK: borrar los datos de demostración y apagar el modo demostración (WhatsApp empieza a abrirse con el número de la clienta). Lo hacemos juntos con un script; no lo hagas antes.
+
+## 10. Que un mensaje no se mande dos veces (19/12/2026)
+1. **SQL Editor** → **New query**. Pegá el contenido de `supabase/007_aviso_ya_mandado.sql` y tocá **Run**. Va después de `006`. Se puede correr más de una vez sin problema.
+2. Abajo tiene que aparecer una tabla con 2 filas: `estado_aviso` y `registrar_aviso`, las dos con `search_path=""`.
+3. **Qué cambia:** al tocar **Abrir WhatsApp**, la pantalla pregunta si alguien ya mandó ese mensaje hoy. Si lo mandó la otra persona, no abre WhatsApp y avisa "Ya lo mandó María a las 15:40". Y si las dos lo abren a la vez, la segunda que toca **Sí, mandado** recibe ese aviso y el registro queda a nombre de la primera.
+4. **Orden:** primero ejecutá `007`, después se publica la pantalla. Si la pantalla nueva se publica antes, igual funciona (abre WhatsApp como antes), pero hasta que ejecutes `007` la base no controla nada.
+5. **Para probarlo con María y Nazarena:** las dos entran a "Hoy" en sus celulares. Una toca **Abrir WhatsApp** en un mensaje y después **Sí, mandado**. La otra, sin refrescar, toca **Abrir WhatsApp** en el mismo mensaje: no se abre WhatsApp y aparece el aviso con el nombre y la hora.
