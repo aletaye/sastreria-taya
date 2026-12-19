@@ -1,5 +1,5 @@
 /* Sastrería Taya — pantalla "Hoy", conectada a Supabase (11/12/2026).
-   Cada acción llama a una función de la base (supabase/001 a 009; "Cambiar grifa" → cambiar_codigo_prenda, en comun.js):
+   Cada acción llama a una función de la base (supabase/001 a 009; "Cambiar grifa" está solo en Inventario):
      anotar prueba → anotar_prueba · alquilar → crear_alquiler · agregar prenda → agregar_prendas
      ajuste hecho → marcar_ajuste · entregar → entregar_alquiler · recibir → registrar_devolucion
      volvió → volver_de_tintoreria · retira hoy → adelantar_retiro · mensajes → estado_aviso (al abrir WhatsApp) y registrar_aviso
@@ -14,7 +14,7 @@ window.TayaDatos.listo.then(function () {
     nombreCompleto, compromisos, chocaFechas, regalosDe, cambiarEstado, NOMBRE_ESTADO, avisar, fotoHtml,
     tintoreriaAtrasada, textoTintoreria, apartadaPara, fueraDelLocal,
     avisoCumple, llenarCumple, leerCumple, accion, guardarTextos, avisoDebe,
-    prendaPorCodigoAnterior, problemaCodigoAnterior, anterioresHtml, avisoReemplazadaHtml, botonCambiarGrifa } = D;
+    prendaPorCodigoAnterior, problemaCodigoAnterior, anterioresHtml, avisoReemplazadaHtml } = D;
   const B = D.base;
 
   // En modo demostración, WhatsApp se abre SIN número: así nunca le escribimos a un desconocido.
@@ -964,7 +964,8 @@ window.TayaDatos.listo.then(function () {
     if (!p) { $("codigo").setAttribute("aria-invalid", "true"); $("resultado").innerHTML = `<p class="resultado__error">No hay ninguna prenda con el código ${T.verCodigo(r.codigo)}.</p>`; return; }
     const salida = $("resultado");
 
-    const situaciones = compromisos(p).sort((x, y) => x.retiro.localeCompare(y.retiro)).map((a) => {
+    // Todos los alquileres en curso donde está, también si es genérico (se entrega y se devuelve igual).
+    const situaciones = D.enAlquileres(p).sort((x, y) => x.retiro.localeCompare(y.retiro)).map((a) => {
       const c = esc(nombreCompleto(clienta(a.clienta)));
       const it = a.items.find((i) => i.prenda === p.id);
       const aj = it.arreglos ? ` Ajustes: ${esc(it.arreglos)}${it.hechos ? " (hechos)" : " (sin terminar)"}.` : "";
@@ -972,7 +973,7 @@ window.TayaDatos.listo.then(function () {
         ? `La tiene ${c}. Devuelve ${esc(T.cuando(fecha(a.devolucion), DIA))}.`
         : `Apartada para ${c}. Retira ${esc(T.cuando(fecha(a.retiro), DIA))}.${aj}`;
     });
-    if (p.generico) situaciones.push("Accesorio genérico: se presta sin controlar si está en otro alquiler.");
+    if (p.generico) situaciones.push("Accesorio genérico: se entrega y se devuelve con cada alquiler. No se controla el stock: puede estar en varios alquileres a la vez.");
     if (p.estado === "tintoreria") situaciones.unshift(`<span class="${tintoreriaAtrasada(p) ? "cuando--atrasado" : ""}">En tintorería · ${esc(textoTintoreria(p))}.</span>`);
 
     salida.innerHTML = `${fue ? avisoReemplazadaHtml(p) : ""}<div class="ficha">
@@ -983,18 +984,12 @@ window.TayaDatos.listo.then(function () {
         <p class="ficha__nombre">${esc(p.nombre)}</p>
         <p class="ficha__datos"><span class="estado estado--${p.estado}">${NOMBRE_ESTADO[p.estado]}</span> ${T.NOMBRE_AREA[p.area]}</p>
         ${situaciones.map((s) => `<p class="ficha__situacion">${s}</p>`).join("")}
-        ${p.generico ? "" : lineaSeisMeses(recientes((a) => a.items.some((i) => i.prenda === p.id)))}
+        ${lineaSeisMeses(recientes((a) => a.items.some((i) => i.prenda === p.id)))}
         <div class="foto-elegir__botones" data-foto-prenda="${p.id}">${p.foto ? D.botonesFoto("Cambiar foto") : D.botonesFoto()}</div>
-        ${botonCambiarGrifa(p)}
       </div>
     </div>`;
+    // "Cambiar grifa" se hace solo desde Inventario (decidido el 19/12/2026): acá no aparece.
   }
-  // Después de "Cambiar grifa": la ficha se vuelve a mostrar con el código nuevo.
-  document.addEventListener("grifa-cambiada", (e) => {
-    if (!$("resultado").querySelector(".ficha")) return;
-    $("codigo").value = T.verCodigo(e.detail.prenda.codigo);
-    $("form-buscar").requestSubmit();
-  });
 
   // La cruz del campo: borra lo escrito y el último resultado. Se ve solo cuando hay algo escrito.
   const borrarBusqueda = $("buscar-borrar");

@@ -101,7 +101,7 @@
       ["p32", "5000006", "Collar y aros celestes", null, libre("5000006")],
       ["p33", "5000007", "Chal de seda gris", null, libre("5000007")],
       ["p5", "5000008", "Corbata bordó de seda", null, null],
-      // Accesorios GENÉRICOS: un código por tipo, sin catalogar cada pieza (no se controlan fechas ni estado).
+      // Accesorios GENÉRICOS: un código por tipo, sin etiquetar cada pieza. Se entregan y se devuelven con el alquiler; no se controla el stock (ni fechas ni estado).
       ["g1", "5000009", "Collar", null, null, true],
       ["g2", "5000010", "Anillos", null, null, true],
       ["g3", "5000011", "Zapatos", null, null, true],

@@ -9,7 +9,7 @@ window.TayaDatos.listo.then(function () {
   const $ = (id) => document.getElementById(id);
   const esc = T.esc;
   const B = D.base;
-  const { datos, accion, clienta, prendaPorCodigo, nombreCompleto, compromisos, fecha, DIA, NOMBRE_ESTADO, avisar, fotoHtml,
+  const { datos, accion, clienta, prendaPorCodigo, nombreCompleto, compromisos, enAlquileres, fecha, DIA, NOMBRE_ESTADO, avisar, fotoHtml,
     tintoreriaAtrasada, textoTintoreria, avisoDebe, debeAlquiler, verDebe,
     problemaCodigoAnterior, anterioresHtml, avisoReemplazadaHtml, botonCambiarGrifa } = D;
 
@@ -29,8 +29,19 @@ window.TayaDatos.listo.then(function () {
   let area = "";
 
   // Qué pasa con la prenda ahora: quién la tiene o para quién está apartada.
+  // Genérico (corregido el 19/12/2026): se entrega y se devuelve con cada alquiler; no se controla el stock,
+  // así que puede estar en varios alquileres a la vez: se cuentan todos y se nombra el más próximo.
   function situacion(p) {
-    if (p.generico) return "Genérico: se presta sin controlar fechas";
+    if (p.generico) {
+      const en = enAlquileres(p).sort((x, y) => x.retiro.localeCompare(y.retiro));
+      if (!en.length) return "Genérico: sin control de stock";
+      const a = en[0];
+      const c = nombreCompleto(clienta(a.clienta));
+      return "Genérico, en " + en.length + (en.length === 1 ? " alquiler" : " alquileres") + " · "
+        + (a.estado === "retirado" ? "lo tiene " + c + " · devuelve " + T.cuando(fecha(a.devolucion), DIA)
+          : "apartado para " + c + " · retira " + T.cuando(fecha(a.retiro), DIA))
+        + (en.length > 1 ? " · y " + (en.length - 1) + " más" : "");
+    }
     const partes = [];
     if (p.estado === "tintoreria") partes.push(textoTintoreria(p));
     const a = compromisos(p).sort((x, y) => x.retiro.localeCompare(y.retiro))[0];
