@@ -75,6 +75,15 @@ window.TayaDatos.listo.then(function () {
     return "Era para el " + T.diaCorto.format(f) + " (" + dias + (dias === 1 ? " día" : " días") + " de atraso) · " + v.items.join(", ");
   }
 
+  // Mensajes con la pregunta "¿Lo mandaste?" abierta (19/12/2026). Al volver de WhatsApp la pantalla se refresca
+  // (refrescar, en comun.js) y vuelve a dibujar la lista: sin esto la pregunta se cerraba y había que tocar
+  // "Abrir WhatsApp" otra vez para poder marcar "Sí, mandado".
+  const preguntando = new Set();
+  const preguntar = (li, abierta) => {
+    li.querySelector(".msj__confirmar").hidden = !abierta;
+    preguntando[abierta ? "add" : "delete"](li.dataset.clave);
+  };
+
   function pintarMensajes(enfocarSiguiente) {
     const pendientes = calcularAvisos();
     // Lo que ya se resolvió hoy (sin contar el "prenda lista" que se omite solo cuando el alquiler no lleva ajustes).
@@ -96,13 +105,15 @@ window.TayaDatos.listo.then(function () {
           <button type="button" class="boton boton--texto" data-accion="omitir">No mandar</button>
         </div>
         <p class="ayuda ayuda--chica msj__listo" role="status" hidden>Nadie lo mandó todavía. Tocá otra vez "Abrir WhatsApp".</p>
-        <div class="msj__confirmar" hidden>
+        <div class="msj__confirmar"${preguntando.has(v.clave) ? "" : " hidden"}>
           <p>¿Lo mandaste?</p>
           <button type="button" class="boton boton--oscuro" data-accion="enviado">Sí, mandado</button>
           <button type="button" class="boton boton--borde" data-accion="todavia">Todavía no</button>
         </div>
       </li>`;
     }).join("");
+    // Lo que ya no está en la lista (mandado o no mandado, por quien sea) deja de estar preguntando.
+    for (const clave of preguntando) if (!pendientes.some((v) => v.clave === clave)) preguntando.delete(clave);
 
     $("mensajes-vacio").hidden = pendientes.length > 0;
     const total = pendientes.length + resueltos.length;
@@ -132,7 +143,7 @@ window.TayaDatos.listo.then(function () {
   // Sin conexión (o si la base tarda más de 3 segundos) se abre igual: no se traba el trabajo, y la base controla
   // de todos modos al marcar "Sí, mandado".
   const conLimite = (promesa, ms) => Promise.race([promesa, new Promise((_, no) => setTimeout(() => no(new Error("tarda")), ms))]);
-  async function abrirSiNadieLoMando(enlace, li, v, confirmar) {
+  async function abrirSiNadieLoMando(enlace, li, v) {
     if (enlace.getAttribute("aria-busy") === "true") return;
     const etiqueta = enlace.textContent;
     enlace.setAttribute("aria-busy", "true");
@@ -150,7 +161,7 @@ window.TayaDatos.listo.then(function () {
     const ventana = sePuede ? window.open(enlace.href, "_blank") : null;
     if (ventana) {
       try { ventana.opener = null; } catch (err) { /* otra página: no hace falta */ }
-      confirmar.hidden = false;
+      preguntar(li, true);
       return;
     }
     li.dataset.verificado = String(Date.now());
@@ -170,15 +181,14 @@ window.TayaDatos.listo.then(function () {
     if (!control) return;
     const li = control.closest(".msj");
     const v = avisoPorClave(li.dataset.clave);
-    const confirmar = li.querySelector(".msj__confirmar");
     switch (control.dataset.accion) {
       case "abrir":
         // Ya se consultó hace menos de un minuto y nadie lo había mandado: el enlace se abre solo, como siempre.
-        if (Date.now() - Number(li.dataset.verificado || 0) < 60000) { confirmar.hidden = false; break; }
+        if (Date.now() - Number(li.dataset.verificado || 0) < 60000) { preguntar(li, true); break; }
         e.preventDefault();
-        abrirSiNadieLoMando(control, li, v, confirmar);
+        abrirSiNadieLoMando(control, li, v);
         break;
-      case "todavia": confirmar.hidden = true; li.querySelector('[data-accion="abrir"]').focus(); break;
+      case "todavia": preguntar(li, false); li.querySelector('[data-accion="abrir"]').focus(); break;
       case "enviado":
       case "omitir":
         accion(() => B.rpc("registrar_aviso", { p_tipo: v.tipo, p_referencia: v.ref, p_clienta: v.clienta,
