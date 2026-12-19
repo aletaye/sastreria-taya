@@ -189,3 +189,47 @@ Cuando María y Nazarena den el OK: borrar los datos de demostración y apagar e
 3. **Qué cambia:** al tocar **Abrir WhatsApp**, la pantalla pregunta si alguien ya mandó ese mensaje hoy. Si lo mandó la otra persona, no abre WhatsApp y avisa "Ya lo mandó María a las 15:40". Y si las dos lo abren a la vez, la segunda que toca **Sí, mandado** recibe ese aviso y el registro queda a nombre de la primera.
 4. **Orden:** primero ejecutá `007`, después se publica la pantalla. Si la pantalla nueva se publica antes, igual funciona (abre WhatsApp como antes), pero hasta que ejecutes `007` la base no controla nada.
 5. **Para probarlo con María y Nazarena:** las dos entran a "Hoy" en sus celulares. Una toca **Abrir WhatsApp** en un mensaje y después **Sí, mandado**. La otra, sin refrescar, toca **Abrir WhatsApp** en el mismo mensaje: no se abre WhatsApp y aparece el aviso con el nombre y la hora.
+
+## 11. Auditoría: quién cargó y quién cambió cada registro (19/12/2026)
+1. **SQL Editor** → **New query**. Pegá el contenido de `supabase/008_auditoria.sql` y tocá **Run**. Va después de `007`. Se puede correr más de una vez sin problema y no borra nada.
+2. Abajo tiene que aparecer una tabla con 9 filas (de `alquiler_prendas` a `pruebas`), todas con `columnas` = 4 y `trigger` = true.
+3. **Qué cambia:** cada clienta, prenda, prueba, alquiler, pago (y los días cerrados, la configuración y las plantillas) guarda quién lo cargó y cuándo, y quién lo cambió por última vez y cuándo. Lo completa la base con la usuaria que inició sesión; desde la pantalla no se puede poner otro nombre. En la pantalla no se ve nada nuevo por ahora.
+4. **Vacío** en "quién" quiere decir que entró sin usuaria: una reserva por la web (Cal.com), algo cargado desde el SQL Editor, o un registro de antes de este script.
+5. **La pantalla no hay que volver a publicarla** por este cambio.
+6. **Para ver qué cargó una usuaria entre dos fechas** (por ejemplo, para borrar a mano datos de prueba). Solo mira, no borra nada. Cambiá el correo y las fechas:
+   ```sql
+   -- Lo que cargó una usuaria entre dos fechas (clientas, pruebas, alquileres y pagos). Solo mira: no borra nada.
+   -- Cambiá el correo y las dos fechas (hora de Uruguay; "hasta" no se incluye).
+   with quien as (
+     select id from auth.users where lower(email) = lower('correo-de-la-usuaria@ejemplo.com')
+   ), rango as (
+     select timestamptz '2026-12-19 00:00 America/Montevideo' as desde,
+            timestamptz '2026-12-20 00:00 America/Montevideo' as hasta
+   )
+   select que, cargado, detalle, id
+   from (
+     select 'clienta' as que, c.creado_en as en, c.id,
+            c.nombre || coalesce(' ' || c.apellido, '') || ' · ' || c.celular as detalle
+     from public.clientas c
+     where c.creado_por = (select id from quien)
+     union all
+     select 'prueba', p.creado_en, p.id,
+            cl.nombre || coalesce(' ' || cl.apellido, '') || ' · ' || to_char(p.inicio at time zone 'America/Montevideo', 'DD/MM HH24:MI') || ' · ' || p.estado
+     from public.pruebas p join public.clientas cl on cl.id = p.clienta_id
+     where p.creado_por = (select id from quien)
+     union all
+     select 'alquiler', a.creado_en, a.id,
+            cl.nombre || coalesce(' ' || cl.apellido, '') || ' · retira ' || to_char(a.fecha_retiro, 'DD/MM') || ' · ' || a.estado || ' · $ ' || a.precio
+     from public.alquileres a join public.clientas cl on cl.id = a.clienta_id
+     where a.creado_por = (select id from quien)
+     union all
+     select 'pago', g.creado_en, g.id,
+            cl.nombre || coalesce(' ' || cl.apellido, '') || ' · ' || g.tipo || ' $ ' || g.monto || ' (' || g.medio || ')'
+     from public.pagos g join public.alquileres a on a.id = g.alquiler_id join public.clientas cl on cl.id = a.clienta_id
+     where g.creado_por = (select id from quien)
+   ) x
+   cross join lateral (select to_char(x.en at time zone 'America/Montevideo', 'DD/MM/YYYY HH24:MI') as cargado) h
+   where x.en >= (select desde from rango) and x.en < (select hasta from rango)
+   order by x.en;
+   ```
+   Muestra qué es (clienta, prueba, alquiler o pago), cuándo se cargó, un detalle para reconocerlo y su `id` (el que se usa para borrarlo a mano).

@@ -203,3 +203,19 @@ En modo prueba WhatsApp se abre **sin número**, para no escribirle por error a 
 - **Seña:** es obligatoria para apartar la prenda. La pantalla no deja guardar el alquiler sin precio ni seña, y la base de datos (`crear_alquiler`) lo rechaza también.
 
 - **Monto de la seña:** libre. María o Nazarena lo escriben en cada alquiler; el sistema no propone ninguno.
+
+## Auditoría: quién cargó y quién cambió cada registro (19/12/2026)
+`supabase/008_auditoria.sql`. Sin cambios visibles en la pantalla por ahora.
+
+- **Tablas:** clientas, prendas, pruebas, alquileres, alquiler_prendas, pagos, dias_cerrados, configuracion y plantillas.
+- **Columnas:** `creado_por` y `modificado_por` (referencias a `perfiles`, `on delete set null`), `creado_en` (obligatoria) y `modificado_en` (vacía = nunca se cambió). clientas, pruebas y alquileres ya tenían `creado_en`; en prendas se completó con `alta_en` y en alquiler_prendas con la fecha del alquiler; en las demás, las filas que ya existían quedaron con la hora en que se corrió el script. Todas las filas anteriores quedan con `creado_por` vacío.
+- **Las completa la base, no la pantalla:** un solo trigger `auditoria` (antes de insertar o cambiar, search_path vacío).
+  - Al insertar: `creado_por` = quien inició sesión (`auth.uid()`), `creado_en` = ahora; lo que venga escrito se ignora.
+  - Al cambiar: `creado_por` y `creado_en` vuelven a su valor; si cambió algún dato, `modificado_por` = quien inició sesión y `modificado_en` = ahora. Tocar solo columnas de auditoría, o guardar el mismo valor, no cuenta. En alquiler_prendas tampoco cuenta `bloqueo` (lo recalcula la base al cambiar el alquiler).
+  - Única excepción: si se borra a alguien del equipo, la base vacía sus marcas (`on delete set null`) sin contarlo como modificación.
+- **Vacío quiere decir "sin usuaria":** lo que llega por el webhook de Cal.com (clave de servidor) queda con `creado_por` vacío = vino de la web (está en el comentario de la columna). Si la web reprograma o cancela, `modificado_en` tiene fecha y `modificado_por` queda vacío. Lo que se carga desde el SQL Editor también queda vacío.
+- **Funciones y reglas de acceso: no hubo que cambiar ninguna.** `auth.uid()` sale de la sesión de quien llama, así que dentro de las funciones "security definer" (`cargar_demo`, `crear_alquiler`, `entregar_alquiler`, los "Deshacer"…) el trigger toma igual a la usuaria que inició sesión. Las reglas de acceso se controlan después del trigger, sobre la fila ya completada. `base.js` no manda estas columnas: las altas van por funciones y los cambios directos son puntuales (estado de la prueba, regalo, publicación, foto).
+- **Índices:** `creado_por` de clientas, pruebas y alquileres (para filtrar por usuaria). Las demás columnas de persona no llevan índice, como `registrado_por` y `enviado_por`: casi no se usan para buscar.
+- **Sin función de limpieza:** los datos de prueba se borran a mano en el SQL Editor. Para ver qué cargó cada una: consulta de ejemplo en `docs/guia-supabase.md`, sección 11.
+- **Dar de baja a alguien del equipo:** conviene desactivarla (`perfiles.activo = false`) en lugar de borrarla. Borrarla vacía sus marcas de auditoría, pero `pagos.registrado_por` y `avisos.enviado_por` (de antes del 008) no tienen `on delete`: si registró pagos o mandó mensajes, la base no deja borrarla.
+- **Probado el 19/12/2026** sobre una copia local de la base con 001 a 008 y María y Nazarena en dos navegadores: 46 controles de auditoría (altas desde la pantalla, cambios, intentos desde la consola, webhook de Cal.com, demostración, baja de alguien del equipo, filas que ya existían y correr el script dos veces), más las pruebas anteriores sin cambios (76, 47, 40, 34, 17 y 44 controles, y volver de WhatsApp).
