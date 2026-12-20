@@ -1,0 +1,54 @@
+/* Barra de acciones rápidas e íconos de los botones (elegida por Ale el 20/12/2026, opción 2 de 8).
+   Se carga en hoy.html e inventario.html después de las demás hojas. No cambia los colores de las secciones.
+   Los dibujos de los íconos los pone js/barra-acciones.js (atributo data-ic). */
+
+/* ── Íconos en todos los botones ── */
+[data-ic] { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+[data-ic]::before { content: ""; width: 20px; height: 20px; flex-shrink: 0; background: currentColor;
+  -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: center; mask-position: center; }
+.boton--chico[data-ic]::before, .segmento [data-ic]::before { width: 18px; height: 18px; }
+.boton--texto[data-ic] { gap: 6px; }
+.lugar--libre button[data-ic] { justify-content: flex-start; }
+
+/* ── La barra ── */
+.barra-acciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 4px; padding-top: 8px; border-top: 1px solid var(--linea); }
+.msj__acciones > .barra-acciones { flex: 1 1 100%; }
+.lugar__acciones:has(> .barra-acciones) { flex: 1 1 100%; }
+.barra-acciones__grupo { display: contents; }
+.barra-acciones .foto-boton { padding-inline: 4px; font-size: 13px; }
+.barra-acciones__boton { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 60px;
+  padding: 6px 4px; border: 0; border-radius: 8px; background: var(--crema); font: 600 13px/1.2 var(--texto); color: var(--tinta);
+  text-align: center; text-decoration: none; cursor: pointer; overflow-wrap: anywhere; }
+.barra-acciones__boton::before { width: 22px; height: 22px; }
+.barra-acciones__boton[aria-pressed="true"] { background: var(--menta); color: var(--tinta); }
+.barra-acciones__boton--principal, .barra-acciones__boton--principal[aria-pressed] { background: var(--tinta); color: var(--crema-claro); }
+.barra-acciones__boton.boton--wa { background: var(--esmeralda); color: var(--crema-claro); }
+.barra-acciones__boton:active { transform: scale(0.97); }
+.barra-acciones__codigo { display: block; font-size: 11px; font-weight: 500; opacity: 0.85; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.barra-acciones__boton:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+@media (hover: hover) {
+  .barra-acciones__boton:hover { background: var(--linea); }
+  .barra-acciones__boton--principal:hover { background: #000; }
+  .barra-acciones__boton.boton--wa:hover { background: var(--esmeralda-oscuro); }
+  .barra-acciones__boton[aria-pressed="true"]:hover { background: var(--menta); filter: brightness(0.96); }
+}
+@media (prefers-reduced-motion: reduce) { .barra-acciones__boton:active { transform: none; } }
+
+/* Inventario: las tarjetas son angostas (dos por fila en el celular), así que la barra va en dos columnas, más baja. */
+.inv-prenda .barra-acciones { grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); }
+.inv-prenda .barra-acciones__boton { min-height: 52px; padding: 4px 2px; font-size: 12px; }
+.inv-prenda .barra-acciones__boton::before { width: 20px; height: 20px; }
+
+/* "En la web" (Inventario): la casilla de siempre, con forma de botón de la barra. */
+.barra-acciones__casilla { gap: 4px; }
+.barra-acciones__casilla input { width: 22px; height: 22px; margin: 0; accent-color: var(--esmeralda); }
+.barra-acciones__casilla:has(input:checked) { background: var(--menta); }
+.barra-acciones__casilla:has(input:disabled) { cursor: default; color: var(--tinta-suave); }
+.barra-acciones__casilla .opcional { display: block; font-size: 11px; font-weight: 500; }
+.barra-acciones__casilla:focus-within { outline: 2px solid var(--tinta); outline-offset: 2px; }
+
+/* La cortesía: la casilla (con el detalle de qué se regaló) se ve cuando está marcada; para marcarla, «Cortesía» en la barra. */
+.con-barra .regalo:not(:has([data-regalo]:checked)) .regalo__check,
+.con-barra .regalo:not(:has([data-regalo]:checked)) .regalo__detalle { display: none; }
+.con-barra .regalo:not(:has([data-regalo]:checked)):not(:has(.regalo__antes)) { display: none; }

@@ -78,7 +78,7 @@ window.TayaDatos.listo.then(function () {
 
   // Mensajes con la pregunta "¿Lo mandaste?" abierta (19/12/2026). Al volver de WhatsApp la pantalla se refresca
   // (refrescar, en comun.js) y vuelve a dibujar la lista: sin esto la pregunta se cerraba y había que tocar
-  // "Abrir WhatsApp" otra vez para poder marcar "Sí, mandado".
+  // "Enviar" otra vez para poder marcar "Sí, mandado".
   const preguntando = new Set();
   const preguntar = (li, abierta) => {
     li.querySelector(".msj__confirmar").hidden = !abierta;
@@ -101,11 +101,11 @@ window.TayaDatos.listo.then(function () {
         <label class="sr" for="txt-${esc(v.clave)}">Mensaje para ${esc(c.nombre)}</label>
         <textarea id="txt-${esc(v.clave)}" class="msj__texto" rows="5">${esc(texto)}</textarea>
         <div class="msj__acciones">
-          <a class="boton boton--wa" data-accion="abrir" href="${esc(enlaceWhatsApp(v, texto))}" target="_blank" rel="noopener">Abrir WhatsApp</a>
+          <a class="boton boton--wa" data-accion="abrir" href="${esc(enlaceWhatsApp(v, texto))}" target="_blank" rel="noopener">Enviar</a>
           ${v.clave in datos.textos ? '<button type="button" class="boton boton--texto" data-accion="original">Volver al texto original</button>' : ""}
           <button type="button" class="boton boton--texto" data-accion="omitir">No mandar</button>
         </div>
-        <p class="ayuda ayuda--chica msj__listo" role="status" hidden>Nadie lo mandó todavía. Tocá otra vez "Abrir WhatsApp".</p>
+        <p class="ayuda ayuda--chica msj__listo" role="status" hidden>Nadie lo mandó todavía. Tocá otra vez "Enviar".</p>
         <div class="msj__confirmar"${preguntando.has(v.clave) ? "" : " hidden"}>
           <p>¿Lo mandaste?</p>
           <button type="button" class="boton boton--oscuro" data-accion="enviado">Sí, mandado</button>
@@ -136,7 +136,7 @@ window.TayaDatos.listo.then(function () {
   const avisoPorClave = (clave) => calcularAvisos().find((v) => v.clave === clave);
 
   // ── Que un mensaje no se mande dos veces (19/12/2026, supabase/007) ──
-  // Al tocar "Abrir WhatsApp" se pregunta a la base si alguien ya lo mandó hoy. Si lo mandó otra persona, no se abre
+  // Al tocar "Enviar" (antes "Abrir WhatsApp", 20/12/2026) se pregunta a la base si alguien ya lo mandó hoy. Si lo mandó otra persona, no se abre
   // WhatsApp: se avisa quién y a qué hora y la lista se vuelve a leer (pasa a "Mandados").
   // Abrir una ventana después de esperar la respuesta: los navegadores solo lo permiten mientras todavía cuentan el
   // toque (Chrome de Android, unos 5 segundos; Safari de iPhone, alrededor de 1). Si ya no lo permiten, el mensaje
