@@ -253,3 +253,23 @@ Es algo poco habitual: la grifa se perdió o se deterioró y se le cose otra. Se
 - e) Dos cambios a la misma prenda: quedan los dos anteriores.
 - Además: la página no queda más ancha que la pantalla del celular, la demostración se carga bien y el 009 se puede correr dos veces.
 - f) Las pruebas anteriores dan lo mismo que sin el 009: 17, 44, 46, 3, 76, 44 y 40 controles, y volver de WhatsApp. En la revisión del 003 sigue la falla que ya venía de antes (cuenta 3 funciones "security definer"; hay más desde el 006); `reemplazado_por` queda sin índice, igual que `registrado_por`.
+
+## Opciones de rediseño de los botones (19/12/2026) — `backoffice/hoy-opciones.html`
+
+Pedido de Ale: 8 formas de ordenar las acciones de las tarjetas de "Hoy", **solo lo visual**, publicadas como opciones sin reemplazar la versión actual. Los colores de las secciones no cambian.
+
+- **Cómo está hecho:** `hoy-opciones.html` es una copia de `hoy.html` que carga además `css/opciones.css` y `js/opciones.js`. El script toma las tarjetas que dibuja `hoy.js` (Mensajes, Pruebas, Retiros, Devoluciones, Trastienda, Tintorería) y **mueve los mismos botones** a su lugar nuevo, sin crear acciones: cada toque llega al mismo manejador de siempre. La única pieza nueva es el botón «Recibió cortesía», que marca la misma casilla de regalo. `hoy.html` y `hoy.js` no se tocaron.
+- **Íconos en todos los botones** (dibujos propios): [WhatsApp Enviar], [✕ No mandar], [✓ Sí, mandado], [reloj Todavía no], tijera para el ajuste (✓ cuando está hecho), impresora para la etiqueta, + para agregar prenda, regalo para la cortesía, billetes para «Cobré y entregué», bolsa para entregar, gota para tintorería, percha para «Eligió prenda» y «queda disponible», lupa en Buscar.
+- **Acción principal de cada tarjeta:** primero un ajuste sin terminar; después «Cobré y entregué» (o «Entregado»), «Recibida: a tintorería», «Volvió: disponible», «Eligió prenda» o «Enviar»; en Próximos días, «Retira hoy». Lo demás queda como secundario. Si la tarjeta tiene varias prendas, el botón dice de cuál es (código).
+- **Las 8 opciones** (selector arriba de la página; se recuerda en el navegador y en la dirección, `hoy-opciones.html?op=6`):
+  1. Menú ⋮ arriba a la derecha + un solo botón grande abajo.
+  2. Barra de acciones rápidas al pie (ícono y texto corto).
+  3. Botón ancho «Gestionar pedido» que abre un panel desde abajo con todas las acciones.
+  4. Toque directo: la píldora «Ajustes sin terminar» se toca para marcarla, impresora junto a cada prenda y barra dividida «+ Prenda | Cortesía».
+  5. Paso a paso: un botón con el próximo paso y «Más opciones».
+  6. Botón dividido: la izquierda hace la acción principal y la flecha ▾ abre un menú corto (la elegida por Ale entre las tres primeras; es la que abre por defecto).
+  7. Tarjeta que se despliega: sin botones a la vista; «Acciones ⌄» abre el cajón con todos y la casilla de cortesía.
+  8. Deslizar la prenda (→ ajuste hecho, ← etiqueta) y lo general como íconos arriba. Los botones de cada prenda siguen ahí para quien usa teclado.
+- **Limitación conocida:** «Imprimir etiqueta» no deja registro, así que el «paso a paso» (opción 5) no puede saber si ya se imprimió: queda en «Más opciones».
+- **Probado** en la copia local con la demostración (75 controles), en celular 390 × 844 y computadora 1280 × 900: las 8 se arman sin errores, tienen los mismos botones que `hoy.html`, no se desbordan a lo ancho (tampoco con cajones y menús abiertos) y las acciones hacen lo mismo (ajuste desde el botón dividido, la píldora, el cajón y el gesto; etiqueta desde el menú, la impresora y el gesto; cortesía desde el menú ⋮; «Agregar prenda» desde el panel; [WP Enviar] desde la barra). Arreglado en la prueba: en la opción 8 la fila de íconos empujaba la tarjeta a 445 px de ancho en el celular.
+- **Cuando se elija una:** se pasa a `hoy.html` y se borra la copia, como con los colores (17/12/2026).
