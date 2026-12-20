@@ -249,3 +249,20 @@ Cuando María y Nazarena den el OK: borrar los datos de demostración y apagar e
    left join public.perfiles f on f.id = x.reemplazado_por
    order by x.reemplazado_en;
    ```
+
+## 13. Comentario del accesorio genérico (20/12/2026)
+1. Primero tienen que estar corridos el `008` y el `009` (secciones 11 y 12). Si falta el 008, el 010 se frena con "Falta la auditoría…" y no aplica nada.
+2. **SQL Editor** → **New query**. Pegá el contenido de `supabase/010_comentario_generico.sql` y tocá **Run**. Se puede correr más de una vez y no borra nada.
+3. Abajo tiene que aparecer una fila con `columna`, `limite_60` y `sumar_prenda`, todas en `true`.
+4. **Qué cambia:** al agregar a un alquiler un accesorio genérico (por ejemplo 5 000 011 Zapatos), debajo de "Ajustes" aparece "Comentario" (hasta 60 letras). Lo que se escribe se ve pegado al nombre en todo el sistema: «Zapatos (sandalias negras)», también en los mensajes y en la etiqueta.
+5. **Orden:** corré el 010 **antes** de subir la pantalla nueva. Si la pantalla se publica antes, el alquiler se guarda igual pero el comentario se pierde sin aviso (la base vieja no lo conoce).
+6. Para ver los comentarios cargados (solo mira, no borra nada):
+   ```sql
+   select a.fecha_retiro, c.nombre, p.codigo, p.nombre, ap.comentario
+   from public.alquiler_prendas ap
+   join public.alquileres a on a.id = ap.alquiler_id
+   join public.clientas c on c.id = a.clienta_id
+   join public.prendas p on p.id = ap.prenda_id
+   where ap.comentario is not null
+   order by a.fecha_retiro desc;
+   ```

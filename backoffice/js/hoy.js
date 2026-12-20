@@ -11,7 +11,7 @@ window.TayaDatos.listo.then(function () {
   const D = window.TayaDatos;
   const $ = (id) => document.getElementById(id);
   const { ahora, DIA, HOY, PROXIMO, esHoyReal, notaCerrado, datos, guardar, fecha, clienta, prenda, prendaPorCodigo,
-    nombreCompleto, compromisos, chocaFechas, regalosDe, cambiarEstado, NOMBRE_ESTADO, avisar, fotoHtml,
+    nombreCompleto, nombreEnAlquiler, compromisos, chocaFechas, regalosDe, cambiarEstado, NOMBRE_ESTADO, avisar, fotoHtml,
     tintoreriaAtrasada, textoTintoreria, apartadaPara, fueraDelLocal,
     avisoCumple, llenarCumple, leerCumple, accion, guardarTextos, avisoDebe,
     prendaPorCodigoAnterior, problemaCodigoAnterior, anterioresHtml, avisoReemplazadaHtml } = D;
@@ -40,7 +40,7 @@ window.TayaDatos.listo.then(function () {
   function calcularAvisos() {
     const lista = datos.avisosDeHoy.filter((v) => clienta(v.clienta) && datos.plantillas[v.tipo]).map((v) => {
       const a = datos.alquileres.find((x) => x.id === v.ref);
-      return Object.assign({}, v, a ? { items: a.items.map((i) => prenda(i.prenda).nombre) } : {});
+      return Object.assign({}, v, a ? { items: a.items.map((i) => nombreEnAlquiler(prenda(i.prenda), i)) } : {});
     });
     // Lo más urgente primero.
     const orden = ["devolucion_atrasada", "retiro_atrasado", "prenda_lista", "recordatorio_devolucion", "confirmacion_prueba", "recordatorio_prueba", "agradecimiento"];
@@ -408,6 +408,8 @@ window.TayaDatos.listo.then(function () {
           ${nota}
           <label class="sr" for="al-aj-${i}">Ajustes para ${esc(p.nombre)}</label>
           <input id="al-aj-${i}" type="text" class="al-prenda__ajuste" placeholder="Ajustes (si hace falta)" value="${esc(it.arreglos)}" autocomplete="off">
+          ${p.generico ? `<label class="sr" for="al-com-${i}">Comentario para ${esc(p.nombre)}</label>
+          <input id="al-com-${i}" type="text" class="al-prenda__ajuste al-prenda__comentario" maxlength="60" placeholder="Comentario: cuál lleva (sandalias negras…)" value="${esc(it.comentario || "")}" autocomplete="off">` : ""}
           <div class="al-prenda__botones">
             <button type="button" class="boton boton--borde boton--chico" data-etiqueta-borrador>Imprimir etiqueta</button>
             <button type="button" class="boton boton--texto" data-quitar>Quitar</button>
@@ -438,13 +440,14 @@ window.TayaDatos.listo.then(function () {
     err.textContent = "";
     $("al-codigo").removeAttribute("aria-invalid");
     $("al-codigo").value = "";
-    borrador.items.push({ prenda: p.id, arreglos: "" });
+    borrador.items.push({ prenda: p.id, arreglos: "", comentario: "" });
     pintarBorrador();
     $("al-prendas").querySelector(`[data-i="${borrador.items.length - 1}"] input`).focus();
   }
   $("al-prendas").addEventListener("input", (e) => {
     const li = e.target.closest(".al-prenda");
-    if (li) borrador.items[Number(li.dataset.i)].arreglos = e.target.value;
+    // Genérico (20/12/2026): el segundo campo es el comentario, que se ve pegado al nombre («Zapatos (sandalias negras)»).
+    if (li) borrador.items[Number(li.dataset.i)][e.target.matches(".al-prenda__comentario") ? "comentario" : "arreglos"] = e.target.value;
   });
   $("al-prendas").addEventListener("click", (e) => {
     const li = e.target.closest(".al-prenda");
@@ -459,7 +462,7 @@ window.TayaDatos.listo.then(function () {
       const { retiro } = fechasBorrador();
       // Numeración: al agregar, las prendas nuevas siguen a las que ya tiene el alquiler.
       const yaTiene = borrador.modo === "nuevo" ? 0 : borrador.alquiler.items.length;
-      mostrarEtiqueta({ clienta: clienta(borrador.clienta), retiro, prenda: datosDeItem(it), arreglos: it.arreglos,
+      mostrarEtiqueta({ clienta: clienta(borrador.clienta), retiro, prenda: datosDeItem(it), arreglos: it.arreglos, comentario: (it.comentario || "").trim(),
         numero: yaTiene + Number(li.dataset.i) + 1, total: yaTiene + borrador.items.length,
         evento: borrador.modo === "nuevo" ? $("al-evento").value : borrador.alquiler.evento,
         usa: borrador.modo === "nuevo" ? $("al-usa").value.trim() : borrador.alquiler.usaNombre });
@@ -501,7 +504,7 @@ window.TayaDatos.listo.then(function () {
     borrador.items.push({
       nueva: { codigo: r.codigo, nombre, area, archivo: D.fotoDe($("al-nueva-foto")), vista: (D.fotoDe($("al-nueva-foto")) || {}).vista || null,
         generico: area === "accesorio" && $("al-nueva-generico").checked },
-      arreglos: "",
+      arreglos: "", comentario: "",
     });
     for (const id of ["al-nueva-codigo", "al-nueva-nombre"]) $(id).value = "";
     D.limpiarFoto($("al-nueva-foto"));
@@ -537,8 +540,8 @@ window.TayaDatos.listo.then(function () {
       if (it.nueva) {
         const n = it.nueva;
         const foto_url = n.archivo ? await B.subirFoto(n.codigo, n.archivo) : null;
-        lista.push({ nueva: { codigo: n.codigo, nombre: n.nombre, area: n.area, foto_url, generico: !!n.generico }, arreglos: it.arreglos.trim() });
-      } else lista.push({ prenda_id: it.prenda, arreglos: it.arreglos.trim() });
+        lista.push({ nueva: { codigo: n.codigo, nombre: n.nombre, area: n.area, foto_url, generico: !!n.generico }, arreglos: it.arreglos.trim(), comentario: (it.comentario || "").trim() });
+      } else lista.push({ prenda_id: it.prenda, arreglos: it.arreglos.trim(), comentario: (it.comentario || "").trim() });
     }
     return lista;
   }
@@ -666,7 +669,7 @@ window.TayaDatos.listo.then(function () {
     }
     const etiqueta = conBotones ? `<button type="button" class="boton boton--texto boton--chico" data-etiqueta="${a.id}|${it.prenda}">Imprimir etiqueta</button>` : "";
     const nota = enTrastienda ? notaTrastienda(a, it, i) : "";
-    return `<li class="linea-prenda">${fotoHtml(p, "mini")}<div><span class="codigo">${T.verCodigo(p.codigo)}</span> ${esc(p.nombre)}${nota}${fueraHtml(a, p)}${ajuste}${etiqueta}</div></li>`;
+    return `<li class="linea-prenda">${fotoHtml(p, "mini")}<div><span class="codigo">${T.verCodigo(p.codigo)}</span> ${esc(nombreEnAlquiler(p, it))}${nota}${fueraHtml(a, p)}${ajuste}${etiqueta}</div></li>`;
   }).join("");
 
   // Cabecera de cada fila: la clienta (o el adulto responsable) y, si la usa otra persona, quién.
@@ -877,7 +880,7 @@ window.TayaDatos.listo.then(function () {
     datos.alquileres.filter((a) => a.clienta === c.id && ["reservado", "listo", "retirado"].includes(a.estado))
       .sort((x, y) => x.retiro.localeCompare(y.retiro))
       .forEach((a) => {
-        const prendas = a.items.map((i) => { const p = prenda(i.prenda); return `<span class="codigo">${T.verCodigo(p.codigo)}</span> ${esc(p.nombre)}`; }).join(" · ");
+        const prendas = a.items.map((i) => { const p = prenda(i.prenda); return `<span class="codigo">${T.verCodigo(p.codigo)}</span> ${esc(nombreEnAlquiler(p, i))}`; }).join(" · ");
         const s = saldo(a);
         const plata = s > 0 ? ` · saldo ${T.pesos.format(s)}` : " · pagado";
         if (a.estado === "reservado")
@@ -968,10 +971,11 @@ window.TayaDatos.listo.then(function () {
     const situaciones = D.enAlquileres(p).sort((x, y) => x.retiro.localeCompare(y.retiro)).map((a) => {
       const c = esc(nombreCompleto(clienta(a.clienta)));
       const it = a.items.find((i) => i.prenda === p.id);
+      const com = it.comentario ? ` (${esc(it.comentario)})` : "";
       const aj = it.arreglos ? ` Ajustes: ${esc(it.arreglos)}${it.hechos ? " (hechos)" : " (sin terminar)"}.` : "";
       return a.estado === "retirado"
-        ? `La tiene ${c}. Devuelve ${esc(T.cuando(fecha(a.devolucion), DIA))}.`
-        : `Apartada para ${c}. Retira ${esc(T.cuando(fecha(a.retiro), DIA))}.${aj}`;
+        ? `La tiene ${c}${com}. Devuelve ${esc(T.cuando(fecha(a.devolucion), DIA))}.`
+        : `Apartada para ${c}${com}. Retira ${esc(T.cuando(fecha(a.retiro), DIA))}.${aj}`;
     });
     if (p.generico) situaciones.push("Accesorio genérico: se entrega y se devuelve con cada alquiler. No se controla el stock: puede estar en varios alquileres a la vez.");
     if (p.estado === "tintoreria") situaciones.unshift(`<span class="${tintoreriaAtrasada(p) ? "cuando--atrasado" : ""}">En tintorería · ${esc(textoTintoreria(p))}.</span>`);

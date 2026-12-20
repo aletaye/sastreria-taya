@@ -60,6 +60,9 @@
   const prenda = (id) => datos.prendas.find((p) => p.id === id);
   const prendaPorCodigo = (codigo) => datos.prendas.find((p) => p.codigo === codigo);
   const nombreCompleto = (c) => c.nombre + (c.apellido ? " " + c.apellido : "");
+  // Nombre de una prenda dentro de un alquiler: el accesorio genérico suma el comentario de ese alquiler,
+  // «Zapatos (sandalias negras)» (20/12/2026, supabase/010). Se usa en Hoy, Inventario, mensajes y etiqueta.
+  const nombreEnAlquiler = (p, it) => p.nombre + (it && it.comentario ? " (" + it.comentario + ")" : "");
   const ACTIVOS = ["reservado", "listo", "retirado"];
   // Alquileres activos que incluyen la prenda. Un accesorio GENÉRICO (un código para "Collar", "Anillos"…,
   // sin etiquetar cada pieza) no bloquea fechas: puede estar en varios alquileres a la vez.
@@ -319,7 +322,7 @@
       ${e.arreglos && e.arreglos.trim()
         ? `<div class="etq__ajustes"><b>Ajustes</b> ${esc(e.arreglos.trim())}</div>`
         : '<p class="etq__sin">Sin ajustes</p>'}
-      <p class="etq__prenda"><span class="etq__codigo">${T.verCodigo(e.prenda.codigo)}</span> ${esc(e.prenda.nombre)}</p>
+      <p class="etq__prenda"><span class="etq__codigo">${T.verCodigo(e.prenda.codigo)}</span> ${esc(nombreEnAlquiler(e.prenda, e))}</p>
     </div>`;
   }
   function mostrarEtiqueta(e) {
@@ -347,7 +350,7 @@
     if (!it) return;
     const abierta = b.closest("dialog[open]");
     if (abierta) abierta.close();
-    mostrarEtiqueta({ clienta: clienta(a.clienta), retiro: a.retiro, prenda: prenda(pId), arreglos: it.arreglos, evento: a.evento, usa: a.usaNombre,
+    mostrarEtiqueta({ clienta: clienta(a.clienta), retiro: a.retiro, prenda: prenda(pId), arreglos: it.arreglos, comentario: it.comentario, evento: a.evento, usa: a.usaNombre,
       numero: a.items.indexOf(it) + 1, total: a.items.length });
   });
 
@@ -488,7 +491,7 @@
     ahora, DIA, HOY, notaCerrado, esHoyReal: T.mismaFecha(DIA, ahora), PROXIMO: T.siguienteDiaAbierto(DIA), DIAS_TINTORERIA,
     datos, listo, accion, pantalla, guardarTextos, base: B, fecha, clienta, prenda, prendaPorCodigo, nombreCompleto, compromisos, enAlquileres, chocaFechas, regalosDe, cambiarEstado,
     tintoreriaAtrasada, textoTintoreria, apartadaPara, fueraDelLocal, NOMBRE_ESTADO, avisar, fotoHtml, botonesFoto, fotoDe, revisarFoto, limpiarFoto, fotoDePrendaEn, verCumple, avisoCumple, llenarCumple, leerCumple,
-    debeAlquiler, debeClienta, verDebe, avisoDebe,
+    debeAlquiler, debeClienta, verDebe, avisoDebe, nombreEnAlquiler,
     prendaPorCodigoAnterior, problemaCodigoAnterior, anterioresHtml, avisoReemplazadaHtml, botonCambiarGrifa, mostrarEtiqueta,
   };
 })();

@@ -101,7 +101,7 @@
       const x = { id: a.id, clienta: a.clienta_id, prueba: a.prueba_id, estado: a.estado, retiro: a.fecha_retiro, devolucion: a.fecha_devolucion,
         precio: a.precio, evento: a.tipo_evento, usaNombre: a.usa_nombre || "", regalo: a.regalo, regaloDetalle: a.regalo_detalle || "",
         retiroAgendado: a.retiro_agendado || null, creado: a.creado_en,
-        items: items.filter((i) => i.alquiler_id === a.id).map((i) => ({ prenda: i.prenda_id, arreglos: i.arreglos || "", hechos: i.arreglos_hechos })),
+        items: items.filter((i) => i.alquiler_id === a.id).map((i) => ({ prenda: i.prenda_id, arreglos: i.arreglos || "", hechos: i.arreglos_hechos, comentario: i.comentario || "" })),
         pagos: suyos.map((p) => ({ monto: p.monto, tipo: p.tipo, medio: p.medio, fecha: p.fecha })) };
       if (a.estado === "retirado" && a.retirado_en && enUruguay(a.retirado_en).fecha === hoy)
         x.retiradoHoy = { hora: enUruguay(a.retirado_en).hora, cobro: suyos.filter((p) => p.tipo === "saldo" && p.fecha === hoy).reduce((s, p) => s + p.monto, 0) };

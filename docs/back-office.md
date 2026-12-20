@@ -265,3 +265,19 @@ Es algo poco habitual: la grifa se perdió o se deterioró y se le cose otra. Se
 - **Cortesía:** se marca con «Cortesía» en la barra; al marcarla aparece la casilla de siempre con «¿Qué se le regaló?». «Ya recibió antes» se sigue viendo siempre.
 - **Cómo está hecho:** `barra-acciones.js` toma las tarjetas que arman `hoy.js` e `inventario.js` y **mueve los mismos botones** a la barra, sin crear acciones: cada toque llega al mismo manejador de siempre. La única pieza nueva es el botón «Cortesía», que marca la misma casilla. Mira la página entera, así que vuelve a acomodar cada vez que una lista se redibuja. Los colores de las secciones no cambiaron.
 - **Probado** (copia local, demostración, celular 390 × 844 y computadora 1280 × 900): 32 controles nuevos. Todos los botones de acción quedan en la barra, no hay desbordes a lo ancho y las acciones hacen lo mismo: ajuste, etiqueta, cortesía, prenda, entregar, tintorería, volvió, «Enviar» con «¿Lo mandaste?», foto en la ficha, En la web y Cambiar grifa. Las pruebas anteriores siguen bien: grifa 67, auditoría 46, base 17, volver de WhatsApp, y de punta a punta 43 de 44. La que falla, «Deshacer de un mandado», falla igual con la versión anterior: pasa porque las pruebas corrieron un domingo, cuando "Hoy" muestra el lunes y la base solo deja deshacer mensajes del día real. No tiene que ver con la barra.
+
+## Comentario del accesorio genérico (20/12/2026) — `supabase/010_comentario_generico.sql`
+
+Pedido de Ale: al agregar un genérico a un alquiler, además de "Ajustes", un segundo texto "Comentario" para que María y Nazarena aclaren cuál se llevó (sandalias negras, de tacón, corbata a rayas rojas, pañuelo rojo).
+
+- **Dónde se escribe:** en la hoja del alquiler (nuevo o "Agregar prenda"), debajo de "Ajustes", **solo en las prendas genéricas**. Igual que "Ajustes": un campo de texto corto, opcional; hasta 60 letras.
+- **Dónde se ve:** pegado al nombre, entre paréntesis: «Zapatos (sandalias negras)». En Retiros, Trastienda y Devoluciones, en los mensajes de WhatsApp ("…retires tu vestido largo verde, zapatos (sandalias negras) y collar (perlas)"), en la etiqueta adhesiva, en el buscador (lo que la clienta tiene en curso y la ficha del genérico), y en Inventario (tarjeta del genérico y alquileres de cada clienta).
+- **En la base:** `alquiler_prendas.comentario`, del alquiler y no de la prenda: el mismo genérico puede llevar otro comentario en otro alquiler. `sumar_prenda` lo guarda sin espacios de más, solo si la prenda es genérica (en una común lo ignora), y rechaza más de 60 letras. Un comentario vacío queda sin comentario.
+- **Por ahora no se puede cambiar después de guardar** (como "Ajustes"). Si hace falta, se puede agregar más adelante.
+- **Demostración:** los datos de demostración no traen comentarios. Para verlo, agregá un genérico (5 000 009 Collar, 5 000 010 Anillos, 5 000 011 Zapatos) a un alquiler.
+- **Probado** en la copia local: 23 controles.
+  - El orden de los scripts (sin el 008 se frena) y correrlo dos veces.
+  - Guarda en genéricos, ignora en prendas comunes, el vacío queda sin comentario y rechaza más de 60 letras.
+  - De punta a punta en el celular: el campo aparece solo en los genéricos y en la base queda «sandalias negras» y «perlas».
+  - Se ve en Retiros, en el mensaje «Prenda lista», en la etiqueta (antes y después de guardar), en el buscador por clienta, en la ficha de 5 000 011 y en Inventario (tarjeta y Clientas).
+  - Sin errores y sin desbordes.

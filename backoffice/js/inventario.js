@@ -36,7 +36,9 @@ window.TayaDatos.listo.then(function () {
       const en = enAlquileres(p).sort((x, y) => x.retiro.localeCompare(y.retiro));
       if (!en.length) return "Genérico: sin control de stock";
       const a = en[0];
-      const c = nombreCompleto(clienta(a.clienta));
+      // Con el comentario de ese alquiler (supabase/010): «lo tiene Lucía Fernández (sandalias negras)».
+      const com = a.items.find((i) => i.prenda === p.id)?.comentario;
+      const c = nombreCompleto(clienta(a.clienta)) + (com ? " (" + com + ")" : "");
       return "Genérico, en " + en.length + (en.length === 1 ? " alquiler" : " alquileres") + " · "
         + (a.estado === "retirado" ? "lo tiene " + c + " · devuelve " + T.cuando(fecha(a.devolucion), DIA)
           : "apartado para " + c + " · retira " + T.cuando(fecha(a.retiro), DIA))
@@ -173,7 +175,7 @@ window.TayaDatos.listo.then(function () {
     $("lista-clientas").innerHTML = lista.map((c) => {
       const alqs = datos.alquileres.filter((a) => a.clienta === c.id).sort((x, y) => y.retiro.localeCompare(x.retiro));
       const regalos = alqs.filter((a) => a.regalo).map((a) => a.regaloDetalle || "sin detalle");
-      const detalle = alqs.map((a) => `<li>${esc(T.diaCorto.format(fecha(a.retiro)))} · ${esc(ESTADO_ALQUILER[a.estado])} · ${a.items.map((i) => T.verCodigo(D.prenda(i.prenda).codigo)).join(", ")}${a.usaNombre ? " · lo usa " + esc(a.usaNombre) : ""}${debeAlquiler(a) > 0 ? ` · <span class="debe debe--linea">${verDebe(debeAlquiler(a))}</span>` : ""}</li>`).join("");
+      const detalle = alqs.map((a) => `<li>${esc(T.diaCorto.format(fecha(a.retiro)))} · ${esc(ESTADO_ALQUILER[a.estado])} · ${a.items.map((i) => T.verCodigo(D.prenda(i.prenda).codigo) + (i.comentario ? " (" + esc(i.comentario) + ")" : "")).join(", ")}${a.usaNombre ? " · lo usa " + esc(a.usaNombre) : ""}${debeAlquiler(a) > 0 ? ` · <span class="debe debe--linea">${verDebe(debeAlquiler(a))}</span>` : ""}</li>`).join("");
       return `<li class="fila">
         <div class="fila__cabeza"><p><strong>${esc(nombreCompleto(c))}</strong> <span class="tel">${esc(T.celularLocal(c.celular))}</span>${c.cumpleDia ? ` <span class="marca">Cumple ${D.verCumple(c)}</span>` : ""}${avisoDebe(c)}</p>
           <span class="ayuda ayuda--chica">${alqs.length ? alqs.length + (alqs.length === 1 ? " alquiler" : " alquileres") : "Sin alquileres"}</span></div>
