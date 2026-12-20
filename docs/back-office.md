@@ -281,3 +281,22 @@ Pedido de Ale: al agregar un genérico a un alquiler, además de "Ajustes", un s
   - De punta a punta en el celular: el campo aparece solo en los genéricos y en la base queda «sandalias negras» y «perlas».
   - Se ve en Retiros, en el mensaje «Prenda lista», en la etiqueta (antes y después de guardar), en el buscador por clienta, en la ficha de 5 000 011 y en Inventario (tarjeta y Clientas).
   - Sin errores y sin desbordes.
+
+## Menú del nombre y pantalla "Agenda" (20/12/2026)
+
+Pedido de Ale, para ordenar: el nombre de arriba a la derecha ("Nazarena") abre un menú desplegable.
+
+- **Opciones:** Hoy, Inventario (prendas y clientas), Agenda y Salir. Cada una con su ícono; la pantalla en la que estás queda marcada. Se cierra al tocar afuera, al elegir o con Escape. Está igual en las tres pantallas (lo arma `js/comun.js`).
+- **Agenda** (`agenda.html` + `js/agenda.js`): igual que "Pruebas" en "Hoy", pero para **cualquier día**.
+  - Cada turno de 30 minutos con sus 2 lugares: quién viene (nombre, celular, nota, "Debe", cumpleaños, "Anotada en el local", "Extra") y los lugares libres ("Turno libre · 2 lugares", "1 lugar libre"). Arriba, el resumen: "2 pruebas · 20 lugares libres".
+  - **Está conectada a la misma agenda:** lee las pruebas de la base, que son las reservas de Cal.com (llegan solas por el webhook) más las anotadas en el local. Las canceladas no ocupan lugar. Se actualiza sola al volver a la pestaña o cada 2 minutos.
+  - **Solo mira.** No tiene "Anotar una prueba en el local" (pedido de Ale) ni "Vino" / "Eligió prenda": eso se hace en "Hoy". En el día de hoy lo recuerda con un enlace a Hoy › Pruebas.
+  - **Elegir el día:** calendario, flechas ‹ › (saltan domingos y feriados) y "Volver a hoy". El día queda en la dirección (`agenda.html#dia-2026-12-23`): al recargar, o al volver a entrar después de iniciar sesión, se ve el mismo día.
+  - Un día cerrado avisa "Ese día el local está cerrado" (si alguien anotó una prueba igual, se muestra para que no se pierda). Un día pasado muestra quién vino o alquiló, y lo vacío como "Sin reserva". Se puede ir hasta 60 días atrás (lo que lee la pantalla).
+- **Turnos compartidos:** el horario (10 a 12 y 16 a 19:30), los turnos de 30 minutos y los 2 lugares pasaron de `hoy.js` a `comun.js`, así "Hoy" y "Agenda" no pueden diferir. Tienen que coincidir con la disponibilidad del evento en Cal.com.
+- **Probado** en la copia local: 44 controles.
+  - El menú en las tres pantallas, en celular y computadora: arranca cerrado, tiene las 4 opciones con su ícono, no se sale de la pantalla y se cierra al tocar afuera o con Escape. Navegar entre pantallas y Salir.
+  - El día de hoy en Agenda coincide con Hoy › Pruebas: mismas personas y mismos lugares libres.
+  - Una reserva nueva de Cal.com aparece en su día con su nota, y la cancelada no ocupa lugar.
+  - Las flechas saltan el domingo. Un domingo avisa que el local está cerrado. Un día pasado muestra lo libre como "Sin reserva".
+  - El límite de 60 días, recargar en el mismo día, sin desbordes y sin errores.

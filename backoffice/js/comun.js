@@ -56,6 +56,26 @@
   document.addEventListener("visibilitychange", refrescar);
   setInterval(refrescar, 120000);
 
+  // ── Turnos de prueba: los mismos de la agenda de Cal.com (lunes a sábado, 10 a 12 y 16 a 19:30, cada 30 minutos,
+  // 2 probadores). Los usan "Hoy" (Pruebas) y "Agenda". Si cambia el horario en Cal.com, hay que cambiarlo acá también.
+  const LUGARES_POR_TURNO = 2;
+  const HORARIO = [["10:00", "12:00"], ["16:00", "19:30"]];
+  const DURACION = 30;
+  const pruebasDelDia = (iso) => datos.pruebas.filter((t) => t.fecha === iso && t.estado !== "cancelada");
+  function turnosDelDia(iso) {
+    const lista = [];
+    const aMin = (h) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3));
+    const aHora = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+    for (const [desde, hasta] of HORARIO) {
+      for (let m = aMin(desde); m + DURACION <= aMin(hasta); m += DURACION) lista.push({ hora: aHora(m), inicio: m, fin: m + DURACION });
+    }
+    // Una prueba a una hora que no está en la grilla (por ejemplo, si cambia el horario) igual se muestra.
+    for (const t of pruebasDelDia(iso)) {
+      if (!lista.some((tu) => tu.hora === t.hora)) lista.push({ hora: t.hora, inicio: aMin(t.hora), fin: aMin(t.hora) + DURACION });
+    }
+    return lista.sort((x, y) => x.inicio - y.inicio);
+  }
+
   const clienta = (id) => datos.clientas.find((c) => c.id === id);
   const prenda = (id) => datos.prendas.find((p) => p.id === id);
   const prendaPorCodigo = (codigo) => datos.prendas.find((p) => p.codigo === codigo);
@@ -467,15 +487,42 @@
     if (e.target.closest("[data-cerrar]")) e.target.closest("dialog").close();
   });
 
-  // ── Cabecera: quién inició sesión, "Salir" y, en modo demostración, el aviso y "Cargar demostración para hoy" ──
+  // ── Cabecera: el nombre de quien inició sesión abre el menú (Hoy, Inventario, Agenda y Salir; 20/12/2026)
+  // y, en modo demostración, el aviso y "Cargar demostración para hoy" ──
+  const PAGINAS = [["hoy.html", "Hoy", "sol"], ["inventario.html", "Inventario", "percha"], ["agenda.html", "Agenda", "calendario"]];
   function pintarCabecera() {
     const yo = $("yo");
-    if (yo) yo.innerHTML = `<span class="yo__nombre">${T.esc(datos.yo.nombre)}</span> <button type="button" class="boton boton--texto boton--chico" id="salir">Salir</button>`;
+    const actual = location.pathname.split("/").pop() || "hoy.html";
+    if (yo) yo.innerHTML = `<div class="menu-yo">
+      <button type="button" class="menu-yo__boton" id="menu-yo-boton" aria-expanded="false" aria-controls="menu-yo">
+        <span class="yo__nombre">${T.esc(datos.yo.nombre)}</span><span class="menu-yo__flecha" aria-hidden="true"></span>
+      </button>
+      <nav class="menu-yo__lista" id="menu-yo" aria-label="Pantallas" hidden>
+        ${PAGINAS.map(([href, texto, ic]) => `<a href="${href}" data-ic="${ic}"${href === actual ? ' aria-current="page"' : ""}>${texto}</a>`).join("")}
+        <button type="button" id="salir" data-ic="salir">Salir</button>
+      </nav>
+    </div>`;
     const nota = $("nota-demo");
     if (nota) nota.hidden = !datos.modoDemo;
     const cargar = $("cargar-demo");
     if (cargar) cargar.hidden = !(datos.modoDemo && datos.esAdmin);
   }
+  // El menú se abre y se cierra con el nombre; se cierra también al tocar afuera o con Escape.
+  function abrirMenu(abrir) {
+    const boton = $("menu-yo-boton");
+    if (!boton) return;
+    boton.setAttribute("aria-expanded", String(abrir));
+    $("menu-yo").hidden = !abrir;
+  }
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#menu-yo-boton")) abrirMenu($("menu-yo").hidden);
+    else if (!e.target.closest("#menu-yo")) abrirMenu(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !$("menu-yo") || $("menu-yo").hidden) return;
+    abrirMenu(false);
+    $("menu-yo-boton").focus();
+  });
   document.addEventListener("click", (e) => {
     if (e.target.closest("#salir")) B.salir();
     if (e.target.closest("#cargar-demo")) {
@@ -491,7 +538,7 @@
     ahora, DIA, HOY, notaCerrado, esHoyReal: T.mismaFecha(DIA, ahora), PROXIMO: T.siguienteDiaAbierto(DIA), DIAS_TINTORERIA,
     datos, listo, accion, pantalla, guardarTextos, base: B, fecha, clienta, prenda, prendaPorCodigo, nombreCompleto, compromisos, enAlquileres, chocaFechas, regalosDe, cambiarEstado,
     tintoreriaAtrasada, textoTintoreria, apartadaPara, fueraDelLocal, NOMBRE_ESTADO, avisar, fotoHtml, botonesFoto, fotoDe, revisarFoto, limpiarFoto, fotoDePrendaEn, verCumple, avisoCumple, llenarCumple, leerCumple,
-    debeAlquiler, debeClienta, verDebe, avisoDebe, nombreEnAlquiler,
+    debeAlquiler, debeClienta, verDebe, avisoDebe, nombreEnAlquiler, LUGARES_POR_TURNO, pruebasDelDia, turnosDelDia,
     prendaPorCodigoAnterior, problemaCodigoAnterior, anterioresHtml, avisoReemplazadaHtml, botonCambiarGrifa, mostrarEtiqueta,
   };
 })();

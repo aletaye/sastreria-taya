@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agenda · Sastrería Taya</title>
+<meta name="description" content="Back-office de Sastrería Taya: pruebas y lugares libres de cualquier día.">
+<meta name="theme-color" content="#fbf8f2">
+<!-- Back-office: nunca debe aparecer en buscadores. -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../img/marca/logo-taya.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=DM+Serif+Display&display=swap">
+<!-- Pantalla "Agenda" (20/12/2026, pedida por Ale): las pruebas de cualquier día, como "Pruebas" en "Hoy", con los
+     lugares libres. Lee las mismas pruebas que llegan de Cal.com por el webhook y las anotadas en el local. Solo mira:
+     anotar y marcar quién vino se hace en "Hoy". -->
+<link rel="stylesheet" href="css/backoffice.css">
+<link rel="stylesheet" href="css/backoffice-colores.css">
+<link rel="stylesheet" href="css/barra-acciones.css">
+</head>
+<body>
+
+<header class="barra">
+  <div class="caja barra__fila">
+    <img class="barra__logo" src="../img/marca/logo-taya.png" width="98" height="98" alt="">
+    <div class="barra__titulo">
+      <h1>Agenda</h1>
+      <p class="barra__fecha">Pruebas y lugares libres</p>
+    </div>
+    <div class="yo" id="yo"></div>
+  </div>
+</header>
+
+<div class="caja avisos-pagina">
+  <div class="nota-prueba" id="nota-demo" hidden>
+    <p><strong>Modo demostración.</strong> Las pruebas son de prueba.</p>
+  </div>
+</div>
+
+<main class="caja agenda">
+  <section class="bloque pruebas" id="agenda" aria-labelledby="agenda-titulo">
+    <div class="agenda__dia" role="group" aria-label="Elegir el día">
+      <button type="button" class="boton boton--borde agenda__paso" id="agenda-antes" aria-label="Día anterior"><span aria-hidden="true">‹</span></button>
+      <label class="sr" for="agenda-fecha">Día</label>
+      <input type="date" id="agenda-fecha" class="agenda__fecha" required>
+      <button type="button" class="boton boton--borde agenda__paso" id="agenda-despues" aria-label="Día siguiente"><span aria-hidden="true">›</span></button>
+    </div>
+    <div class="bloque__cabeza">
+      <h2 id="agenda-titulo" tabindex="-1"></h2>
+      <p class="ayuda ayuda--chica" id="agenda-resumen" aria-live="polite"></p>
+    </div>
+    <p class="agenda__hoy" id="agenda-ir-hoy" hidden><button type="button" class="boton boton--texto" id="agenda-hoy">Volver a hoy</button></p>
+    <p class="ayuda" id="agenda-en-hoy" hidden>Para anotar a alguien o marcar quién vino, andá a <a href="hoy.html#pruebas">Hoy › Pruebas</a>.</p>
+    <p class="nota-cerrado" id="agenda-cerrado" hidden></p>
+    <ol class="turnos" id="agenda-turnos" role="list"></ol>
+  </section>
+</main>
+
+<div class="flotante" id="flotante" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js"></script>
+<script src="js/codigo.js"></script>
+<script src="js/datos-prueba.js"></script>
+<script src="js/base.js"></script>
+<script src="js/comun.js"></script>
+<script src="js/agenda.js"></script>
+<script src="js/barra-acciones.js"></script>
+</body>
+</html>

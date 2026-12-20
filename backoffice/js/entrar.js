@@ -10,7 +10,7 @@
 
   // Solo se vuelve a una página de esta carpeta (nunca a otro sitio).
   const pedido = new URLSearchParams(location.search).get("volver") || "";
-  const volver = /^[a-z-]+\.html(#[a-z-]*)?$/.test(pedido) ? pedido : "hoy.html";
+  const volver = /^[a-z-]+\.html(#[a-z0-9-]*)?$/.test(pedido) ? pedido : "hoy.html";
 
   sb.auth.getSession().then(({ data }) => { if (data.session) location.replace(volver); });
   $("correo").focus();

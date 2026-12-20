@@ -46,6 +46,25 @@ button, .boton, summary, .segmento { user-select: none; -webkit-user-select: non
 /* Quien inició sesión (firma los mensajes) y "Salir" (11/12/2026) */
 .yo { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; white-space: nowrap; }
 .yo .boton--texto { min-height: 40px; padding: 0 4px; font-size: 14px; }
+/* Menú del nombre (20/12/2026): Hoy, Inventario, Agenda y Salir. Los íconos los pone barra-acciones.js (data-ic). */
+.menu-yo { position: relative; }
+.menu-yo__boton { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 14px; border: 1px solid var(--linea);
+  border-radius: 999px; background: var(--blanco); color: var(--tinta); font: 500 15px/1 var(--texto); cursor: pointer; }
+.menu-yo__boton[aria-expanded="true"] { border-color: var(--tinta); }
+.menu-yo__flecha { width: 8px; height: 8px; border-right: 2px solid; border-bottom: 2px solid; transform: translateY(-2px) rotate(45deg);
+  transition: transform 160ms var(--ease-out); }
+.menu-yo__boton[aria-expanded="true"] .menu-yo__flecha { transform: translateY(2px) rotate(-135deg); }
+.menu-yo__lista { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; display: grid; min-width: 210px; padding: 6px;
+  background: var(--blanco); border: 1px solid var(--linea); border-radius: 12px; box-shadow: 0 10px 28px rgb(30 27 28 / 0.16);
+  transform-origin: top right; animation: menu-yo-abre 140ms var(--ease-out); }
+@keyframes menu-yo-abre { from { opacity: 0; transform: scale(0.96) translateY(-4px); } }
+.menu-yo__lista a, .menu-yo__lista button { display: flex; justify-content: flex-start; align-items: center; gap: 12px; min-height: 48px;
+  padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--tinta); font: 500 16px/1 var(--texto);
+  text-decoration: none; text-align: left; cursor: pointer; }
+.menu-yo__lista [aria-current="page"] { background: var(--crema); font-weight: 600; }
+.menu-yo__lista #salir { margin-top: 4px; border-top: 1px solid var(--linea); border-radius: 0 0 8px 8px; color: var(--tinta-suave); }
+@media (hover: hover) { .menu-yo__lista a:hover, .menu-yo__lista button:hover { background: var(--crema); } }
+@media (prefers-reduced-motion: reduce) { .menu-yo__lista { animation: none; } .menu-yo__flecha { transition: none; } }
 .volver { font-size: 15px; }
 /* Mientras se guarda algo en la base */
 html.ocupado, html.ocupado * { cursor: progress; }
@@ -67,6 +86,17 @@ html.ocupado, html.ocupado * { cursor: progress; }
 /* ── Tablero ── */
 .tablero { display: grid; gap: 16px; padding-block: 12px calc(32px + env(safe-area-inset-bottom, 0px)); }
 .bloque { background: var(--crema-claro); border: 1px solid var(--linea); border-radius: var(--radio); padding: 16px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+/* Agenda (20/12/2026): una sola columna angosta, el día arriba con flechas */
+.agenda { max-width: 760px; padding-block: 12px calc(32px + env(safe-area-inset-bottom, 0px)); }
+.agenda__dia { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 8px; }
+.boton.agenda__paso { padding: 0 0 4px; font-size: 32px; line-height: 1; }
+.agenda__paso:disabled { opacity: 0.4; cursor: default; }
+.agenda__fecha { min-width: 0; min-height: 48px; padding: 0 12px; border: 1px solid var(--tinta-suave); border-radius: 8px;
+  background: var(--blanco); color: var(--tinta); font: 500 17px var(--texto); text-align: center; }
+.agenda__hoy { margin-top: -6px; }
+.lugar--libre-agenda span { display: flex; align-items: center; min-height: 44px; padding: 0 10px; color: var(--tinta-suave); }
+.lugar--agenda .lugar__hecho { flex-basis: 100%; }
+.lugar__hecho--no { color: var(--tinta-suave); }
 .bloque__cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
 .progreso { font-size: 14px; font-weight: 600; color: var(--esmeralda); font-variant-numeric: tabular-nums; }
 

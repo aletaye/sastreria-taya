@@ -19,9 +19,8 @@ window.TayaDatos.listo.then(function () {
 
   // En modo demostración, WhatsApp se abre SIN número: así nunca le escribimos a un desconocido.
   const modoPrueba = () => datos.modoDemo;
-  const LUGARES_POR_TURNO = 2;
-  const HORARIO = [["10:00", "12:00"], ["16:00", "19:30"]];
-  const DURACION = 30;
+  // Turnos (horario, 30 minutos, 2 probadores): en comun.js, los mismos que usa "Agenda".
+  const LUGARES_POR_TURNO = D.LUGARES_POR_TURNO;
   const DIAS_TINTORERIA = D.DIAS_TINTORERIA;
   // Quien inició sesión firma los mensajes.
   const quien = datos.yo.nombre;
@@ -206,20 +205,8 @@ window.TayaDatos.listo.then(function () {
   });
 
   // ══════════════ Pruebas por turno ══════════════
-  function turnosDelDia() {
-    const lista = [];
-    const aMin = (h) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3));
-    const aHora = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
-    for (const [desde, hasta] of HORARIO) {
-      for (let m = aMin(desde); m + DURACION <= aMin(hasta); m += DURACION) lista.push({ hora: aHora(m), inicio: m, fin: m + DURACION });
-    }
-    // Una prueba a una hora que no está en la grilla (por ejemplo, si cambia el horario) igual se muestra.
-    for (const t of pruebasDeHoy()) {
-      if (!lista.some((tu) => tu.hora === t.hora)) lista.push({ hora: t.hora, inicio: aMin(t.hora), fin: aMin(t.hora) + DURACION });
-    }
-    return lista.sort((x, y) => x.inicio - y.inicio);
-  }
-  const pruebasDeHoy = () => datos.pruebas.filter((t) => t.fecha === HOY && t.estado !== "cancelada");
+  const turnosDelDia = () => D.turnosDelDia(HOY);
+  const pruebasDeHoy = () => D.pruebasDelDia(HOY);
   const alquilerDePrueba = (t) => datos.alquileres.find((a) => a.prueba === t.id);
 
   function pintarPruebas() {
