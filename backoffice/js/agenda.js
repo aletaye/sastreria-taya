@@ -2,7 +2,8 @@
    Las pruebas de cualquier día, igual que "Pruebas" en "Hoy": cada turno de 30 minutos con sus 2 lugares, quién viene
    y cuántos lugares quedan libres. Las pruebas son las mismas de la base: las reservas de Cal.com (llegan solas por el
    webhook, supabase/004) y las anotadas en el local. Los turnos salen de comun.js (los mismos que usa "Hoy").
-   Solo mira: anotar una prueba y marcar "Vino" / "Eligió prenda" se hace en "Hoy".
+   En cada lugar libre (de hoy en adelante) se puede "Anotar", con la misma hoja que "Hoy" (comun.js, anotar_prueba).
+   "Vino" / "Eligió prenda" se marcan en "Hoy". Lo anotado queda en la base, no en Cal.com.
    El día elegido queda en la dirección (agenda.html#dia-2026-12-23): al recargar se ve el mismo día. */
 window.TayaDatos.listo.then(function () {
   "use strict";
@@ -88,9 +89,11 @@ window.TayaDatos.listo.then(function () {
       const yaPaso = pasado || (esHoy && tu.fin <= minutosAhora);
       if (!yaPaso) libres += vacios;
       const clase = yaPaso ? " turno--pasado" : esHoy && tu.inicio <= minutosAhora ? " turno--ahora" : "";
-      const libre = vacios && abierto
-        ? `<li class="lugar lugar--libre lugar--libre-agenda"><span>${yaPaso ? "Sin reserva" : vacios === LUGARES_POR_TURNO ? "Turno libre · 2 lugares" : "1 lugar libre"}</span></li>`
-        : "";
+      // Lugar libre: se puede anotar (igual que en "Hoy") si el turno todavía no pasó; si pasó, "Sin reserva".
+      const textoLibre = vacios === LUGARES_POR_TURNO ? "Turno libre" : "1 lugar libre";
+      const libre = !vacios || !abierto ? ""
+        : yaPaso ? '<li class="lugar lugar--libre lugar--libre-agenda"><span>Sin reserva</span></li>'
+        : `<li class="lugar lugar--libre"><button type="button" data-anotar="${tu.hora}">${textoLibre} · <span>Anotar</span></button></li>`;
       return `<li class="turno${clase}">
         <span class="turno__hora">${tu.hora}${clase.includes("ahora") ? ' <span class="turno__ahora">ahora</span>' : ""}</span>
         <ul class="turno__lugares" role="list">${gente.map(lugarHtml).join("")}${libre}</ul>
@@ -109,6 +112,16 @@ window.TayaDatos.listo.then(function () {
     pintar();
     if (conFoco) $("agenda-titulo").focus();
   }
+  $("agenda-turnos").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-anotar]");
+    if (!b) return;
+    const dia = elegido;
+    D.abrirAnotar(dia, b.dataset.anotar, (id) => {
+      if (elegido !== dia) return;
+      const nuevo = $("agenda-turnos").querySelector(`[data-prueba="${id}"]`);
+      if (nuevo) { nuevo.scrollIntoView({ block: "center" }); nuevo.classList.add("lugar--nuevo"); }
+    });
+  });
   $("agenda-antes").addEventListener("click", () => ir(otroDiaAbierto(elegido, -1)));
   $("agenda-despues").addEventListener("click", () => ir(otroDiaAbierto(elegido, 1)));
   $("agenda-hoy").addEventListener("click", () => ir(T.iso(DIA), true));

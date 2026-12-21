@@ -13,8 +13,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=DM+Serif+Display&display=swap">
 <!-- Pantalla "Agenda" (20/12/2026, pedida por Ale): las pruebas de cualquier día, como "Pruebas" en "Hoy", con los
-     lugares libres. Lee las mismas pruebas que llegan de Cal.com por el webhook y las anotadas en el local. Solo mira:
-     anotar y marcar quién vino se hace en "Hoy". -->
+     lugares libres. Lee las mismas pruebas que llegan de Cal.com por el webhook y las anotadas en el local. En cada lugar
+     libre se puede "Anotar" (como en "Hoy"); marcar quién vino se hace en "Hoy". Lo anotado no llega a Cal.com. -->
 <link rel="stylesheet" href="css/backoffice.css">
 <link rel="stylesheet" href="css/backoffice-colores.css">
 <link rel="stylesheet" href="css/barra-acciones.css">
@@ -51,7 +51,7 @@
       <p class="ayuda ayuda--chica" id="agenda-resumen" aria-live="polite"></p>
     </div>
     <p class="agenda__hoy" id="agenda-ir-hoy" hidden><button type="button" class="boton boton--texto" id="agenda-hoy">Volver a hoy</button></p>
-    <p class="ayuda" id="agenda-en-hoy" hidden>Para anotar a alguien o marcar quién vino, andá a <a href="hoy.html#pruebas">Hoy › Pruebas</a>.</p>
+    <p class="ayuda" id="agenda-en-hoy" hidden>Para marcar quién vino o «Eligió prenda», andá a <a href="hoy.html#pruebas">Hoy › Pruebas</a>.</p>
     <p class="nota-cerrado" id="agenda-cerrado" hidden></p>
     <ol class="turnos" id="agenda-turnos" role="list"></ol>
   </section>

@@ -97,6 +97,7 @@ html.ocupado, html.ocupado * { cursor: progress; }
 .lugar--libre-agenda span { display: flex; align-items: center; min-height: 44px; padding: 0 10px; color: var(--tinta-suave); }
 .lugar--agenda .lugar__hecho { flex-basis: 100%; }
 .lugar__hecho--no { color: var(--tinta-suave); }
+.lugar--nuevo { outline: 2px solid var(--esmeralda); outline-offset: 1px; }
 .bloque__cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
 .progreso { font-size: 14px; font-weight: 600; color: var(--esmeralda); font-variant-numeric: tabular-nums; }
 

@@ -121,49 +121,7 @@
   </div>
 </main>
 
-<!-- Anotar una prueba en el local (clienta extra o que llamó por teléfono) -->
-<dialog class="hoja" id="dlg-prueba" aria-labelledby="dlg-prueba-titulo">
-  <form id="form-prueba" novalidate>
-    <div class="hoja__cabeza">
-      <h2 id="dlg-prueba-titulo">Anotar prueba</h2>
-      <button type="button" class="cerrar" data-cerrar aria-label="Cerrar">&times;</button>
-    </div>
-    <div class="hoja__cuerpo">
-      <div class="campo">
-        <label for="ap-celular">Celular</label>
-        <input id="ap-celular" type="tel" inputmode="tel" autocomplete="off" placeholder="099 123 456" aria-describedby="ap-existe">
-        <p class="campo__nota" id="ap-existe" aria-live="polite"></p>
-      </div>
-      <div class="campo">
-        <label for="ap-nombre">Nombre</label>
-        <input id="ap-nombre" type="text" autocomplete="off" autocapitalize="words">
-      </div>
-      <div class="campo">
-        <label for="ap-apellido">Apellido <span class="opcional">(opcional)</span></label>
-        <input id="ap-apellido" type="text" autocomplete="off" autocapitalize="words">
-      </div>
-      <fieldset class="campo cumple">
-        <legend>Cumpleaños <span class="opcional">(opcional, sin año)</span></legend>
-        <div class="cumple__fila">
-          <label for="ap-cumple-dia" class="sr">Día del cumpleaños</label><select id="ap-cumple-dia"></select>
-          <label for="ap-cumple-mes" class="sr">Mes del cumpleaños</label><select id="ap-cumple-mes"></select>
-        </div>
-      </fieldset>
-      <div class="campo">
-        <label for="ap-hora">Turno</label>
-        <select id="ap-hora"></select>
-      </div>
-      <div class="campo">
-        <label for="ap-notas">Notas <span class="opcional">(opcional)</span></label>
-        <input id="ap-notas" type="text" autocomplete="off" placeholder="Ocasión, qué busca…">
-      </div>
-      <p class="hoja__error" id="ap-error" role="alert"></p>
-    </div>
-    <div class="hoja__pie">
-      <button type="submit" class="boton boton--oscuro boton--ancho">Anotar</button>
-    </div>
-  </form>
-</dialog>
+<!-- La hoja "Anotar prueba" la arma js/comun.js (la comparten Hoy y Agenda, 20/12/2026). -->
 
 <!-- Alquiler: al terminar la prueba, la prenda elegida pasa a la trastienda -->
 <dialog class="hoja" id="dlg-alquiler" aria-labelledby="dlg-alquiler-titulo">

@@ -273,56 +273,14 @@ window.TayaDatos.listo.then(function () {
     if (e.target.closest("[data-alquilar]")) abrirAlquiler(lugar.dataset.id);
   });
 
-  // ── Anotar una prueba en el local ──
-  function normalizarCelular(texto) {
-    let n = String(texto).replace(/\D/g, "");
-    if (n.startsWith("00598")) n = n.slice(5);
-    else if (n.startsWith("598") && n.length >= 11) n = n.slice(3);
-    if (n.startsWith("0")) n = n.slice(1);
-    return /^9\d{7}$/.test(n) ? "0" + n : null; // celulares de Uruguay, se guardan como 099123456 (igual que la base, 005)
-  }
-  const dlgPrueba = $("dlg-prueba");
+  // ── Anotar una prueba en el local: la hoja está en comun.js (la comparte con "Agenda") ──
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-anotar]");
     if (!b) return;
-    const deHoy = pruebasDeHoy();
     const turnos = turnosDelDia();
     const minutosAhora = ahora.getHours() * 60 + ahora.getMinutes();
     const sugerido = b.dataset.anotar || (esHoyReal ? (turnos.find((t) => t.fin > minutosAhora) || turnos[0]).hora : turnos[0].hora);
-    $("ap-hora").innerHTML = turnos.map((tu) => {
-      const ocupados = deHoy.filter((t) => t.hora === tu.hora).length;
-      const libres = LUGARES_POR_TURNO - ocupados;
-      const texto = libres > 0 ? (libres === 1 ? "1 lugar libre" : libres + " lugares libres") : "lleno, entra como extra";
-      return `<option value="${tu.hora}"${tu.hora === sugerido ? " selected" : ""}>${tu.hora} · ${texto}</option>`;
-    }).join("");
-    $("form-prueba").reset();
-    $("ap-hora").value = sugerido;
-    $("ap-existe").textContent = "";
-    $("ap-error").textContent = "";
-    llenarCumple("ap-cumple-dia", "ap-cumple-mes", null);
-    dlgPrueba.showModal();
-    $("ap-celular").focus();
-  });
-  $("ap-celular").addEventListener("input", (e) => {
-    const cel = normalizarCelular(e.target.value);
-    const c = cel && datos.clientas.find((x) => x.celular === cel);
-    $("ap-existe").textContent = c ? "Ya es clienta: " + nombreCompleto(c) + "." : "";
-    if (c) { $("ap-nombre").value = c.nombre; $("ap-apellido").value = c.apellido || ""; }
-    if (c && c.cumpleDia) llenarCumple("ap-cumple-dia", "ap-cumple-mes", c);
-  });
-  $("form-prueba").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const cel = normalizarCelular($("ap-celular").value);
-    const nombre = $("ap-nombre").value.trim();
-    if (!cel) { $("ap-error").textContent = "Revisá el celular: tiene que ser como 099 123 456."; $("ap-celular").focus(); return; }
-    if (!nombre) { $("ap-error").textContent = "Falta el nombre."; $("ap-nombre").focus(); return; }
-    const cu = leerCumple("ap-cumple-dia", "ap-cumple-mes");
-    if (cu.error) { $("ap-error").textContent = cu.error; $(cu.foco).focus(); return; }
-    const hora = $("ap-hora").value;
-    accion(() => B.rpc("anotar_prueba", { p_nombre: nombre, p_celular: cel, p_inicio: B.momento(HOY, hora),
-      p_apellido: $("ap-apellido").value.trim() || null, p_notas: $("ap-notas").value.trim() || null, p_cumple_dia: cu.dia, p_cumple_mes: cu.mes }),
-    (id) => { dlgPrueba.close(); setTimeout(() => $("turnos").querySelector(`[data-id="${id}"] button`)?.focus()); return "Anotada: " + nombre + " a las " + hora + "."; },
-    (msg) => { $("ap-error").textContent = msg; });
+    D.abrirAnotar(HOY, sugerido, (id) => $("turnos").querySelector(`[data-id="${id}"] button`)?.focus());
   });
 
   // ══════════════ Hoja de alquiler: crear (al terminar la prueba) o agregar prendas (hasta la entrega) ══════════════

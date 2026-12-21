@@ -477,6 +477,111 @@
     });
   }
 
+  // ── Hoja "Anotar prueba" (clienta extra, que llamó por teléfono o que pide turno para otro día). La usan
+  // Hoy › Pruebas (el día de hoy) y Agenda (cualquier día de hoy en adelante; 20/12/2026). Llama a anotar_prueba. ──
+  function normalizarCelular(texto) {
+    let n = String(texto).replace(/\D/g, "");
+    if (n.startsWith("00598")) n = n.slice(5);
+    else if (n.startsWith("598") && n.length >= 11) n = n.slice(3);
+    if (n.startsWith("0")) n = n.slice(1);
+    return /^9\d{7}$/.test(n) ? "0" + n : null; // celulares de Uruguay, se guardan como 099123456 (igual que la base, 005)
+  }
+  let anotar = null; // { dia, listo }
+  function abrirAnotar(dia, sugerida, listo) {
+    if (!$("dlg-prueba")) document.body.insertAdjacentHTML("beforeend", `
+<dialog class="hoja" id="dlg-prueba" aria-labelledby="dlg-prueba-titulo">
+  <form id="form-prueba" novalidate>
+    <div class="hoja__cabeza">
+      <div>
+        <h2 id="dlg-prueba-titulo">Anotar prueba</h2>
+        <p class="ayuda" id="ap-dia"></p>
+      </div>
+      <button type="button" class="cerrar" data-cerrar aria-label="Cerrar">&times;</button>
+    </div>
+    <div class="hoja__cuerpo">
+      <div class="campo">
+        <label for="ap-celular">Celular</label>
+        <input id="ap-celular" type="tel" inputmode="tel" autocomplete="off" placeholder="099 123 456" aria-describedby="ap-existe">
+        <p class="campo__nota" id="ap-existe" aria-live="polite"></p>
+      </div>
+      <div class="campo">
+        <label for="ap-nombre">Nombre</label>
+        <input id="ap-nombre" type="text" autocomplete="off" autocapitalize="words">
+      </div>
+      <div class="campo">
+        <label for="ap-apellido">Apellido <span class="opcional">(opcional)</span></label>
+        <input id="ap-apellido" type="text" autocomplete="off" autocapitalize="words">
+      </div>
+      <fieldset class="campo cumple">
+        <legend>Cumpleaños <span class="opcional">(opcional, sin año)</span></legend>
+        <div class="cumple__fila">
+          <label for="ap-cumple-dia" class="sr">Día del cumpleaños</label><select id="ap-cumple-dia"></select>
+          <label for="ap-cumple-mes" class="sr">Mes del cumpleaños</label><select id="ap-cumple-mes"></select>
+        </div>
+      </fieldset>
+      <div class="campo">
+        <label for="ap-hora">Turno</label>
+        <select id="ap-hora"></select>
+      </div>
+      <div class="campo">
+        <label for="ap-notas">Notas <span class="opcional">(opcional)</span></label>
+        <input id="ap-notas" type="text" autocomplete="off" placeholder="Ocasión, qué busca…">
+      </div>
+      <p class="hoja__error" id="ap-error" role="alert"></p>
+    </div>
+    <div class="hoja__pie">
+      <button type="submit" class="boton boton--oscuro boton--ancho">Anotar</button>
+    </div>
+  </form>
+</dialog>`);
+    const deDia = pruebasDelDia(dia);
+    const turnos = turnosDelDia(dia);
+    $("ap-hora").innerHTML = turnos.map((tu) => {
+      const libres = LUGARES_POR_TURNO - deDia.filter((t) => t.hora === tu.hora).length;
+      const texto = libres > 0 ? (libres === 1 ? "1 lugar libre" : libres + " lugares libres") : "lleno, entra como extra";
+      return `<option value="${tu.hora}">${tu.hora} · ${texto}</option>`;
+    }).join("");
+    $("form-prueba").reset();
+    $("ap-hora").value = turnos.some((t) => t.hora === sugerida) ? sugerida : turnos[0].hora;
+    const titulo = T.diaLargo.format(fecha(dia)).replace(",", "");
+    // Para qué día se anota (en la Agenda puede ser cualquiera: que se vea bien).
+    $("ap-dia").textContent = dia === T.iso(ahora) ? "Hoy, " + titulo : titulo.charAt(0).toUpperCase() + titulo.slice(1);
+    $("ap-existe").textContent = "";
+    $("ap-error").textContent = "";
+    llenarCumple("ap-cumple-dia", "ap-cumple-mes", null);
+    anotar = { dia, listo };
+    $("dlg-prueba").showModal();
+    $("ap-celular").focus();
+  }
+  document.addEventListener("input", (e) => {
+    if (e.target.id !== "ap-celular") return;
+    const cel = normalizarCelular(e.target.value);
+    const c = cel && datos.clientas.find((x) => x.celular === cel);
+    $("ap-existe").textContent = c ? "Ya es clienta: " + nombreCompleto(c) + "." : "";
+    if (c) { $("ap-nombre").value = c.nombre; $("ap-apellido").value = c.apellido || ""; }
+    if (c && c.cumpleDia) llenarCumple("ap-cumple-dia", "ap-cumple-mes", c);
+  });
+  document.addEventListener("submit", (e) => {
+    if (e.target.id !== "form-prueba") return;
+    e.preventDefault();
+    const cel = normalizarCelular($("ap-celular").value);
+    const nombre = $("ap-nombre").value.trim();
+    if (!cel) { $("ap-error").textContent = "Revisá el celular: tiene que ser como 099 123 456."; $("ap-celular").focus(); return; }
+    if (!nombre) { $("ap-error").textContent = "Falta el nombre."; $("ap-nombre").focus(); return; }
+    const cu = leerCumple("ap-cumple-dia", "ap-cumple-mes");
+    if (cu.error) { $("ap-error").textContent = cu.error; $(cu.foco).focus(); return; }
+    const hora = $("ap-hora").value;
+    const { dia, listo } = anotar;
+    accion(() => B.rpc("anotar_prueba", { p_nombre: nombre, p_celular: cel, p_inicio: B.momento(dia, hora),
+      p_apellido: $("ap-apellido").value.trim() || null, p_notas: $("ap-notas").value.trim() || null, p_cumple_dia: cu.dia, p_cumple_mes: cu.mes }),
+    (id) => {
+      $("dlg-prueba").close();
+      if (listo) setTimeout(() => listo(id));
+      return "Anotada: " + nombre + (dia === T.iso(ahora) ? "" : " el " + T.diaCorto.format(fecha(dia))) + " a las " + hora + ".";
+    },
+    (msg) => { $("ap-error").textContent = msg; });
+  });
+
   // Los campos de código se escriben solos con el formato 1 000 017.
   document.addEventListener("input", (e) => {
     if (!e.target.classList.contains("campo-codigo")) return;
@@ -538,7 +643,7 @@
     ahora, DIA, HOY, notaCerrado, esHoyReal: T.mismaFecha(DIA, ahora), PROXIMO: T.siguienteDiaAbierto(DIA), DIAS_TINTORERIA,
     datos, listo, accion, pantalla, guardarTextos, base: B, fecha, clienta, prenda, prendaPorCodigo, nombreCompleto, compromisos, enAlquileres, chocaFechas, regalosDe, cambiarEstado,
     tintoreriaAtrasada, textoTintoreria, apartadaPara, fueraDelLocal, NOMBRE_ESTADO, avisar, fotoHtml, botonesFoto, fotoDe, revisarFoto, limpiarFoto, fotoDePrendaEn, verCumple, avisoCumple, llenarCumple, leerCumple,
-    debeAlquiler, debeClienta, verDebe, avisoDebe, nombreEnAlquiler, LUGARES_POR_TURNO, pruebasDelDia, turnosDelDia,
+    debeAlquiler, debeClienta, verDebe, avisoDebe, nombreEnAlquiler, LUGARES_POR_TURNO, pruebasDelDia, turnosDelDia, abrirAnotar,
     prendaPorCodigoAnterior, problemaCodigoAnterior, anterioresHtml, avisoReemplazadaHtml, botonCambiarGrifa, mostrarEtiqueta,
   };
 })();
