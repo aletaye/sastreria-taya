@@ -1,17 +1,18 @@
 /* Sastrería Taya — back-office, versión "secciones de colores" (propuesta del 11/12/2026)
    Se carga DESPUÉS de backoffice.css y solo cambia colores: cada sección de "Hoy" tiene su fondo pastel
    para reconocerla de un vistazo en el celular, y las tarjetas de adentro quedan blancas para que resalten.
-   Los tonos salen de la paleta de la marca (rosa, mostaza, menta, azul) muy aclarados; el texto sigue en tinta.
+   Desde el 26/12/2026 los tonos salen de la Paleta_Diseño2 (arena, terracota, oliva, teal, más ocre y verde agua
+   derivados), muy aclarados; el texto sigue en tinta. Antes eran pasteles de la marca (rosa, mostaza, menta, azul).
    Cada color va también en su atajo de la barra de arriba, para unir el botón con su sección. */
 
 :root {
-  /* fondo de la sección · borde · franja de arriba */
-  --s-mensajes: #f6ebdd;     --s-mensajes-borde: #e6d3b9;     --s-mensajes-franja: #d9b88c;     /* durazno */
-  --s-pruebas: #f9e8ec;      --s-pruebas-borde: #ecc9d1;      --s-pruebas-franja: #e7a1b0;      /* rosa */
-  --s-retiros: #e4f2eb;      --s-retiros-borde: #bfdfcf;      --s-retiros-franja: #8cceb5;      /* menta */
-  --s-devoluciones: #e7ebf6; --s-devoluciones-borde: #c7cfe8; --s-devoluciones-franja: #8f9fd3; /* azul */
-  --s-trastienda: #f8eed6;   --s-trastienda-borde: #ead9a8;   --s-trastienda-franja: #d9a441;   /* mostaza */
-  --s-tintoreria: #efe9f5;   --s-tintoreria-borde: #d8cce6;   --s-tintoreria-franja: #b5a2cf;   /* lila */
+  /* fondo de la sección · borde · franja de arriba — Paleta_Diseño2 (26/12/2026) */
+  --s-mensajes: #f4eadb;     --s-mensajes-borde: #e3d1b7;     --s-mensajes-franja: #c9a97e;     /* arena */
+  --s-pruebas: #f6e2d9;      --s-pruebas-borde: #e9bfae;      --s-pruebas-franja: #c85a3e;      /* terracota */
+  --s-retiros: #e7ebdc;      --s-retiros-borde: #c7d0b3;      --s-retiros-franja: #5a6b44;      /* oliva */
+  --s-devoluciones: #dfe9ed; --s-devoluciones-borde: #b6cbd4; --s-devoluciones-franja: #0d3b4e; /* teal */
+  --s-trastienda: #f5e8cc;   --s-trastienda-borde: #e3cc98;   --s-trastienda-franja: #b8893a;   /* ocre */
+  --s-tintoreria: #e2eeec;   --s-tintoreria-borde: #b9d3cf;   --s-tintoreria-franja: #4f8a86;   /* verde agua */
 }
 
 /* Cada sección: su fondo, su borde y una franja de color arriba */

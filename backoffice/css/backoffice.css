@@ -1,13 +1,18 @@
 /* Sastrería Taya — back-office
-   Herramienta de trabajo: clara y rápida, primero celular. Misma paleta que la web ("El perchero de Taya"),
-   pero sin adornos: el color se usa para los estados y para la acción de cada tarjeta.
+   Herramienta de trabajo: clara y rápida, primero celular. Sin adornos: el color se usa para los estados y para la acción
+   de cada tarjeta. Colores: Paleta_Diseño2 desde el 26/12/2026 (antes, la misma paleta que la web, "El perchero de Taya").
    Colores de estado: los de docs/brand-guidelines.md (propuesta a confirmar). */
 
 :root {
-  --crema: #f3ede2; --crema-claro: #fbf8f2; --blanco: #ffffff;
-  --tinta: #1e1b1c; --tinta-suave: #5c5250; --linea: #d9cfbf;
-  --bordo: #8e2436; --esmeralda: #1f5e54; --esmeralda-oscuro: #17483f; --azul: #2b3f8c;
-  --menta: #8cceb5; --rosa: #e7a1b0; --mostaza: #d9a441;
+  /* Paleta_Diseño2 (elegida por Ale el 26/12/2026): Deep Teal #0D3B4E · Terracotta Clay #C85A3E · Sand Beige #E6D7C3 · Olive Green #5A6B44.
+     Los nombres de las variables quedan como estaban (son los de la web) para no tocar el resto de las hojas;
+     lo que cambia es el valor. Roles: --esmeralda = teal (acción, WhatsApp, "todo bien"); --bordo = terracota
+     oscurecida (atrasos y errores: el #C85A3E puro no llega al contraste para texto chico sobre arena);
+     --azul = oliva (alquilada); --mostaza = ocre (avisos); --menta = salvia (listo o marcado). */
+  --crema: #f0e8dc; --crema-claro: #faf6ef; --blanco: #ffffff;
+  --tinta: #11262f; --tinta-suave: #4f5b58; --linea: #dccfbc;
+  --bordo: #933a22; --esmeralda: #0d3b4e; --esmeralda-oscuro: #072936; --azul: #5a6b44;
+  --menta: #bfcaa6; --rosa: #e9a891; --mostaza: #e8c98f;
   --texto: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --titulos: "DM Serif Display", Georgia, serif;
   --radio: 10px;
@@ -55,7 +60,7 @@ button, .boton, summary, .segmento { user-select: none; -webkit-user-select: non
   transition: transform 160ms var(--ease-out); }
 .menu-yo__boton[aria-expanded="true"] .menu-yo__flecha { transform: translateY(2px) rotate(-135deg); }
 .menu-yo__lista { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; display: grid; min-width: 210px; padding: 6px;
-  background: var(--blanco); border: 1px solid var(--linea); border-radius: 12px; box-shadow: 0 10px 28px rgb(30 27 28 / 0.16);
+  background: var(--blanco); border: 1px solid var(--linea); border-radius: 12px; box-shadow: 0 10px 28px rgb(17 38 47 / 0.16);
   transform-origin: top right; animation: menu-yo-abre 140ms var(--ease-out); }
 @keyframes menu-yo-abre { from { opacity: 0; transform: scale(0.96) translateY(-4px); } }
 .menu-yo__lista a, .menu-yo__lista button { display: flex; justify-content: flex-start; align-items: center; gap: 12px; min-height: 48px;
@@ -215,7 +220,7 @@ html.ocupado, html.ocupado * { cursor: progress; }
 .turno__ahora { display: block; width: fit-content; margin-top: 2px; padding: 0 6px; border-radius: 4px; background: var(--esmeralda);
   color: var(--crema-claro); font-size: 12px; }
 .turno--pasado { opacity: 0.55; }
-.turno--ahora { background: linear-gradient(90deg, rgb(31 94 84 / 0.08), transparent); }
+.turno--ahora { background: linear-gradient(90deg, rgb(13 59 78 / 0.08), transparent); }
 .turno__lugares { display: grid; gap: 6px; }
 .lugar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; padding: 8px 10px;
   border-radius: 8px; background: var(--blanco); border: 1px solid var(--linea); }
