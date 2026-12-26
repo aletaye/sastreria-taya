@@ -637,7 +637,8 @@ window.TayaDatos.listo.then(function () {
       ajuste = `<span class="ajuste ${it.hechos ? "ajuste--hecho" : "ajuste--pendiente"}"><b>Ajustes</b> ${esc(it.arreglos)}${conBotones ? "" : it.hechos ? " · hechos" : " · sin terminar"}</span>`;
       if (conBotones) ajuste += `<button type="button" class="boton boton--borde boton--chico" data-ajuste="${it.prenda}" aria-pressed="${it.hechos}">${it.hechos ? "Ajuste hecho" : "Marcar ajuste hecho"}</button>`;
     }
-    const etiqueta = conBotones ? `<button type="button" class="boton boton--texto boton--chico" data-etiqueta="${a.id}|${it.prenda}">Imprimir etiqueta</button>` : "";
+    // aria-pressed: ya impresa (y no cambió nada desde entonces): queda en verde en la barra.
+    const etiqueta = conBotones ? `<button type="button" class="boton boton--texto boton--chico" data-etiqueta="${a.id}|${it.prenda}" aria-pressed="${D.etiquetaImpresa(a, it)}">Imprimir etiqueta</button>` : "";
     const nota = enTrastienda ? notaTrastienda(a, it, i) : "";
     return `<li class="linea-prenda">${fotoHtml(p, "mini")}<div><span class="codigo">${T.verCodigo(p.codigo)}</span> ${esc(nombreEnAlquiler(p, it))}${nota}${fueraHtml(a, p)}${ajuste}${etiqueta}</div></li>`;
   }).join("");
@@ -962,11 +963,17 @@ window.TayaDatos.listo.then(function () {
     // Si está en una lista plegada (próximos días), se abre primero.
     const plegada = fila.closest("details");
     if (plegada) plegada.open = true;
-    fila.setAttribute("tabindex", "-1");
-    fila.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
-    fila.focus({ preventScroll: true });
-    fila.classList.remove("fila--encontrada"); void fila.offsetWidth; fila.classList.add("fila--encontrada");
+    irYMarcar(fila, "center");
   });
+  // Baja a una tarjeta, le pasa el foco y la marca un momento (la usan los "Ver en …" y el título "Hoy").
+  function irYMarcar(el, donde) {
+    el.setAttribute("tabindex", "-1");
+    el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: donde });
+    el.focus({ preventScroll: true });
+    el.classList.remove("fila--encontrada"); void el.offsetWidth; el.classList.add("fila--encontrada");
+  }
+  // El título "Hoy" lleva a Buscar (26/12/2026, Ale). No abre el teclado: para escribir, se toca el campo.
+  $("ir-buscar").addEventListener("click", (e) => { e.preventDefault(); irYMarcar($("buscar"), "start"); });
 
   function fichaPrenda(r) {
     // Un código anterior (grifa reemplazada, 009) también encuentra la prenda, con el aviso arriba.

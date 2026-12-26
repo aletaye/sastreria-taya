@@ -345,7 +345,23 @@
       <p class="etq__prenda"><span class="etq__codigo">${T.verCodigo(e.prenda.codigo)}</span> ${esc(nombreEnAlquiler(e.prenda, e))}</p>
     </div>`;
   }
+  // ── Etiquetas ya impresas (26/12/2026, Ale): el botón "Etiqueta" queda en verde, como "Cortesía" o "Ajuste hecho",
+  // para ver en un alquiler con varias prendas cuáles ya se imprimieron. Se guarda en este navegador, por prenda de
+  // cada alquiler, junto con una "firma" del contenido: si después cambia algo de lo que dice la etiqueta (ajustes,
+  // día de retiro, cantidad de prendas, grifa…), deja de estar en verde porque hay que reimprimirla.
+  // Se marca al tocar "Imprimir etiqueta" (el navegador no avisa si después se canceló la impresión).
+  const CLAVE_IMPRESAS = "taya-etiquetas-impresas";
+  let impresas = {};
+  try { impresas = JSON.parse(localStorage.getItem(CLAVE_IMPRESAS)) || {}; } catch (e) { impresas = {}; }
+  const firma = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+  // Lo que va en la etiqueta de una prenda de un alquiler ya cargado.
+  const datosEtiqueta = (a, it) => ({ clienta: clienta(a.clienta), retiro: a.retiro, prenda: prenda(it.prenda), arreglos: it.arreglos,
+    comentario: it.comentario, evento: a.evento, usa: a.usaNombre, numero: a.items.indexOf(it) + 1, total: a.items.length, clave: a.id + "|" + it.prenda });
+  const etiquetaImpresa = (a, it) => impresas[a.id + "|" + it.prenda] === firma(etiquetaHtml(datosEtiqueta(a, it)));
+  let etiquetaAbierta = null;   // la clave y la firma de la que está en la vista previa (null en un alquiler sin guardar)
+
   function mostrarEtiqueta(e) {
+    etiquetaAbierta = e.clave ? { clave: e.clave, firma: firma(etiquetaHtml(e)) } : null;
     $("etiqueta-vista").innerHTML = etiquetaHtml(e);
     $("etiqueta-falta").textContent = e.retiro ? "" : "Todavía no está el día de retiro: completalo antes de imprimir.";
     $("dlg-etiqueta").showModal();
@@ -353,6 +369,11 @@
   $("etiqueta-imprimir").addEventListener("click", () => {
     // Se imprime solo la etiqueta: se copia a una zona aparte y el resto de la página se oculta al imprimir.
     $("zona-impresion").innerHTML = $("etiqueta-vista").innerHTML;
+    if (etiquetaAbierta) {
+      impresas[etiquetaAbierta.clave] = etiquetaAbierta.firma;
+      try { localStorage.setItem(CLAVE_IMPRESAS, JSON.stringify(impresas)); } catch (err) { /* sin almacenamiento: no queda marcada */ }
+      document.querySelectorAll(`[data-etiqueta="${etiquetaAbierta.clave}"]`).forEach((b) => b.setAttribute("aria-pressed", "true"));
+    }
     document.documentElement.classList.add("imprimiendo");
     window.print();
   });
@@ -370,8 +391,7 @@
     if (!it) return;
     const abierta = b.closest("dialog[open]");
     if (abierta) abierta.close();
-    mostrarEtiqueta({ clienta: clienta(a.clienta), retiro: a.retiro, prenda: prenda(pId), arreglos: it.arreglos, comentario: it.comentario, evento: a.evento, usa: a.usaNombre,
-      numero: a.items.indexOf(it) + 1, total: a.items.length });
+    mostrarEtiqueta(datosEtiqueta(a, it));
   });
 
   // ── Hoja "Cambiar grifa": solo en Inventario (decidido el 19/12/2026; en "Hoy" no aparece) ──
@@ -644,6 +664,6 @@
     datos, listo, accion, pantalla, guardarTextos, base: B, fecha, clienta, prenda, prendaPorCodigo, nombreCompleto, compromisos, enAlquileres, chocaFechas, regalosDe, cambiarEstado,
     tintoreriaAtrasada, textoTintoreria, apartadaPara, fueraDelLocal, NOMBRE_ESTADO, avisar, fotoHtml, botonesFoto, fotoDe, revisarFoto, limpiarFoto, fotoDePrendaEn, verCumple, avisoCumple, llenarCumple, leerCumple,
     debeAlquiler, debeClienta, verDebe, avisoDebe, nombreEnAlquiler, LUGARES_POR_TURNO, pruebasDelDia, turnosDelDia, abrirAnotar,
-    prendaPorCodigoAnterior, problemaCodigoAnterior, anterioresHtml, avisoReemplazadaHtml, botonCambiarGrifa, mostrarEtiqueta,
+    prendaPorCodigoAnterior, problemaCodigoAnterior, anterioresHtml, avisoReemplazadaHtml, botonCambiarGrifa, mostrarEtiqueta, etiquetaImpresa,
   };
 })();
