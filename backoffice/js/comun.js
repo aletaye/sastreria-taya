@@ -357,11 +357,17 @@
   // Lo que va en la etiqueta de una prenda de un alquiler ya cargado.
   const datosEtiqueta = (a, it) => ({ clienta: clienta(a.clienta), retiro: a.retiro, prenda: prenda(it.prenda), arreglos: it.arreglos,
     comentario: it.comentario, evento: a.evento, usa: a.usaNombre, numero: a.items.indexOf(it) + 1, total: a.items.length, clave: a.id + "|" + it.prenda });
-  const etiquetaImpresa = (a, it) => impresas[a.id + "|" + it.prenda] === firma(etiquetaHtml(datosEtiqueta(a, it)));
-  let etiquetaAbierta = null;   // la clave y la firma de la que está en la vista previa (null en un alquiler sin guardar)
+  // Una etiqueta impresa desde la hoja del alquiler, antes de guardarlo, todavía no tiene alquiler: se guarda por
+  // código de grifa ("hoja|1000005") y cuenta si, ya guardado, la etiqueta dice exactamente lo mismo.
+  const etiquetaImpresa = (a, it) => {
+    const f = firma(etiquetaHtml(datosEtiqueta(a, it)));
+    const p = prenda(it.prenda);
+    return impresas[a.id + "|" + it.prenda] === f || (!!p && impresas["hoja|" + p.codigo] === f);
+  };
+  let etiquetaAbierta = null;   // la clave y la firma de la que está en la vista previa
 
   function mostrarEtiqueta(e) {
-    etiquetaAbierta = e.clave ? { clave: e.clave, firma: firma(etiquetaHtml(e)) } : null;
+    etiquetaAbierta = { clave: e.clave || "hoja|" + e.prenda.codigo, firma: firma(etiquetaHtml(e)) };
     $("etiqueta-vista").innerHTML = etiquetaHtml(e);
     $("etiqueta-falta").textContent = e.retiro ? "" : "Todavía no está el día de retiro: completalo antes de imprimir.";
     $("dlg-etiqueta").showModal();

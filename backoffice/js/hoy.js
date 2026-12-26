@@ -430,10 +430,12 @@ window.TayaDatos.listo.then(function () {
     }
     if (e.target.closest("[data-etiqueta-borrador]")) {
       const { retiro } = fechasBorrador();
-      // Numeración: al agregar, las prendas nuevas siguen a las que ya tiene el alquiler.
+      // Numeración: al agregar, las prendas nuevas siguen a las que ya tiene el alquiler; entre las que se cargan
+      // juntas, por código de grifa (el mismo orden que usa base.js al leer el alquiler guardado).
       const yaTiene = borrador.modo === "nuevo" ? 0 : borrador.alquiler.items.length;
+      const codigos = borrador.items.map((x) => String(datosDeItem(x).codigo)).sort();
       mostrarEtiqueta({ clienta: clienta(borrador.clienta), retiro, prenda: datosDeItem(it), arreglos: it.arreglos, comentario: (it.comentario || "").trim(),
-        numero: yaTiene + Number(li.dataset.i) + 1, total: yaTiene + borrador.items.length,
+        numero: yaTiene + codigos.indexOf(String(datosDeItem(it).codigo)) + 1, total: yaTiene + borrador.items.length,
         evento: borrador.modo === "nuevo" ? $("al-evento").value : borrador.alquiler.evento,
         usa: borrador.modo === "nuevo" ? $("al-usa").value.trim() : borrador.alquiler.usaNombre });
     }

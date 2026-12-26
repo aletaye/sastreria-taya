@@ -80,6 +80,12 @@
       leerSiHay("prenda_codigos_anteriores"), // 009: grifas reemplazadas
     ]);
     const nombreDe = Object.fromEntries(perfiles.map((p) => [p.id, p.nombre]));
+    // Orden fijo de las prendas de un alquiler (26/12/2026): la base las devuelve sin orden y, al cambiar una fila
+    // (por ejemplo "Ajuste hecho"), esa prenda podía pasar al final y cambiar el "Prenda 1 de 2" de la etiqueta.
+    // Primero las que se cargaron antes (creado_en, del 008: las agregadas después van al final); dentro de una
+    // misma carga, por código de grifa. La hoja del alquiler numera igual (hoy.js, etiqueta del borrador).
+    const codigoDe = Object.fromEntries(prendas.map((p) => [p.id, p.codigo]));
+    const enOrden = (x, y) => String(x.creado_en || "").localeCompare(String(y.creado_en || "")) || String(codigoDe[x.prenda_id] || "").localeCompare(String(codigoDe[y.prenda_id] || ""));
 
     datos.yo = perfiles.find((p) => p.id === datos.usuaria) || null;
     datos.esAdmin = roles.some((r) => r.perfil_id === datos.usuaria && r.rol === "administracion");
@@ -101,7 +107,7 @@
       const x = { id: a.id, clienta: a.clienta_id, prueba: a.prueba_id, estado: a.estado, retiro: a.fecha_retiro, devolucion: a.fecha_devolucion,
         precio: a.precio, evento: a.tipo_evento, usaNombre: a.usa_nombre || "", regalo: a.regalo, regaloDetalle: a.regalo_detalle || "",
         retiroAgendado: a.retiro_agendado || null, creado: a.creado_en,
-        items: items.filter((i) => i.alquiler_id === a.id).map((i) => ({ prenda: i.prenda_id, arreglos: i.arreglos || "", hechos: i.arreglos_hechos, comentario: i.comentario || "" })),
+        items: items.filter((i) => i.alquiler_id === a.id).sort(enOrden).map((i) => ({ prenda: i.prenda_id, arreglos: i.arreglos || "", hechos: i.arreglos_hechos, comentario: i.comentario || "" })),
         pagos: suyos.map((p) => ({ monto: p.monto, tipo: p.tipo, medio: p.medio, fecha: p.fecha })) };
       if (a.estado === "retirado" && a.retirado_en && enUruguay(a.retirado_en).fecha === hoy)
         x.retiradoHoy = { hora: enUruguay(a.retirado_en).hora, cobro: suyos.filter((p) => p.tipo === "saldo" && p.fecha === hoy).reduce((s, p) => s + p.monto, 0) };
