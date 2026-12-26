@@ -805,7 +805,7 @@ window.TayaDatos.listo.then(function () {
   //   7 números que empiezan con 1 a 5 → la prenda (ficha, como antes)
   //   otros números (3 o más)          → clientas con ese celular
   //   letras                           → clientas por nombre o apellido, y prendas por su nombre
-  // De cada clienta se ve lo que está en curso (prueba, trastienda, retiro, la tiene) con un enlace a su tarjeta.
+  // De cada clienta se ve lo que está en curso (mensaje para mandar, prueba, trastienda, retiro, la tiene) con un enlace a su tarjeta.
   const sinTildes = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const MAX_RESULTADOS = 5;
 
@@ -815,13 +815,19 @@ window.TayaDatos.listo.then(function () {
   const recientes = (filtro) => datos.alquileres.filter((a) => a.estado !== "cancelado" && a.retiro >= HACE_6_MESES && filtro(a)).length;
   const lineaSeisMeses = (n) => `<p class="hallazgo__historial">Alquileres en los últimos 6 meses: <b>${n}</b></p>`;
 
-  // Lo que la clienta tiene en curso, en frases cortas; "ir" lleva a la tarjeta de la sección donde está.
+  // Lo que la clienta tiene en curso, en frases cortas; "ir" lleva a la tarjeta de la sección donde está
+  // (sel = la tarjeta dentro de esa sección: el mensaje, el lugar del turno o la fila del alquiler).
   function enCursoDe(c) {
     const lineas = [];
+    // Mensajes para mandar hoy (26/12/2026): la misma lista que arma la sección Mensajes, así siempre coinciden.
+    // Lo ya mandado o descartado hoy no sale ahí, así que tampoco acá.
+    calcularAvisos().filter((v) => v.clienta === c.id)
+      .forEach((v) => lineas.push({ texto: `Mensaje para mandar: <b>${esc(datos.plantillas[v.tipo].titulo)}</b> · ${esc(detalle(v))}`,
+        ir: { seccion: "mensajes", sel: `.msj[data-clave="${v.clave}"]`, nombre: "Mensajes" } }));
     datos.pruebas.filter((t) => t.clienta === c.id && t.fecha >= HOY && t.estado !== "cancelada")
       .sort((x, y) => (x.fecha + x.hora).localeCompare(y.fecha + y.hora))
       .forEach((t) => lineas.push({ texto: `Prueba ${esc(T.cuando(fecha(t.fecha), DIA))} a las ${esc(t.hora)}`,
-        ir: t.fecha === HOY ? { seccion: "pruebas", nombre: "Pruebas" } : null }));
+        ir: t.fecha === HOY ? { seccion: "pruebas", sel: `.lugar[data-id="${t.id}"]`, nombre: "Pruebas" } : null }));
     datos.alquileres.filter((a) => a.clienta === c.id && ["reservado", "listo", "retirado"].includes(a.estado))
       .sort((x, y) => x.retiro.localeCompare(y.retiro))
       .forEach((a) => {
@@ -829,12 +835,12 @@ window.TayaDatos.listo.then(function () {
         const s = saldo(a);
         const plata = s > 0 ? ` · saldo ${T.pesos.format(s)}` : " · pagado";
         if (a.estado === "reservado")
-          lineas.push({ texto: `En la Trastienda (ajustes sin terminar) · retira ${esc(T.cuando(fecha(a.retiro), DIA))}${plata}`, prendas, ir: { seccion: "trastienda", id: a.id, nombre: "Trastienda" } });
+          lineas.push({ texto: `En la Trastienda (ajustes sin terminar) · retira ${esc(T.cuando(fecha(a.retiro), DIA))}${plata}`, prendas, ir: { seccion: "trastienda", sel: `.fila[data-id="${a.id}"]`, nombre: "Trastienda" } });
         else if (a.estado === "listo")
-          lineas.push({ texto: `Pronta en Retiros · retira ${esc(T.cuando(fecha(a.retiro), DIA))}${plata}`, prendas, ir: { seccion: "retiros", id: a.id, nombre: "Retiros" } });
+          lineas.push({ texto: `Pronta en Retiros · retira ${esc(T.cuando(fecha(a.retiro), DIA))}${plata}`, prendas, ir: { seccion: "retiros", sel: `.fila[data-id="${a.id}"]`, nombre: "Retiros" } });
         else
           lineas.push({ texto: `La tiene · devuelve ${esc(T.cuando(fecha(a.devolucion), DIA))}`, prendas,
-            ir: a.devolucion <= HOY ? { seccion: "devoluciones", id: a.id, nombre: "Devoluciones" } : null });
+            ir: a.devolucion <= HOY ? { seccion: "devoluciones", sel: `.fila[data-id="${a.id}"]`, nombre: "Devoluciones" } : null });
       });
     return lineas;
   }
@@ -844,7 +850,7 @@ window.TayaDatos.listo.then(function () {
     return `<li class="fila hallazgo">
       <p><strong>${esc(nombreCompleto(c))}</strong> <a class="tel" href="tel:${esc(c.celular)}">${esc(T.celularLocal(c.celular))}</a>${avisoDebe(c)}</p>
       ${lineas.length ? lineas.map((l) => `<div class="hallazgo__linea"><p>${l.texto}</p>${l.prendas ? `<p class="hallazgo__prendas">${l.prendas}</p>` : ""}
-        ${l.ir ? `<a href="#${l.ir.seccion}" data-ir="${l.ir.id || ""}">Ver en ${l.ir.nombre}</a>` : ""}</div>`).join("")
+        ${l.ir ? `<a href="#${l.ir.seccion}" data-ir="${esc(l.ir.sel)}">Ver en ${l.ir.nombre}</a>` : ""}</div>`).join("")
         : `<p class="ayuda">Nada en curso.${ultimo ? " Último alquiler: devolvió " + esc(T.diaCorto.format(fecha(ultimo.devolucion))) + "." : ""}</p>`}
       ${lineaSeisMeses(recientes((a) => a.clienta === c.id))}
     </li>`;
@@ -893,10 +899,11 @@ window.TayaDatos.listo.then(function () {
     // Una prenda de la lista: abre su ficha.
     const b = e.target.closest("[data-ver-codigo]");
     if (b) { $("codigo").value = T.verCodigo(b.dataset.verCodigo); $("codigo").dispatchEvent(new Event("input")); $("form-buscar").requestSubmit(); return; }
-    // "Ver en Retiros/Trastienda/…": baja a la tarjeta del alquiler y la marca un momento.
+    // "Ver en Mensajes/Pruebas/Retiros/…": baja a la tarjeta (mensaje, lugar del turno o alquiler) y la marca un momento.
+    // Si la tarjeta ya no está (por ejemplo, el mensaje se mandó después de buscar), el enlace solo baja a la sección.
     const ir = e.target.closest("[data-ir]");
     if (!ir || !ir.dataset.ir) return;
-    const fila = document.querySelector(`#${ir.getAttribute("href").slice(1)} .fila[data-id="${ir.dataset.ir}"]`);
+    const fila = document.querySelector(`#${ir.getAttribute("href").slice(1)} ${ir.dataset.ir}`);
     if (!fila) return;
     e.preventDefault();
     fila.setAttribute("tabindex", "-1");
