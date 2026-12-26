@@ -366,7 +366,21 @@
   };
   let etiquetaAbierta = null;   // la clave y la firma de la que está en la vista previa
 
+  // Dónde estaba la pantalla al abrir la vista previa (26/12/2026): al imprimir, el navegador arma una página que
+  // tiene solo la etiqueta y, en el celular, al volver quedaba arriba de todo (en Buscar). Se vuelve ahí.
+  let lugarAntes = null;
+  function volverAlLugar() {
+    if (!lugarAntes) return;
+    const { y, origen } = lugarAntes;
+    requestAnimationFrame(() => {
+      window.scrollTo(0, y);
+      // El botón que abrió la vista previa, si sigue en la pantalla, recupera el foco sin mover la pantalla.
+      if (origen && origen.isConnected && !$("dlg-etiqueta").open) origen.focus({ preventScroll: true });
+    });
+  }
+
   function mostrarEtiqueta(e) {
+    lugarAntes = { y: window.scrollY, origen: document.activeElement };
     etiquetaAbierta = { clave: e.clave || "hoja|" + e.prenda.codigo, firma: firma(etiquetaHtml(e)) };
     $("etiqueta-vista").innerHTML = etiquetaHtml(e);
     $("etiqueta-falta").textContent = e.retiro ? "" : "Todavía no está el día de retiro: completalo antes de imprimir.";
@@ -386,7 +400,10 @@
   window.addEventListener("afterprint", () => {
     document.documentElement.classList.remove("imprimiendo");
     $("zona-impresion").innerHTML = "";
+    volverAlLugar();
   });
+  // Al cerrar la vista previa también (algunos celulares no avisan cuándo terminó la impresión).
+  $("dlg-etiqueta").addEventListener("close", volverAlLugar);
   // Etiquetas de prendas de un alquiler ya cargado (para reimprimir): data-etiqueta="alquiler|prenda".
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-etiqueta]");
