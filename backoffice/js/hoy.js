@@ -647,6 +647,22 @@ window.TayaDatos.listo.then(function () {
       <p><strong>${esc(nombreCompleto(c))}</strong> <span class="tel">${esc(T.celularLocal(c.celular))}</span>${avisoDebe(c)}</p>${extra || ""}
     </div>${a && a.usaNombre ? `<p class="fila__usa">Lo usa: ${esc(a.usaNombre)}</p>` : ""}`;
 
+  // Lista plegada de los próximos días (26/12/2026, Ale), en Retiros y Devoluciones: va al final de la lista del día
+  // y arranca cerrada para no alargar la pantalla. Si se abre, queda abierta aunque la lista se vuelva a dibujar
+  // (después de agregar una prenda, de un "Deshacer"…). El buscador la abre cuando lleva a una tarjeta de adentro.
+  const plegablesAbiertos = new Set();
+  const plegable = (clave, titulo, ayuda, filas) => filas.length ? `<li class="filas__plegable">
+      <details data-plegable="${clave}"${plegablesAbiertos.has(clave) ? " open" : ""}>
+        <summary><span>${titulo}</span> <span class="cuenta">${filas.length}</span></summary>
+        <p class="ayuda ayuda--chica">${ayuda}</p>
+        <ul class="filas" role="list">${filas.join("")}</ul>
+      </details></li>` : "";
+  // "toggle" no sube por el documento: se escucha en la fase de captura.
+  document.addEventListener("toggle", (e) => {
+    const k = e.target.dataset && e.target.dataset.plegable;
+    if (k) e.target.open ? plegablesAbiertos.add(k) : plegablesAbiertos.delete(k);
+  }, true);
+
   // Retiros = el perchero de lo que está pronto (sin ajustes pendientes): primero lo de hoy, después los próximos días.
   // Lo que tiene ajustes pendientes está en la Trastienda, aunque se retire hoy.
   function filaRetiroHoy(a) {
@@ -686,8 +702,7 @@ window.TayaDatos.listo.then(function () {
     const proximos = datos.alquileres.filter((a) => a.estado === "listo" && a.retiro > HOY && !a.retiradoHoy)
       .sort((x, y) => x.retiro.localeCompare(y.retiro));
     $("lista-retiros").innerHTML = (hoy.length ? hoy.map(filaRetiroHoy).join("") : '<li class="vacio">No hay retiros para hoy.</li>')
-      + (proximos.length ? `<li class="filas__sub"><h3>Próximos días</h3><p class="ayuda ayuda--chica">Ya están prontas. Si viene antes, tocá «Retira hoy».</p></li>`
-        + proximos.map(filaRetiroProximo).join("") : "");
+      + plegable("retiros", "Retiros en los próximos días", "Ya están prontas. Si viene antes, tocá «Retira hoy».", proximos.map(filaRetiroProximo));
     $("n-retiros").textContent = hoy.filter((a) => !a.retiradoHoy).length || "";
   }
   $("lista-retiros").addEventListener("click", (e) => {
@@ -702,16 +717,31 @@ window.TayaDatos.listo.then(function () {
     }
     if (e.target.closest("[data-volver-fecha]")) {
       const era = a.retiroAgendado;
-      accion(() => B.rpc("volver_retiro", { p_alquiler: a.id }), "Vuelve a retirar " + T.cuando(fecha(era), DIA) + ": pasó a Próximos días.");
+      accion(() => B.rpc("volver_retiro", { p_alquiler: a.id }), "Vuelve a retirar " + T.cuando(fecha(era), DIA) + ": pasó a Retiros en los próximos días.");
     }
     if (e.target.closest("[data-deshacer-retiro]")) accion(() => B.rpc("deshacer_entrega", { p_alquiler: a.id }));
   });
 
+  // Devoluciones: las de hoy (y atrasadas) y, plegadas, las que devuelven en los próximos días: si la clienta la trae
+  // antes, se recibe igual (26/12/2026; registrar_devolucion no mira la fecha). Ya devuelta, deja de bloquear sus fechas.
+  const botonesRecibir = `<div class="fila__acciones">
+          <button type="button" class="boton boton--oscuro" data-recibir="tintoreria">Recibida: a tintorería</button>
+          <button type="button" class="boton boton--borde" data-recibir="disponible">Recibida: queda disponible</button>
+        </div>`;
+  function filaDevolucionProxima(a) {
+    return `<li class="fila" data-id="${a.id}">${cabezaFila(clienta(a.clienta), "", a)}
+      <p class="fila__cuando">Devuelve ${esc(T.cuando(fecha(a.devolucion), DIA))}${a.evento ? " · " + esc(a.evento) : ""}</p>
+      <ul class="fila__prendas" role="list">${lineasPrendas(a, false)}</ul>
+      <p class="fila__pregunta">Si la trae antes, ¿a dónde va?</p>
+      ${botonesRecibir}</li>`;
+  }
   function pintarDevoluciones() {
     const lista = datos.alquileres
       .filter((a) => (a.estado === "retirado" && a.devolucion <= HOY) || a.devueltoHoy)
       .sort((x, y) => x.devolucion.localeCompare(y.devolucion));
-    $("lista-devoluciones").innerHTML = lista.length ? lista.map((a) => {
+    const proximas = datos.alquileres.filter((a) => a.estado === "retirado" && a.devolucion > HOY && !a.devueltoHoy)
+      .sort((x, y) => x.devolucion.localeCompare(y.devolucion));
+    $("lista-devoluciones").innerHTML = (lista.length ? lista.map((a) => {
       const c = clienta(a.clienta);
       if (a.devueltoHoy) {
         const destino = a.devueltoHoy.destino === "tintoreria" ? "a tintorería" : "quedó disponible";
@@ -724,11 +754,9 @@ window.TayaDatos.listo.then(function () {
       return `<li class="fila" data-id="${a.id}">${cabezaFila(c, dias > 0 ? `<span class="alerta alerta--fuerte">Atrasada ${dias} ${dias === 1 ? "día" : "días"}</span>` : "", a)}
         <ul class="fila__prendas" role="list">${lineasPrendas(a, false)}</ul>
         <p class="fila__pregunta">Cuando la traiga, ¿a dónde va?</p>
-        <div class="fila__acciones">
-          <button type="button" class="boton boton--oscuro" data-recibir="tintoreria">Recibida: a tintorería</button>
-          <button type="button" class="boton boton--borde" data-recibir="disponible">Recibida: queda disponible</button>
-        </div></li>`;
-    }).join("") : '<li class="vacio">No hay devoluciones para hoy.</li>';
+        ${botonesRecibir}</li>`;
+    }).join("") : '<li class="vacio">No hay devoluciones para hoy.</li>')
+      + plegable("devoluciones", "Devuelven en los próximos días", "Las tienen las clientas. Si alguna la trae antes, recibila acá.", proximas.map(filaDevolucionProxima));
     $("n-devoluciones").textContent = lista.filter((a) => !a.devueltoHoy).length || "";
   }
   $("lista-devoluciones").addEventListener("click", (e) => {
@@ -865,7 +893,7 @@ window.TayaDatos.listo.then(function () {
           lineas.push({ texto: `Pronta en Retiros · retira ${esc(T.cuando(fecha(a.retiro), DIA))}${plata}`, prendas, ir: { seccion: "retiros", sel: `.fila[data-id="${a.id}"]`, nombre: "Retiros" } });
         else
           lineas.push({ texto: `La tiene · devuelve ${esc(T.cuando(fecha(a.devolucion), DIA))}`, prendas,
-            ir: a.devolucion <= HOY ? { seccion: "devoluciones", sel: `.fila[data-id="${a.id}"]`, nombre: "Devoluciones" } : null });
+            ir: { seccion: "devoluciones", sel: `.fila[data-id="${a.id}"]`, nombre: "Devoluciones" } });
       });
     return lineas;
   }
@@ -931,6 +959,9 @@ window.TayaDatos.listo.then(function () {
     const fila = document.querySelector(`#${ir.getAttribute("href").slice(1)} ${ir.dataset.ir}`);
     if (!fila) return;
     e.preventDefault();
+    // Si está en una lista plegada (próximos días), se abre primero.
+    const plegada = fila.closest("details");
+    if (plegada) plegada.open = true;
     fila.setAttribute("tabindex", "-1");
     fila.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
     fila.focus({ preventScroll: true });

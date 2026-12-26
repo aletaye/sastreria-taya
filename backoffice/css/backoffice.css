@@ -278,8 +278,16 @@ html.ocupado, html.ocupado * { cursor: progress; }
 .cumple__fila { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px; }
 .cumple__fila select { min-width: 0; }
 /* Quién usa la prenda cuando el alquiler es de un adulto (un menor) */
-.filas__sub { display: grid; gap: 2px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--linea); }
-.filas__sub h3 { margin: 0; font-size: 17px; font-weight: 600; }
+/* Lista plegada de los próximos días (Retiros y Devoluciones, 26/12/2026) */
+.filas__plegable { margin-top: 8px; padding-top: 4px; border-top: 1px solid var(--linea); }
+.filas__plegable summary { display: flex; align-items: center; gap: 8px; min-height: 48px; cursor: pointer; font-size: 17px; font-weight: 600;
+  list-style: none; }
+.filas__plegable summary::-webkit-details-marker { display: none; }
+.filas__plegable summary::before { content: ""; width: 8px; height: 8px; margin: 0 4px 0 2px; border-right: 2px solid; border-bottom: 2px solid;
+  transform: rotate(-45deg); transition: transform 160ms var(--ease-out); flex-shrink: 0; }
+.filas__plegable details[open] > summary::before { transform: rotate(45deg); }
+.filas__plegable details > .ayuda { margin-bottom: 10px; }
+@media (prefers-reduced-motion: reduce) { .filas__plegable summary::before { transition: none; } }
 .fila__usa { font-size: 15px; color: var(--tinta-suave); overflow-wrap: anywhere; }
 
 /* Fotos */

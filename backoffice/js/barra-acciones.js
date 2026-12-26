@@ -150,7 +150,7 @@
   }
 
   // ══════════════ Acomodar cuando se dibuja algo ══════════════
-  const TARJETAS = "#lista-mensajes > .msj, #turnos .lugar[data-id], #lista-retiros > .fila:not(.fila--hecha), #lista-devoluciones > .fila:not(.fila--hecha), #lista-trastienda > .fila, #lista-tintoreria > .fila:not(.fila--hecha)";
+  const TARJETAS = "#lista-mensajes > .msj, #turnos .lugar[data-id], #lista-retiros .fila:not(.fila--hecha), #lista-devoluciones .fila:not(.fila--hecha), #lista-trastienda > .fila, #lista-tintoreria > .fila:not(.fila--hecha)";
   const PRENDAS = "#lista-prendas > .inv-prenda, #resultado .ficha";
   function acomodar() {
     ponerIconos(document.body);
