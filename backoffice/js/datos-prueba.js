@@ -166,10 +166,10 @@
     const plantillas = {
       confirmacion_prueba: { titulo: "Confirmación de prueba", texto: "Hola {nombre}, te escribe {quien}, de Sastrería Taya. Te confirmo tu prueba de vestuario {dia} a las {hora}, en calle Rivera. Si no podés venir, avisame por acá y la cambiamos." },
       recordatorio_prueba: { titulo: "Recordatorio de prueba", texto: "Hola {nombre}, ¿cómo estás? Te escribe {quien}, de Sastrería Taya. Te recuerdo que {dia} a las {hora} te esperamos para tu prueba en calle Rivera. Si no podés venir, avisame por acá y lo cambiamos." },
-      prenda_lista: { titulo: "Prenda lista para retirar", texto: "Hola {nombre}, te escribe {quien}, de Sastrería Taya. Ya está todo pronto para que retires tu {prenda}, con los ajustes hechos. Tenemos agendado el retiro para {retiro}. Te esperamos de lunes a sábado, de 10 a 12 y de 16 a 19:30." },
-      recordatorio_devolucion: { titulo: "Recordatorio de devolución", texto: "Hola {nombre}, ¿cómo estuvo la fiesta? Te escribe {quien}, de Sastrería Taya. Te recuerdo que {dia} es el día para devolver tu {prenda}. Cualquier cosa, escribime." },
-      devolucion_atrasada: { titulo: "Devolución atrasada", texto: "Hola {nombre}, te escribe {quien}, de Sastrería Taya. Todavía no recibimos tu {prenda}, que era para devolver {dia}. ¿Cuándo te queda bien traerla?" },
-      retiro_atrasado: { titulo: "No vino a retirar", texto: "Hola {nombre}, te escribe {quien}, de Sastrería Taya. Tu {prenda} ya está pronta y te está esperando: tenías el retiro agendado para {dia}. ¿Cuándo te queda bien pasar? Te esperamos de lunes a sábado, de 10 a 12 y de 16 a 19:30." },
+      prenda_lista: { titulo: "Prenda lista para retirar", texto: "Hola {nombre}, te escribe {quien}, de Sastrería Taya. Ya está todo pronto para que retires {tu_prenda}, con los ajustes hechos. Tenemos agendado el retiro para {retiro}. Te esperamos de lunes a sábado, de 10 a 12 y de 16 a 19:30." },
+      recordatorio_devolucion: { titulo: "Recordatorio de devolución", texto: "Hola {nombre}, ¿cómo estuvo la fiesta? Te escribe {quien}, de Sastrería Taya. Te recuerdo que {dia} es el día para devolver {tu_prenda}. Cualquier cosa, escribime." },
+      devolucion_atrasada: { titulo: "Devolución atrasada", texto: "Hola {nombre}, te escribe {quien}, de Sastrería Taya. Todavía no recibimos {tu_prenda}. La devolución era {dia}. ¿Cuándo te queda bien pasar por el local?" },
+      retiro_atrasado: { titulo: "No vino a retirar", texto: "Hola {nombre}, te escribe {quien}, de Sastrería Taya. Ya está todo pronto para que retires {tu_prenda}: tenías el retiro agendado para {dia}. ¿Cuándo te queda bien pasar? Te esperamos de lunes a sábado, de 10 a 12 y de 16 a 19:30." },
       agradecimiento: { titulo: "Gracias por elegirnos", texto: "Hola {nombre}, te escribe {quien}, de Sastrería Taya. Gracias por elegirnos para vestirte en un gran momento. Esperamos que lo hayas disfrutado. ¡Te esperamos cuando quieras!" },
     };
 

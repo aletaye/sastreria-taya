@@ -36,10 +36,34 @@ window.TayaDatos.listo.then(function () {
 
   // ══════════════ Mensajes ══════════════
   // Los mensajes del día los calcula la base (vista avisos_de_hoy, con las reglas de 001, 003 y 005).
+  // La prenda en el mensaje a la clienta, corta (26/12/2026, Ale): «tu vestido y los accesorios».
+  // Sale del área de la prenda (la primera cifra de la grifa); un nombre que empieza con "Saco" es «saco».
+  // Smoking y frac son «traje». Los accesorios (área 5, genéricos o no, con o sin comentario) van todos juntos
+  // como «los accesorios», al final. Dos iguales: «tus 2 trajes». La primera lleva «tu», las demás «el».
+  // Solo accesorios: «tus accesorios». La pantalla y la etiqueta siguen con el nombre completo.
+  const PRENDA_CORTA = { mujer: "vestido", nina: "vestido de niña", hombre: "traje", nino: "traje de niño" };
+  function prendaCorta(p) {
+    if (/^saco\b/i.test(p.nombre)) return p.area === "nino" ? "saco de niño" : "saco";
+    return PRENDA_CORTA[p.area] || "prenda";
+  }
+  function tuPrenda(items) {
+    const ps = items.map((i) => prenda(i.prenda)).filter(Boolean);
+    const grupos = [];   // [nombre corto, cuántas], en el orden en que se cargaron
+    for (const p of ps.filter((x) => x.area !== "accesorio")) {
+      const n = prendaCorta(p);
+      const g = grupos.find((x) => x[0] === n);
+      if (g) g[1]++; else grupos.push([n, 1]);
+    }
+    const plural = (n) => n.replace(/^(\S+)/, "$1s");   // vestido de niña → vestidos de niña
+    const partes = grupos.map(([n, k], i) => (i === 0 ? (k > 1 ? `tus ${k} ${plural(n)}` : `tu ${n}`) : (k > 1 ? `los ${k} ${plural(n)}` : `el ${n}`)));
+    if (ps.some((x) => x.area === "accesorio")) partes.push(partes.length ? "los accesorios" : "tus accesorios");
+    return partes.length < 2 ? partes.join("") : partes.slice(0, -1).join(", ") + " y " + partes[partes.length - 1];
+  }
+
   function calcularAvisos() {
     const lista = datos.avisosDeHoy.filter((v) => clienta(v.clienta) && datos.plantillas[v.tipo]).map((v) => {
       const a = datos.alquileres.find((x) => x.id === v.ref);
-      return Object.assign({}, v, a ? { items: a.items.map((i) => nombreEnAlquiler(prenda(i.prenda), i)) } : {});
+      return Object.assign({}, v, a ? { items: a.items.map((i) => nombreEnAlquiler(prenda(i.prenda), i)), tuPrenda: tuPrenda(a.items) } : {});
     });
     // Lo más urgente primero.
     const orden = ["devolucion_atrasada", "retiro_atrasado", "prenda_lista", "recordatorio_devolucion", "confirmacion_prueba", "recordatorio_prueba", "agradecimiento"];
@@ -51,7 +75,8 @@ window.TayaDatos.listo.then(function () {
     const f = fecha(v.fecha);
     return T.rellenar(datos.plantillas[v.tipo].texto, {
       nombre: clienta(v.clienta).nombre, quien, hora: v.hora || "",
-      prenda: v.items ? T.listaPrendas(v.items) : "",
+      // {prenda}: el nombre completo (plantillas anteriores al 011); {tu_prenda}: la frase corta del 011.
+      prenda: v.items ? T.listaPrendas(v.items) : "", tu_prenda: v.tuPrenda || "",
       dia: ["devolucion_atrasada", "retiro_atrasado"].includes(v.tipo) ? "el " + T.diaCorto.format(f) : T.cuando(f, DIA),
       retiro: T.cuando(f, DIA),
     });

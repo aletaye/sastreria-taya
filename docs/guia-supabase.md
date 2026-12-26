@@ -266,3 +266,11 @@ Cuando María y Nazarena den el OK: borrar los datos de demostración y apagar e
    where ap.comentario is not null
    order by a.fecha_retiro desc;
    ```
+
+## 14. La prenda, corta, en los mensajes (26/12/2026)
+1. **Orden:** primero tiene que estar publicada la pantalla nueva de "Hoy" (el commit que trae `{tu_prenda}`). Si corrés el 011 antes, los mensajes mostrarían la palabra `{tu_prenda}` tal cual. Al revés no pasa nada: con la pantalla nueva y las plantillas viejas, los mensajes siguen saliendo con el nombre completo.
+2. **SQL Editor** → **New query**. Pegá el contenido de `supabase/011_prenda_corta_en_mensajes.sql` y tocá **Run**. Se puede correr más de una vez y no borra nada: solo cambia el texto de 4 plantillas.
+3. Abajo tienen que aparecer 4 filas (`devolucion_atrasada`, `prenda_lista`, `recordatorio_devolucion`, `retiro_atrasado`) con `usa_tu_prenda` en `true`.
+4. **Qué cambia:** los mensajes dicen «tu vestido y los accesorios» en vez de «tu vestido largo negro con cuello halter, cartera de fiesta perlada y anillos». Mujer «vestido», niña «vestido de niña», hombre «traje» (también smoking y frac), niño «traje de niño», un nombre que empieza con "Saco" «saco», y todo lo del área 5 «los accesorios». Dos iguales: «tus 2 trajes»; solo accesorios: «tus accesorios». La pantalla y la etiqueta siguen mostrando el nombre completo.
+5. Si en "Hoy" ya habías editado el texto de un mensaje de hoy, ese texto queda como lo dejaste (se guarda en el navegador): tocá otro día o borrá el cambio a mano.
+
