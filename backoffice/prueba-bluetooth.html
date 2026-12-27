@@ -58,7 +58,7 @@
 
   <section class="bloque">
     <h2>2. Cómo se manda</h2>
-    <p class="ayuda ayuda--chica">En la X4 la característica es <b>0xff02</b> (queda elegida sola si aparece). La impresora da <b>créditos</b> por 0xff03: cada trozo gasta uno y cada "01 01" devuelve uno; si se acaban, la página espera.</p>
+    <p class="ayuda ayuda--chica">La X4 tiene <b>4 canales</b> para escribir: <b>0x2af1</b> (servicio 0x18f0), <b>bef8d6c9…</b> (e7810a71…), <b>…8841…</b> (49535343…) y <b>0xff02</b> (0xff00). Probá cada prueba en cada canal. Solo en <b>0xff02</b> la impresora da <b>créditos</b> por 0xff03 (cada trozo gasta uno y cada "01 01" devuelve uno; si se acaban, la página espera hasta 8 s y corta). En los otros canales se manda sin créditos: si se traba, subí la pausa a 20–50 ms.</p>
     <div class="pb__fila">
       <div><label for="trozo">Trozo (bytes)</label><input id="trozo" type="number" value="180" min="10" max="512"></div>
       <div><label for="pausa">Pausa (ms)</label><input id="pausa" type="number" value="0" min="0" max="1000"></div>
@@ -256,12 +256,15 @@
     }
   }
   const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+  // Espera hasta 8 s a que vuelva un crédito. Devuelve false si no volvió: la impresora dejó de leer (se trabó con lo
+  // que le mandamos) y no tiene sentido seguir mandando (antes seguía igual y los créditos quedaban en negativo).
   async function esperarCredito() {
     const t0 = Date.now();
     while (creditos !== null && creditos <= 0) {
       await Promise.race([new Promise((r) => (despertar = r)), espera(500)]);
-      if (Date.now() - t0 > 8000) { log("  Sin créditos hace 8 s: sigo igual para no quedar trabado."); return; }
+      if (Date.now() - t0 > 8000) return false;
     }
+    return true;
   }
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-trozo]");
@@ -323,10 +326,12 @@
     let datos;
     try { datos = ARMAR[b.dataset.enviar](); } catch (err) { return log(err.message); }
     const trozo = Math.max(10, +$("trozo").value || 180), pausa = Math.max(0, +$("pausa").value || 0);
-    const conCreditos = $("usar-creditos").checked;
+    // Los créditos de 0xff03 son solo del canal 0xff02 (27/12/2026: la X4 tiene 4 canales; en los otros no llegan
+    // créditos y la página esperaba 8 s antes de cada trozo).
+    const conCreditos = $("usar-creditos").checked && corto(elegida.uuid) === "0xff02";
     const sinRespuesta = elegida.properties.writeWithoutResponse;
     const nTrozos = Math.ceil(datos.length / trozo);
-    log("→ " + b.textContent.trim() + ": " + datos.length + " bytes en " + nTrozos + " trozo(s) de " + trozo + " (" + (sinRespuesta ? "writeWithoutResponse" : "write") + ", pausa " + pausa + " ms, créditos " + (conCreditos ? (creditos === null ? "sí, pero todavía no anunció ninguno" : "sí, hay " + creditos) : "no") + ") a " + corto(elegida.uuid));
+    log("→ " + b.textContent.trim() + ": " + datos.length + " bytes en " + nTrozos + " trozo(s) de " + trozo + " (" + (sinRespuesta ? "writeWithoutResponse" : "write") + ", pausa " + pausa + " ms, créditos " + (conCreditos ? (creditos === null ? "sí, pero todavía no anunció ninguno" : "sí, hay " + creditos) : corto(elegida.uuid) === "0xff02" ? "no" : "no (solo valen en 0xff02)") + ") a " + corto(elegida.uuid));
     log("  " + hex(datos.slice(0, 48)) + (datos.length > 48 ? " …" : ""));
     enviando = true;
     const t0 = Date.now();
@@ -334,7 +339,14 @@
     devueltos = 0;
     try {
       for (let i = 0; i < datos.length; i += trozo) {
-        if (conCreditos && creditos !== null && creditos <= 0) { esperas++; await esperarCredito(); }
+        if (conCreditos && creditos !== null && creditos <= 0) {
+          esperas++;
+          if (!(await esperarCredito())) {
+            log("  ✗ La impresora dejó de devolver créditos: corto el envío en el trozo " + (i / trozo + 1) + " de " + nTrozos
+              + " (" + i + " de " + datos.length + " bytes). Probablemente no entiende este formato. Apagá y prendé la impresora antes de la próxima prueba.");
+            throw { cortado: true };
+          }
+        }
         const parte = datos.slice(i, i + trozo);
         if (sinRespuesta && elegida.writeValueWithoutResponse) await elegida.writeValueWithoutResponse(parte);
         else if (elegida.writeValueWithResponse) await elegida.writeValueWithResponse(parte);
@@ -345,7 +357,7 @@
       await espera(400); // para contar los "01 01" que llegan justo después del último trozo
       log("  Enviado completo en " + (Date.now() - t0) + " ms · " + nTrozos + " trozos, " + devueltos + " créditos devueltos (01 01)"
         + (esperas ? ", esperó créditos " + esperas + " vez/veces" : "") + " · quedan " + (creditos ?? "?") + ". ¿Imprimió algo?");
-    } catch (err) { log("  Error al escribir: " + err.name + " · " + err.message); }
+    } catch (err) { if (!err.cortado) log("  Error al escribir: " + err.name + " · " + err.message); }
     enviando = false;
   });
 })();
