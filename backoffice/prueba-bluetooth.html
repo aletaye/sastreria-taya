@@ -36,6 +36,10 @@
   .pb__prop--si { background: var(--menta); font-weight: 600; }
   .pb__registro { margin: 0; min-height: 160px; max-height: 50vh; overflow: auto; padding: 10px; border-radius: 8px;
     background: var(--tinta); color: var(--crema-claro); font: 12px/1.5 ui-monospace, monospace; white-space: pre-wrap; word-break: break-all; }
+  .pb input[type="text"], .pb input[type="date"], .pb select { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--linea); border-radius: 8px; font: inherit; background: var(--blanco); }
+  .pb textarea.pb__texto { font-family: inherit; font-size: inherit; min-height: 64px; }
+  .pb__vista { display: grid; justify-items: center; gap: 6px; padding: 16px; border-radius: 8px; background: var(--crema); }
+  .pb__vista canvas { max-width: 100%; height: auto; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .25); image-rendering: pixelated; }
 </style>
 </head>
 <body>
@@ -118,6 +122,33 @@
     <label for="hex">Bytes a mano (hexadecimal)</label>
     <textarea id="hex" placeholder="1B 40 48 6F 6C 61 0A"></textarea>
     <div class="pb__fila"><button type="button" class="boton boton--borde" data-enviar="hex" disabled>Mandar estos bytes</button></div>
+  </section>
+
+  <section class="bloque">
+    <h2>3 bis. Etiqueta real (datos de ejemplo)</h2>
+    <p class="ayuda ayuda--chica">El mismo diseño de la etiqueta del back-office, dibujado como imagen en blanco y negro del tamaño de la etiqueta (8 puntos por mm) y mandado en TSPL. La medida sale de la sección 2 (ancho y alto). La vista previa es exactamente lo que se manda, punto por punto. Cambiá los datos para ver cómo se acomoda (nombres largos, muchos ajustes).</p>
+    <div class="pb__fila">
+      <div><label for="e-nombre">Nombre y apellido</label><input id="e-nombre" type="text" value="Lucía Fernández Rodríguez"></div>
+      <div><label for="e-usa">Lo usa (opcional)</label><input id="e-usa" type="text" value=""></div>
+    </div>
+    <div class="pb__fila">
+      <div><label for="e-retira">Retira</label><input id="e-retira" type="date"></div>
+      <div><label for="e-evento">Evento</label><input id="e-evento" type="text" value="Casamiento"></div>
+      <div><label for="e-numero">Prenda</label><input id="e-numero" type="number" value="1" min="1" max="9"></div>
+      <div><label for="e-total">de</label><input id="e-total" type="number" value="2" min="1" max="9"></div>
+    </div>
+    <div><label for="e-ajustes">Ajustes (vacío = sin ajustes)</label><textarea id="e-ajustes" class="pb__texto">Subir ruedo 3 cm y entallar cintura</textarea></div>
+    <div class="pb__fila">
+      <div><label for="e-codigo">Código de grifa</label><input id="e-codigo" type="text" inputmode="numeric" value="1000005"></div>
+      <div><label for="e-prenda">Prenda</label><input id="e-prenda" type="text" value="Vestido largo azul noche"></div>
+    </div>
+    <div class="pb__fila">
+      <div><label for="e-gap">Separación entre etiquetas (mm)</label><input id="e-gap" type="number" value="2" min="0" max="10" step="0.5"></div>
+      <div><label for="e-orientacion">Diseño</label><select id="e-orientacion"><option value="auto">Automático según la medida</option><option value="vertical">Vertical (una columna)</option><option value="horizontal">Horizontal (dos columnas)</option></select></div>
+    </div>
+    <label class="regalo__check"><input type="checkbox" id="e-vuelta"> Dar vuelta 180° (si sale al revés)</label>
+    <div class="pb__vista"><canvas id="e-lienzo" aria-label="Vista previa de la etiqueta"></canvas><p class="ayuda ayuda--chica" id="e-medida"></p></div>
+    <div class="pb__fila"><button type="button" class="boton boton--oscuro" data-enviar="etiqueta-real" disabled>Imprimir esta etiqueta</button></div>
   </section>
 
   <section class="bloque">
@@ -399,9 +430,139 @@
     if (!t || t.length % 2) throw new Error("Escribí pares de cifras hexadecimales (por ejemplo 1B 40).");
     return Uint8Array.from(t.match(/../g).map((h) => parseInt(h, 16)));
   }
+  // ── Etiqueta real (27/12/2026, prueba 5: por puerto serie la X4 imprime TSPL BITMAP) ──
+  // Mismo contenido y jerarquía que etiquetaHtml de js/comun.js, dibujado en un lienzo de 8 puntos por mm
+  // (203 dpi), achicando las letras hasta que todo entra. Rojo de "Ajustes" → negro (la impresora es de un color).
+  const PT = 203 / 72; // puntos de impresora por punto tipográfico
+  const FUENTE = 'Roboto, system-ui, "Segoe UI", sans-serif'; // la del celular (Android); en canvas no conviene esperar fuentes de internet
+  const verCodigo = (c) => String(c).replace(/\D/g, "").replace(/^(\d)(\d{3})(\d{3})$/, "$1 $2 $3");
+  function diaEtiqueta(iso) {
+    if (!iso) return "A DEFINIR";
+    const f = new Date(iso + "T12:00:00");
+    const sem = new Intl.DateTimeFormat("es-UY", { weekday: "short" }).format(f).replace(".", "");
+    const mes = new Intl.DateTimeFormat("es-UY", { month: "short" }).format(f).replace(".", "");
+    return (sem + " " + f.getDate() + " " + mes).toUpperCase();
+  }
+  { const d = new Date(); d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7 || 7)); $("e-retira").value = d.toISOString().slice(0, 10); }
+  function datosEjemplo() {
+    const v = (id) => $(id).value.trim();
+    return { nombre: v("e-nombre"), usa: v("e-usa"), retira: diaEtiqueta(v("e-retira")), evento: v("e-evento"),
+      numero: +v("e-numero") || 1, total: +v("e-total") || 1, ajustes: v("e-ajustes"), codigo: verCodigo(v("e-codigo")), prenda: v("e-prenda") };
+  }
+  function partir(ctx, texto, ancho) {
+    const lineas = [];
+    for (const parrafo of String(texto).split(/\n/)) {
+      let linea = "";
+      for (const palabra of parrafo.split(/\s+/).filter(Boolean)) {
+        const prueba = linea ? linea + " " + palabra : palabra;
+        if (ctx.measureText(prueba).width <= ancho) { linea = prueba; continue; }
+        if (linea) lineas.push(linea);
+        // palabra más larga que la línea: se corta a la fuerza
+        let resto = palabra;
+        while (ctx.measureText(resto).width > ancho && resto.length > 1) {
+          let n = resto.length - 1;
+          while (n > 1 && ctx.measureText(resto.slice(0, n)).width > ancho) n--;
+          lineas.push(resto.slice(0, n)); resto = resto.slice(n);
+        }
+        linea = resto;
+      }
+      lineas.push(linea);
+    }
+    return lineas;
+  }
+  // Cada pieza se mide (dibujar=false) o se dibuja, y devuelve su alto. k = escala de las letras.
+  function pieza(ctx, it, x, y, w, k, dibujar) {
+    const fuente = (pt, peso) => { const px = Math.round(pt * PT * k); ctx.font = `${peso} ${px}px ${FUENTE}`; return px; };
+    const raya = Math.max(2, Math.round(3 * k));
+    const texto = (lineas, px, x0, y0) => { if (dibujar) lineas.forEach((l, i) => ctx.fillText(l, x0, y0 + i * px * 1.15)); return lineas.length * px * 1.15; };
+    if (it.t === "cabeza") {
+      const px = fuente(7, 700);
+      if (dibujar) {
+        ctx.fillText("SASTRERÍA TAYA", x, y);
+        if (it.der) { ctx.textAlign = "right"; ctx.fillText(it.der.toUpperCase(), x + w, y); ctx.textAlign = "left"; }
+        ctx.fillRect(x, y + px * 1.25, w, raya);
+      }
+      return px * 1.25 + raya;
+    }
+    if (it.t === "texto") { const px = fuente(it.s, it.w); return texto(partir(ctx, it.txt, w), px, x, y); }
+    if (it.t === "badge") {
+      const px = fuente(it.s, 700), pad = Math.round(6 * k), tw = Math.min(w, ctx.measureText(it.txt).width + pad * 2), h = px * 1.15 + pad;
+      if (dibujar) { ctx.fillRect(x, y, tw, h); ctx.fillStyle = "#fff"; ctx.fillText(it.txt, x + pad, y + pad / 2); ctx.fillStyle = "#000"; }
+      return h;
+    }
+    if (it.t === "ajustes") {
+      const borde = Math.max(3, Math.round(5 * k)), pad = Math.round(10 * k), adentro = w - 2 * (borde + pad);
+      const px1 = fuente(8, 800); const h1 = px1 * 1.2;
+      if (dibujar) ctx.fillText("AJUSTES", x + borde + pad, y + borde + pad);
+      const px2 = fuente(it.s, 700); const lineas = partir(ctx, it.txt, adentro);
+      const h = borde * 2 + pad * 2 + h1 + texto(lineas, px2, x + borde + pad, y + borde + pad + h1);
+      if (dibujar) { ctx.fillRect(x, y, w, borde); ctx.fillRect(x, y + h - borde, w, borde); ctx.fillRect(x, y, borde, h); ctx.fillRect(x + w - borde, y, borde, h); }
+      return h;
+    }
+    if (it.t === "prenda") {
+      const linea = Math.max(2, Math.round(2 * k)), sep = Math.round(6 * k);
+      if (dibujar) ctx.fillRect(x, y, w, linea);
+      const px1 = fuente(14, 700); if (dibujar) ctx.fillText(it.codigo, x, y + linea + sep);
+      const px2 = fuente(8, 500);
+      return linea + sep + px1 * 1.2 + texto(partir(ctx, it.prenda, w), px2, x, y + linea + sep + px1 * 1.2);
+    }
+    return 0;
+  }
+  function columna(ctx, items, x, y, w, k, dibujar) {
+    const hueco = Math.round(10 * k);
+    let h = 0;
+    items.forEach((it, i) => { h += pieza(ctx, it, x, y + h, w, k, dibujar) + (i < items.length - 1 ? hueco : 0); });
+    return h;
+  }
+  function dibujarEtiqueta(lienzo, e, anchoMm, altoMm, diseno) {
+    const W = Math.min(Math.round(anchoMm * 8), 832), H = Math.round(altoMm * 8), m = 24;
+    lienzo.width = W; lienzo.height = H;
+    const ctx = lienzo.getContext("2d");
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H); ctx.fillStyle = "#000"; ctx.textBaseline = "top"; ctx.textAlign = "left";
+    const a = [{ t: "cabeza", der: e.evento }, { t: "texto", s: 14, w: 700, txt: e.nombre || " " }];
+    if (e.usa) a.push({ t: "texto", s: 9, w: 600, txt: "Lo usa: " + e.usa });
+    a.push({ t: "texto", s: 7, w: 700, txt: "RETIRA" }, { t: "texto", s: 20, w: 800, txt: e.retira });
+    if (e.total > 1) a.push({ t: "badge", s: 11, txt: "Prenda " + e.numero + " de " + e.total });
+    const b = [e.ajustes ? { t: "ajustes", s: 10, txt: e.ajustes } : { t: "texto", s: 8, w: 500, txt: "Sin ajustes" }, { t: "prenda", codigo: e.codigo, prenda: e.prenda }];
+    const horizontal = diseno === "horizontal" || (diseno === "auto" && W > H * 1.2);
+    const alto = H - 2 * m, gapCol = 24;
+    const wCol = horizontal ? Math.floor((W - 2 * m - gapCol) / 2) : W - 2 * m;
+    // La escala más grande (hasta 2,2) con la que todo entra en el alto.
+    const entra = (k) => horizontal
+      ? Math.max(columna(ctx, a, 0, 0, wCol, k, false), columna(ctx, b, 0, 0, wCol, k, false)) <= alto
+      : columna(ctx, [...a, ...b], 0, 0, wCol, k, false) <= alto;
+    let k = 2.2;
+    while (k > 0.4 && !entra(k)) k -= 0.05;
+    if (horizontal) { columna(ctx, a, m, m, wCol, k, true); columna(ctx, b, m + wCol + gapCol, m, wCol, k, true); }
+    else columna(ctx, [...a, ...b], m, m, wCol, k, true);
+    // Blanco y negro puro, como sale en la impresora (sin grises).
+    const img = ctx.getImageData(0, 0, W, H), d = img.data;
+    for (let i = 0; i < d.length; i += 4) { const v = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11 < 150 ? 0 : 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+    ctx.putImageData(img, 0, 0);
+    return { W, H, k };
+  }
+  function pintarVista() {
+    const an = +$("ancho").value || 100, al = +$("alto").value || 50;
+    const r = dibujarEtiqueta($("e-lienzo"), datosEjemplo(), an, al, $("e-orientacion").value);
+    $("e-lienzo").style.width = Math.min(an * 4, 400) + "px";
+    $("e-medida").textContent = `${an} × ${al} mm · ${r.W} × ${r.H} puntos · letra al ${Math.round(r.k * 100)} %` + (r.k < 0.8 ? " (muy chica: acortá los textos o usá una etiqueta más grande)" : "");
+  }
+  document.querySelectorAll('[id^="e-"], #ancho, #alto').forEach((el) => el.addEventListener("input", pintarVista));
+  document.fonts?.ready.then(pintarVista); pintarVista();
+  function tsplEtiqueta() {
+    pintarVista();
+    const lienzo = $("e-lienzo"), W = lienzo.width, H = lienzo.height, porFila = Math.ceil(W / 8);
+    const d = lienzo.getContext("2d").getImageData(0, 0, W, H).data;
+    const bits = new Uint8Array(porFila * H).fill(255); // en TSPL el bit en 1 es blanco
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4] < 128) bits[y * porFila + (x >> 3)] &= ~(0x80 >> (x & 7));
+    const an = +$("ancho").value || 100, al = +$("alto").value || 50, gap = Math.max(0, +$("e-gap").value || 0);
+    return unir(`SIZE ${an} mm,${al} mm\r\nGAP ${gap} mm,0 mm\r\nDIRECTION ${$("e-vuelta").checked ? 0 : 1}\r\nCLS\r\nBITMAP 0,0,${porFila},${H},0,`, bits, "\r\nPRINT 1\r\n");
+  }
+
   // Lo que mandó la app Marklife en la grabación del 27/12/2026 (consulta de versión 1F 1B 1A 1D 03 + trabajo de impresión).
   const APP = Uint8Array.from(atob("HxsaHQMfgAEgEiMKHyhzAgALjR1XIAMbYQEaDP8fKEpBBCADsAAAAQAAAAMgAAAEsAAAAAMDAAAATP8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C6RgVr/8C/wIdUJWQzkYBz7U0PpL/AkbvTFA/gCPal+WFfscWr4dDT0r+WaPYC+9O2FSJWUaUYv8AFTDKzh7u83Hw5MD/Am3eWcrmCQFGFAVLbgw6DLPg3U3LTHx8Uf7CN5RCZAgVvhGw/TRk/wJmaUIXM3iKpMQrhevq+B3jxID/Arnyt70d697dUr/JkVv0973FqUCekJWQ/wK1415Qnk59r/m7vvapJugDzd+A/wLIoUYmObJb1jpnKRB7Bq/7ReRiaapQ/wK/MhBczuuzEnQl6oEWTCSofQOgyBCvVOhXvymgkeF3gP8CIt5YDGofn6CZXJb7XCmae6qMO2OTL4KoTeZG0IlA/wINQHn9fxYToP8Cws7NhbZFj/8CABEjeBD/Aht4/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/BBoMAA=="), (c) => c.charCodeAt(0));
   const ARMAR = {
+    "etiqueta-real": tsplEtiqueta,
     "app-version": () => APP.slice(0, 5), "app-etiqueta": () => APP.slice(5),
     "escpos-img-576": () => escposImagen(576), "escpos-img-800": () => escposImagen(800), "tspl-img": tsplImagen,
     tspl, escpos, hex: deHex,
