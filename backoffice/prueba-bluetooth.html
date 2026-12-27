@@ -11,7 +11,10 @@
 <!-- PRUEBA DE FACTIBILIDAD (27/12/2026), sin enlace desde el menú: ¿la Marklife X4 imprime directo desde Chrome en
      Android con Web Bluetooth? Pide la impresora, muestra sus servicios y características, y manda una etiqueta de
      prueba en TSPL o ESC/POS, en trozos, con un registro de todo. No usa Supabase ni datos de clientas.
-     Si la impresora no aparece en la lista, probablemente usa Bluetooth clásico y Web Bluetooth no sirve. -->
+     Si la impresora no aparece en la lista, probablemente usa Bluetooth clásico y Web Bluetooth no sirve.
+     Segunda ronda (27/12/2026): la X4 es BLE y solo responde 0xff02 (escritura) con avisos en 0xff03: "01 nn" = nn
+     créditos (uno por trozo), "02 b6 00" = 182 (probable tamaño máximo de trozo). Se suman: respetar créditos, imágenes
+     en ESC/POS (GS v 0) y TSPL (BITMAP), y consultas de estado. TSPL y ESC/POS de texto no imprimieron. -->
 <link rel="stylesheet" href="css/backoffice.css">
 <style>
   .pb { display: grid; gap: 16px; padding-block: 16px 40px; max-width: 720px; }
@@ -54,20 +57,46 @@
   </section>
 
   <section class="bloque">
-    <h2>2. Mandar una etiqueta de prueba</h2>
-    <p class="ayuda ayuda--chica">Elegí arriba una característica que diga <b>write</b> o <b>writeWithoutResponse</b>. Si hay varias, probá de a una. Primero TSPL (lo habitual en impresoras de 4"); si no imprime, ESC/POS.</p>
+    <h2>2. Cómo se manda</h2>
+    <p class="ayuda ayuda--chica">En la X4 la característica es <b>0xff02</b> (queda elegida sola si aparece). La impresora da <b>créditos</b> por 0xff03: cada trozo gasta uno y cada "01 01" devuelve uno; si se acaban, la página espera.</p>
     <div class="pb__fila">
-      <div><label for="ancho">Ancho (mm)</label><input id="ancho" type="number" value="100" min="20" max="110"></div>
+      <div><label for="trozo">Trozo (bytes)</label><input id="trozo" type="number" value="180" min="10" max="512"></div>
+      <div><label for="pausa">Pausa (ms)</label><input id="pausa" type="number" value="0" min="0" max="1000"></div>
+      <div><label for="ancho">Etiqueta: ancho (mm)</label><input id="ancho" type="number" value="100" min="20" max="110"></div>
       <div><label for="alto">Alto (mm)</label><input id="alto" type="number" value="50" min="10" max="300"></div>
-      <div><label for="trozo">Trozo (bytes)</label><input id="trozo" type="number" value="100" min="10" max="512"></div>
-      <div><label for="pausa">Pausa (ms)</label><input id="pausa" type="number" value="30" min="0" max="1000"></div>
     </div>
-    <p class="ayuda ayuda--chica">Si da error al escribir, bajá el trozo a 20 (el mínimo que acepta cualquier Bluetooth) y subí la pausa a 50.</p>
+    <div class="pb__fila" role="group" aria-label="Tamaño de trozo">
+      <button type="button" class="boton boton--borde" data-trozo="20">Trozo 20</button>
+      <button type="button" class="boton boton--borde" data-trozo="100">Trozo 100</button>
+      <button type="button" class="boton boton--borde" data-trozo="180">Trozo 180</button>
+    </div>
+    <label class="regalo__check"><input type="checkbox" id="usar-creditos" checked> Respetar los créditos de 0xff03</label>
+    <p class="pb__estado" id="creditos">Créditos: sin datos todavía.</p>
+  </section>
+
+  <section class="bloque">
+    <h2>3. Pruebas de impresión</h2>
+    <p class="ayuda ayuda--chica">El dibujo de prueba es un rectángulo con marco grueso y una franja negra en el medio, de 100 puntos de alto.</p>
+    <h3 style="margin:0;font-size:16px">Imagen</h3>
     <div class="pb__fila">
-      <button type="button" class="boton boton--oscuro" data-enviar="tspl" disabled>a) Mandar TSPL</button>
-      <button type="button" class="boton boton--oscuro" data-enviar="escpos" disabled>b) Mandar ESC/POS</button>
+      <button type="button" class="boton boton--oscuro" data-enviar="escpos-img-576" disabled>ESC/POS imagen 576</button>
+      <button type="button" class="boton boton--oscuro" data-enviar="escpos-img-800" disabled>ESC/POS imagen 800</button>
+      <button type="button" class="boton boton--oscuro" data-enviar="tspl-img" disabled>TSPL imagen</button>
     </div>
-    <label for="hex">Bytes a mano (hexadecimal, opcional)</label>
+    <h3 style="margin:0;font-size:16px">Texto (ya probadas: no imprimieron)</h3>
+    <div class="pb__fila">
+      <button type="button" class="boton boton--borde" data-enviar="tspl" disabled>TSPL texto</button>
+      <button type="button" class="boton boton--borde" data-enviar="escpos" disabled>ESC/POS texto</button>
+    </div>
+    <h3 style="margin:0;font-size:16px">Consultas (¿responde algo por 0xff03?)</h3>
+    <div class="pb__fila">
+      <button type="button" class="boton boton--borde" data-enviar="q-tspl-i" disabled>TSPL ~!I</button>
+      <button type="button" class="boton boton--borde" data-enviar="q-tspl-t" disabled>TSPL ~!T</button>
+      <button type="button" class="boton boton--borde" data-enviar="q-tspl-s" disabled>TSPL ~!S</button>
+      <button type="button" class="boton boton--borde" data-enviar="q-dle-eot" disabled>DLE EOT 1</button>
+      <button type="button" class="boton boton--borde" data-enviar="q-gs-i" disabled>GS I 1</button>
+    </div>
+    <label for="hex">Bytes a mano (hexadecimal)</label>
     <textarea id="hex" placeholder="1B 40 48 6F 6C 61 0A"></textarea>
     <div class="pb__fila"><button type="button" class="boton boton--borde" data-enviar="hex" disabled>Mandar estos bytes</button></div>
   </section>
@@ -130,6 +159,7 @@
       log("Elegido: " + (dispositivo.name || "(sin nombre)") + " · id " + dispositivo.id);
       dispositivo.addEventListener("gattserverdisconnected", () => { log("Se desconectó."); estado("Desconectada.", true); habilitar(false); });
       estado("Conectando a " + (dispositivo.name || "la impresora") + "…");
+      creditos = null; ponerCreditos();
       const gatt = await dispositivo.gatt.connect();
       log("Conectada (GATT).");
       await listar(gatt);
@@ -179,7 +209,9 @@
             await c.startNotifications();
             c.addEventListener("characteristicvaluechanged", (ev) => {
               const b = new Uint8Array(ev.target.value.buffer);
-              log("← " + corto(c.uuid) + ": " + hex(b) + "  |" + ascii(b) + "|");
+              // Un "01 01" llega por cada trozo: no se anota uno por uno (serían cientos), se cuentan.
+              if (!(b.length === 2 && b[0] === 0x01 && b[1] === 0x01)) log("← " + corto(c.uuid) + ": " + hex(b) + "  |" + ascii(b) + "|");
+              alRecibir(b);
             });
             log("    (escuchando sus respuestas)");
           } catch (e) { log("    No se pudo escuchar: " + e.message); }
@@ -191,7 +223,8 @@
       }
       caja.append(div);
     }
-    const primera = caja.querySelector('input[name="car"]:not([disabled])');
+    const iff02 = caracteristicas.findIndex((c) => corto(c.uuid) === "0xff02" && (c.properties.write || c.properties.writeWithoutResponse));
+    const primera = iff02 >= 0 ? caja.querySelector(`input[name="car"][value="${iff02}"]`) : caja.querySelector('input[name="car"]:not([disabled])');
     if (primera) { primera.checked = true; elegida = caracteristicas[+primera.value]; }
     estado(escribibles ? "Conectada. " + escribibles + " característica(s) de escritura: elegí una y mandá la prueba." : "Conectada, pero ninguna característica deja escribir.", !escribibles);
     habilitar(escribibles > 0);
@@ -202,49 +235,116 @@
   });
   function habilitar(si) { document.querySelectorAll("[data-enviar]").forEach((b) => (b.disabled = !si)); if (!si) $("desconectar").disabled = !dispositivo?.gatt.connected; }
 
-  // ── 2. Lo que se manda ──
+  // ── Créditos (control de flujo de la X4) ──
+  // "01 nn": la impresora suma nn créditos (al conectar manda "01 05"; después "01 01" por cada trozo procesado).
+  // "02 xx yy": un número de 2 bytes, el bajo primero (02 b6 00 = 182): probablemente el tamaño máximo de trozo.
+  let creditos = null;          // null = todavía no anunció ninguno
+  let despertar = null;         // para seguir cuando llega un crédito
+  let devueltos = 0;            // "01 01" recibidos (se muestran sumados al final de cada envío)
+  function ponerCreditos() { $("creditos").textContent = creditos === null ? "Créditos: sin datos todavía." : "Créditos disponibles: " + creditos; }
+  function alRecibir(b) {
+    if (b[0] === 0x01 && b.length === 2) {
+      if (b[1] === 1) devueltos++;
+      creditos = (creditos ?? 0) + b[1];
+      ponerCreditos();
+      if (despertar) { despertar(); despertar = null; }
+    } else if (b[0] === 0x02 && b.length >= 3) {
+      const n = b[1] + b[2] * 256;
+      log("   ↳ aviso 02: valor " + n + (n >= 20 && n <= 512 ? " (¿tamaño máximo de trozo? el Bluetooth negoció " + (n + 3) + " bytes)" : ""));
+    } else {
+      log("   ↳ respuesta desconocida (" + b.length + " bytes)");
+    }
+  }
+  const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function esperarCredito() {
+    const t0 = Date.now();
+    while (creditos !== null && creditos <= 0) {
+      await Promise.race([new Promise((r) => (despertar = r)), espera(500)]);
+      if (Date.now() - t0 > 8000) { log("  Sin créditos hace 8 s: sigo igual para no quedar trabado."); return; }
+    }
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-trozo]");
+    if (b) { $("trozo").value = b.dataset.trozo; log("Trozo: " + b.dataset.trozo + " bytes."); }
+  });
+
+  // ── Lo que se manda ──
   const enc = new TextEncoder(); // solo letras sin tildes: las impresoras no entienden UTF-8
+  const unir = (...partes) => Uint8Array.from(partes.flatMap((p) => [...(typeof p === "string" ? enc.encode(p) : p)]));
+  // Dibujo de prueba de 1 bit por punto, filas de izquierda a derecha, el bit más alto primero. negro=1.
+  function dibujo(ancho, alto) {
+    const porFila = Math.ceil(ancho / 8);
+    const d = new Uint8Array(porFila * alto);
+    const marco = 8, franja0 = Math.floor(alto / 2) - 10, franja1 = Math.floor(alto / 2) + 10;
+    for (let y = 0; y < alto; y++) for (let x = 0; x < ancho; x++) {
+      const negro = x < marco || x >= ancho - marco || y < marco || y >= alto - marco || (y >= franja0 && y < franja1);
+      if (negro) d[y * porFila + (x >> 3)] |= 0x80 >> (x & 7);
+    }
+    return { d, porFila, alto };
+  }
+  function escposImagen(ancho) {
+    const { d, porFila, alto } = dibujo(ancho, 100);
+    // GS v 0 m xL xH yL yH datos: xL/xH = bytes por fila, yL/yH = filas.
+    return unir([0x1b, 0x40], [0x1d, 0x76, 0x30, 0x00, porFila & 255, porFila >> 8, alto & 255, alto >> 8], d, [0x1b, 0x64, 0x04]);
+  }
+  function tsplImagen() {
+    const an = +$("ancho").value || 100, al = +$("alto").value || 50;
+    const { d, porFila, alto } = dibujo(Math.min(an * 8, 832), 100); // 203 dpi = 8 puntos por mm
+    const inv = d.map((x) => ~x & 255); // en TSPL el bit en 0 es el punto negro
+    return unir(`SIZE ${an} mm,${al} mm\r\nGAP 2 mm,0 mm\r\nDIRECTION 1\r\nCLS\r\nBITMAP 0,0,${porFila},${alto},0,`, inv, "\r\nPRINT 1\r\n");
+  }
   function tspl() {
     const an = +$("ancho").value || 100, al = +$("alto").value || 50;
-    return enc.encode([
+    return unir([
       `SIZE ${an} mm,${al} mm`, "GAP 2 mm,0 mm", "DIRECTION 1", "CLS",
       'TEXT 40,40,"4",0,1,1,"Sastreria Taya"',
       'TEXT 40,120,"3",0,1,1,"Prueba Web Bluetooth"',
-      'BOX 20,20,' + Math.round(an * 8 - 20) + ',' + Math.round(al * 8 - 20) + ',3', // 203 dpi = 8 puntos por mm
       "PRINT 1", "",
     ].join("\r\n"));
   }
-  function escpos() {
-    const partes = [[0x1b, 0x40], enc.encode("Sastreria Taya\n"), enc.encode("Prueba Web Bluetooth\n"), [0x1b, 0x64, 0x04]]; // ESC @, texto, avanza 4 líneas
-    return Uint8Array.from(partes.flatMap((p) => [...p]));
-  }
+  const escpos = () => unir([0x1b, 0x40], "Sastreria Taya\nPrueba Web Bluetooth\n", [0x1b, 0x64, 0x04]);
   function deHex() {
     const t = $("hex").value.replace(/0x/gi, "").replace(/[^0-9a-f]/gi, "");
     if (!t || t.length % 2) throw new Error("Escribí pares de cifras hexadecimales (por ejemplo 1B 40).");
     return Uint8Array.from(t.match(/../g).map((h) => parseInt(h, 16)));
   }
-  const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+  const ARMAR = {
+    "escpos-img-576": () => escposImagen(576), "escpos-img-800": () => escposImagen(800), "tspl-img": tsplImagen,
+    tspl, escpos, hex: deHex,
+    "q-tspl-i": () => unir("~!I"), "q-tspl-t": () => unir("~!T"), "q-tspl-s": () => unir("~!S"),
+    "q-dle-eot": () => unir([0x10, 0x04, 0x01]), "q-gs-i": () => unir([0x1d, 0x49, 0x01]),
+  };
+
   let enviando = false;
   document.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-enviar]");
     if (!b || enviando) return;
     if (!elegida) return log("Elegí primero una característica de escritura.");
     let datos;
-    try { datos = { tspl, escpos, hex: deHex }[b.dataset.enviar](); } catch (err) { return log(err.message); }
-    const trozo = Math.max(10, +$("trozo").value || 100), pausa = Math.max(0, +$("pausa").value || 0);
+    try { datos = ARMAR[b.dataset.enviar](); } catch (err) { return log(err.message); }
+    const trozo = Math.max(10, +$("trozo").value || 180), pausa = Math.max(0, +$("pausa").value || 0);
+    const conCreditos = $("usar-creditos").checked;
     const sinRespuesta = elegida.properties.writeWithoutResponse;
-    log("→ " + b.dataset.enviar.toUpperCase() + ": " + datos.length + " bytes en trozos de " + trozo + " (" + (sinRespuesta ? "writeWithoutResponse" : "write") + ", pausa " + pausa + " ms) a " + corto(elegida.uuid));
-    log("  " + hex(datos.slice(0, 64)) + (datos.length > 64 ? " …" : ""));
+    const nTrozos = Math.ceil(datos.length / trozo);
+    log("→ " + b.textContent.trim() + ": " + datos.length + " bytes en " + nTrozos + " trozo(s) de " + trozo + " (" + (sinRespuesta ? "writeWithoutResponse" : "write") + ", pausa " + pausa + " ms, créditos " + (conCreditos ? (creditos === null ? "sí, pero todavía no anunció ninguno" : "sí, hay " + creditos) : "no") + ") a " + corto(elegida.uuid));
+    log("  " + hex(datos.slice(0, 48)) + (datos.length > 48 ? " …" : ""));
     enviando = true;
+    const t0 = Date.now();
+    let esperas = 0;
+    devueltos = 0;
     try {
       for (let i = 0; i < datos.length; i += trozo) {
+        if (conCreditos && creditos !== null && creditos <= 0) { esperas++; await esperarCredito(); }
         const parte = datos.slice(i, i + trozo);
         if (sinRespuesta && elegida.writeValueWithoutResponse) await elegida.writeValueWithoutResponse(parte);
         else if (elegida.writeValueWithResponse) await elegida.writeValueWithResponse(parte);
         else await elegida.writeValue(parte);
+        if (conCreditos && creditos !== null) { creditos--; ponerCreditos(); }
         if (pausa) await espera(pausa);
       }
-      log("  Enviado completo. ¿Imprimió? Si no, probá la otra característica, el otro idioma o un trozo de 20.");
+      await espera(400); // para contar los "01 01" que llegan justo después del último trozo
+      log("  Enviado completo en " + (Date.now() - t0) + " ms · " + nTrozos + " trozos, " + devueltos + " créditos devueltos (01 01)"
+        + (esperas ? ", esperó créditos " + esperas + " vez/veces" : "") + " · quedan " + (creditos ?? "?") + ". ¿Imprimió algo?");
     } catch (err) { log("  Error al escribir: " + err.name + " · " + err.message); }
     enviando = false;
   });
