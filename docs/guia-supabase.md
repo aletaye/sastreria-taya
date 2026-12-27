@@ -274,3 +274,17 @@ Cuando María y Nazarena den el OK: borrar los datos de demostración y apagar e
 4. **Qué cambia:** los mensajes dicen «tu vestido y los accesorios» en vez de «tu vestido largo negro con cuello halter, cartera de fiesta perlada y anillos». Mujer «vestido», niña «vestido de niña», hombre «traje» (también smoking y frac), niño «traje de niño», un nombre que empieza con "Saco" «saco», y todo lo del área 5 «los accesorios». Dos iguales: «tus 2 trajes»; solo accesorios: «tus accesorios». La pantalla y la etiqueta siguen mostrando el nombre completo.
 5. Si en "Hoy" ya habías editado el texto de un mensaje de hoy, ese texto queda como lo dejaste (se guarda en el navegador): tocá otro día o borrá el cambio a mano.
 
+## 15. Pago/Entrega: cobrar una deuda después (27/12/2026)
+1. **Orden:** primero el 012, después se publica la pantalla. Si la pantalla llega antes, el botón "Pago/Entrega" aparece pero al anotar avisa que no encuentra la función `pagar_deuda` (no guarda nada ni rompe nada).
+2. **SQL Editor** → **New query**. Pegá el contenido de `supabase/012_pago_deuda.sql` y tocá **Run**. Se puede correr más de una vez y no borra nada.
+3. Abajo tiene que aparecer una fila: en `tipos_de_pago` tiene que estar `'deuda'` y `funcion_creada` en `true`.
+4. **Qué cambia:** en Inventario → Clientas, la ficha de quien tiene "Debe" lleva el botón **Pago/Entrega**. Se escribe lo que trae (todo o una parte) y cómo paga; se puede anotar varias veces hasta completar. La base reparte el monto entre los alquileres que deben, del más viejo al más nuevo, y no deja pagar de más. Al completar, el "Debe" desaparece de todas las pantallas.
+5. **Dónde queda:** en la tabla `pagos`, con `tipo = 'deuda'`, la fecha, el medio y quién lo anotó (`registrado_por`). Para ver los de una clienta:
+   ```sql
+   select p.fecha, p.monto, p.medio, pe.nombre as anoto
+   from pagos p join alquileres a on a.id = p.alquiler_id
+   join clientas c on c.id = a.clienta_id left join perfiles pe on pe.id = p.registrado_por
+   where p.tipo = 'deuda' and c.nombre ilike 'Bruno%'
+   order by p.fecha;
+   ```
+6. **Si se anotó mal:** por ahora no hay "Deshacer" en la pantalla. Se borra ese pago en el SQL Editor (`delete from pagos where id = '…'`, con el id que da la consulta de arriba agregando `p.id`).

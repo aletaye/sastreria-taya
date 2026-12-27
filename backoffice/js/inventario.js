@@ -10,7 +10,7 @@ window.TayaDatos.listo.then(function () {
   const esc = T.esc;
   const B = D.base;
   const { datos, accion, clienta, prendaPorCodigo, nombreCompleto, compromisos, enAlquileres, fecha, DIA, NOMBRE_ESTADO, avisar, fotoHtml,
-    tintoreriaAtrasada, textoTintoreria, avisoDebe, debeAlquiler, verDebe,
+    tintoreriaAtrasada, textoTintoreria, avisoDebe, debeAlquiler, debeClienta, verDebe,
     problemaCodigoAnterior, anterioresHtml, avisoReemplazadaHtml, botonCambiarGrifa } = D;
 
   // ── Prendas vs. clientas (la elección queda en la dirección: #prendas o #clientas) ──
@@ -176,17 +176,78 @@ window.TayaDatos.listo.then(function () {
       const alqs = datos.alquileres.filter((a) => a.clienta === c.id).sort((x, y) => y.retiro.localeCompare(x.retiro));
       const regalos = alqs.filter((a) => a.regalo).map((a) => a.regaloDetalle || "sin detalle");
       const detalle = alqs.map((a) => `<li>${esc(T.diaCorto.format(fecha(a.retiro)))} · ${esc(ESTADO_ALQUILER[a.estado])} · ${a.items.map((i) => T.verCodigo(D.prenda(i.prenda).codigo) + (i.comentario ? " (" + esc(i.comentario) + ")" : "")).join(", ")}${a.usaNombre ? " · lo usa " + esc(a.usaNombre) : ""}${debeAlquiler(a) > 0 ? ` · <span class="debe debe--linea">${verDebe(debeAlquiler(a))}</span>` : ""}</li>`).join("");
-      return `<li class="fila">
+      // Si debe algo, "Pago/Entrega" (27/12/2026): anota lo que trae, todo o una parte (hoja de más abajo).
+      const debe = debeClienta(c) > 0;
+      return `<li class="fila${debe ? " fila--debe" : ""}">
         <div class="fila__cabeza"><p><strong>${esc(nombreCompleto(c))}</strong> <span class="tel">${esc(T.celularLocal(c.celular))}</span>${c.cumpleDia ? ` <span class="marca">Cumple ${D.verCumple(c)}</span>` : ""}${avisoDebe(c)}</p>
           <span class="ayuda ayuda--chica">${alqs.length ? alqs.length + (alqs.length === 1 ? " alquiler" : " alquileres") : "Sin alquileres"}</span></div>
         ${detalle ? `<ul class="inv-alquileres" role="list">${detalle}</ul>` : ""}
         ${regalos.length ? `<p class="regalo__antes">Regalos: ${esc(regalos.join("; "))}</p>` : ""}
+        ${debe ? `<div class="fila__acciones"><button type="button" class="boton boton--oscuro" data-pago-deuda="${c.id}">Pago/Entrega</button></div>` : ""}
       </li>`;
     }).join("") || '<li class="vacio">No hay clientas con esa búsqueda.</li>';
     $("clientas-resumen").textContent = lista.length + (lista.length === 1 ? " clienta" : " clientas");
     $("n-clientas").textContent = datos.clientas.length;
   }
   $("buscar-clienta").addEventListener("input", pintarClientas);
+
+  // ── Pago/Entrega: lo que paga después una clienta que debe (27/12/2026, supabase/012) ──
+  // Puede traer todo o una parte; se anota cada vez hasta completar. La base (pagar_deuda) lo reparte entre los
+  // alquileres que deben, del más viejo al más nuevo, y no deja pagar de más. Al completar, el "Debe" desaparece
+  // de todo el back-office (se calcula con los pagos). Quedan como pagos de tipo "deuda", con fecha, medio y quién.
+  const dlgPago = $("dlg-pago");
+  let pagoDe = null; // id de la clienta de la hoja abierta
+  const leerMonto = () => parseInt($("pago-monto").value.replace(/\D/g, ""), 10) || 0;
+  function mostrarQueda() {
+    const d = debeClienta(clienta(pagoDe));
+    const m = leerMonto();
+    $("pago-queda").textContent = !m ? "" : m > d ? "Es más de lo que debe (" + T.pesos.format(d) + ")."
+      : m === d ? "Con esto completa la deuda." : "Queda debiendo " + T.pesos.format(d - m) + ".";
+  }
+  function abrirPago(id) {
+    const c = clienta(id);
+    const d = debeClienta(c);
+    if (!c || d <= 0) return;
+    pagoDe = c.id;
+    $("form-pago").reset();
+    $("pago-error").textContent = "";
+    $("pago-queda").textContent = "";
+    $("pago-clienta").innerHTML = `<strong>${esc(nombreCompleto(c))}</strong> <span class="debe">${verDebe(d)}</span>`;
+    const deben = datos.alquileres.filter((a) => a.clienta === c.id && debeAlquiler(a) > 0).sort((x, y) => x.retiro.localeCompare(y.retiro));
+    $("pago-alquileres").innerHTML = deben.length > 1
+      ? deben.map((a) => `<li>Retiró ${esc(T.diaCorto.format(fecha(a.retiro)))} · ${a.items.map((i) => T.verCodigo(D.prenda(i.prenda).codigo)).join(", ")} · <span class="debe debe--linea">${verDebe(debeAlquiler(a))}</span></li>`).join("")
+      : "";
+    $("pago-varios").hidden = deben.length < 2;
+    $("pago-todo").textContent = "Paga todo (" + T.pesos.format(d) + ")";
+    dlgPago.showModal();
+    $("pago-monto").focus();
+  }
+  $("lista-clientas").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pago-deuda]");
+    if (b) abrirPago(b.dataset.pagoDeuda);
+  });
+  $("pago-monto").addEventListener("input", mostrarQueda);
+  $("pago-todo").addEventListener("click", () => {
+    $("pago-monto").value = String(debeClienta(clienta(pagoDe)));
+    mostrarQueda();
+    $("pago-monto").focus();
+  });
+  $("form-pago").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const c = clienta(pagoDe);
+    const d = debeClienta(c);
+    const m = leerMonto();
+    const mal = (msg) => { $("pago-error").textContent = msg; $("pago-monto").focus(); };
+    if (!m) return mal("Escribí cuánto entrega.");
+    if (m > d) return mal("Es más de lo que debe: la deuda es de " + T.pesos.format(d) + ".");
+    const medio = $("form-pago").elements["pago-medio"].value || "efectivo";
+    accion(() => B.rpc("pagar_deuda", { p_clienta: c.id, p_monto: m, p_medio: medio }), (queda) => {
+      dlgPago.close();
+      return queda > 0
+        ? "Pago de " + T.pesos.format(m) + " anotado. " + c.nombre + " queda debiendo " + T.pesos.format(queda) + "."
+        : "Pago de " + T.pesos.format(m) + " anotado. " + c.nombre + " completó la deuda.";
+    }, (msg) => { $("pago-error").textContent = msg; });
+  });
 
   // ── Créditos de las fotos ──
   $("lista-creditos").innerHTML = (window.CREDITOS_FOTOS || []).map(([codigo, titulo, autor, licencia, fuente]) =>

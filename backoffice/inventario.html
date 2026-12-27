@@ -127,6 +127,40 @@
   </form>
 </dialog>
 
+<!-- Pago/Entrega (27/12/2026): lo que paga después una clienta que quedó debiendo (función pagar_deuda, supabase/012) -->
+<dialog class="hoja" id="dlg-pago" aria-labelledby="dlg-pago-titulo">
+  <form id="form-pago" novalidate>
+    <div class="hoja__cabeza">
+      <h2 id="dlg-pago-titulo">Pago/Entrega</h2>
+      <button type="button" class="cerrar" data-cerrar aria-label="Cerrar">&times;</button>
+    </div>
+    <div class="hoja__cuerpo">
+      <p id="pago-clienta"></p>
+      <div class="campo" id="pago-varios" hidden>
+        <p class="campo__titulo">Debe de estos alquileres</p>
+        <ul class="inv-alquileres" id="pago-alquileres" role="list"></ul>
+        <p class="ayuda ayuda--chica">Lo que entrega se descuenta primero del más viejo.</p>
+      </div>
+      <div class="campo">
+        <label for="pago-monto">Cuánto entrega <span class="opcional">(todo o una parte)</span></label>
+        <input id="pago-monto" type="text" inputmode="numeric" autocomplete="off" placeholder="500">
+        <p class="ayuda ayuda--chica" id="pago-queda" aria-live="polite"></p>
+        <button type="button" class="boton boton--texto boton--chico" id="pago-todo">Paga todo</button>
+      </div>
+      <fieldset class="grupo">
+        <legend>Cómo paga</legend>
+        <label class="regalo__check"><input type="radio" name="pago-medio" value="efectivo" checked> Efectivo</label>
+        <label class="regalo__check"><input type="radio" name="pago-medio" value="transferencia"> Transferencia</label>
+        <label class="regalo__check"><input type="radio" name="pago-medio" value="tarjeta"> Tarjeta</label>
+      </fieldset>
+      <p class="hoja__error" id="pago-error" role="alert"></p>
+    </div>
+    <div class="hoja__pie">
+      <button type="submit" class="boton boton--oscuro boton--ancho">Anotar el pago</button>
+    </div>
+  </form>
+</dialog>
+
 <div class="flotante" id="flotante" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js"></script>
