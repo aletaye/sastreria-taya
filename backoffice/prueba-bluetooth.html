@@ -50,18 +50,7 @@
   <p class="pb__estado" id="soporte"></p>
 
   <section class="bloque">
-    <h2>1. Buscar la impresora</h2>
-    <p class="ayuda ayuda--chica">Se abre la lista de Chrome con todo lo que encuentra por Bluetooth (BLE). Elegí la impresora: suele llamarse "X4", "Marklife…" o un código. Si no aparece, probá acercarla y tocá de nuevo.</p>
-    <div class="pb__fila">
-      <button type="button" class="boton boton--oscuro" id="buscar">Buscar impresora</button>
-      <button type="button" class="boton boton--borde" id="desconectar" disabled>Desconectar</button>
-    </div>
-    <p class="pb__estado" id="estado">Sin conectar.</p>
-    <div id="servicios" class="pb" style="padding:0;gap:10px"></div>
-  </section>
-
-  <section class="bloque">
-    <h2>1 bis. Bluetooth clásico (puerto serie) — como la app</h2>
+    <h2>1. Conectar la impresora (puerto serie)</h2>
     <p class="ayuda ayuda--chica"><b>La grabación del 27/12 mostró que la app Marklife no usa Bluetooth LE: usa Bluetooth clásico, como un puerto serie.</b> Chrome lo permite con otra función (Web Serial), solo en versiones nuevas. Antes: emparejá la impresora en <b>Ajustes → Bluetooth</b> del celular (si pide clave, probá 0000 o 1234) y cerrá la app Marklife. Después tocá el botón y elegí la impresora de la lista.</p>
     <p class="pb__estado" id="soporte-serie"></p>
     <div class="pb__fila">
@@ -71,16 +60,28 @@
     <p class="pb__estado" id="estado-serie">Sin conectar.</p>
   </section>
 
+  <details class="bloque">
+    <summary><h2 style="display:inline">1 bis. Bluetooth LE (con la X4 no se usa)</h2></summary>
+    <p class="ayuda ayuda--chica"><b>Con la Marklife X4 no sirve:</b> la conexión se cuelga y deja ocupado el Bluetooth de la impresora (el puerto serie falla mientras tanto). Queda solo por si se prueba otra impresora.</p>
+    <p class="ayuda ayuda--chica">Se abre la lista de Chrome con todo lo que encuentra por Bluetooth (BLE). Elegí la impresora: suele llamarse "X4", "Marklife…" o un código. Si no aparece, probá acercarla y tocá de nuevo.</p>
+    <div class="pb__fila">
+      <button type="button" class="boton boton--oscuro" id="buscar">Buscar impresora</button>
+      <button type="button" class="boton boton--borde" id="desconectar" disabled>Desconectar</button>
+    </div>
+    <p class="pb__estado" id="estado">Sin conectar.</p>
+    <div id="servicios" class="pb" style="padding:0;gap:10px"></div>
+  </details>
+
   <section class="bloque">
     <h2>2. Cómo se manda</h2>
     <div><label for="via">Mandar por</label>
-      <select id="via"><option value="ble">Bluetooth LE (sección 1, el canal elegido)</option><option value="serie">Puerto serie (sección 1 bis)</option></select></div>
+      <select id="via"><option value="serie" selected>Puerto serie (sección 1)</option><option value="ble">Bluetooth LE (sección 1 bis, el canal elegido)</option></select></div>
     <p class="ayuda ayuda--chica">La X4 tiene <b>4 canales</b> para escribir: <b>0x2af1</b> (servicio 0x18f0), <b>bef8d6c9…</b> (e7810a71…), <b>…8841…</b> (49535343…) y <b>0xff02</b> (0xff00). Probá cada prueba en cada canal. Solo en <b>0xff02</b> la impresora da <b>créditos</b> por 0xff03 (cada trozo gasta uno y cada "01 01" devuelve uno; si se acaban, la página espera hasta 8 s y corta). En los otros canales se manda sin créditos: si se traba, subí la pausa a 20–50 ms.</p>
     <div class="pb__fila">
       <div><label for="trozo">Trozo (bytes)</label><input id="trozo" type="number" value="180" min="10" max="512"></div>
       <div><label for="pausa">Pausa (ms)</label><input id="pausa" type="number" value="0" min="0" max="1000"></div>
       <div><label for="ancho">Etiqueta: ancho (mm)</label><input id="ancho" type="number" value="100" min="20" max="110"></div>
-      <div><label for="alto">Alto (mm)</label><input id="alto" type="number" value="50" min="10" max="300"></div>
+      <div><label for="alto">Alto (mm)</label><input id="alto" type="number" value="150" min="10" max="300"></div>
     </div>
     <div class="pb__fila" role="group" aria-label="Tamaño de trozo">
       <button type="button" class="boton boton--borde" data-trozo="20">Trozo 20</button>
@@ -125,7 +126,7 @@
   </section>
 
   <section class="bloque">
-    <h2>3 ter. Consultar estado (por puerto serie)</h2>
+    <h2>3 ter. Consultar estado</h2>
     <p class="ayuda ayuda--chica">Manda una tras otra las consultas de estado que conocemos y anota qué contesta la impresora a cada una. Elegí primero la situación en la que está, así queda escrita en el registro. Tocalo en estas situaciones: <b>todo normal</b>, <b>sin rollo de etiquetas</b>, <b>con la tapa abierta</b> y, si llega el caso, <b>con el rollo por terminarse</b>. Comparando las respuestas sabemos qué significa cada una.</p>
     <div class="pb__fila">
       <div><label for="situacion">Situación de la impresora</label>
@@ -595,7 +596,7 @@
   ];
   const binario = (b) => b.toString(2).padStart(8, "0").replace(/(....)/, "$1 ");
   $("consultar-estado").addEventListener("click", async () => {
-    if (!escritor || enviando) return log(escritor ? "Esperá a que termine el envío anterior." : "Conectá primero por puerto serie (sección 1 bis).");
+    if (!escritor || enviando) return log(escritor ? "Esperá a que termine el envío anterior." : "Conectá primero por puerto serie (sección 1).");
     enviando = true; $("consultar-estado").disabled = true;
     const situacion = $("situacion").value;
     log("══ CONSULTAR ESTADO · situación: " + situacion);
@@ -695,7 +696,7 @@
   }
   // Por puerto serie el Bluetooth clásico ya controla el flujo (RFCOMM): no hay créditos que contar.
   async function enviarSerie(b) {
-    if (!escritor) { habilitar(listo()); return log("El puerto serie no está conectado (sección 1 bis)."); }
+    if (!escritor) { habilitar(listo()); return log("El puerto serie no está conectado (sección 1)."); }
     let datos;
     try { datos = ARMAR[b.dataset.enviar](); } catch (err) { return log(err.message); }
     const trozo = Math.max(10, +$("trozo").value || 180), pausa = Math.max(0, +$("pausa").value || 0);

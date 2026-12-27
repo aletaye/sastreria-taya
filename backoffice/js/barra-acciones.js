@@ -43,7 +43,7 @@
     ['[data-accion="todavia"]', "reloj"], ['[data-accion="original"]', "deshacer"], ['[data-accion="deshacer"]', "deshacer"],
     ["[data-deshacer-retiro], [data-deshacer-devolucion], [data-deshacer-tintoreria]", "deshacer"],
     ['[data-marca="vino"]', "check"], ['[data-marca="no_vino"]', "cruz"], ["[data-alquilar]", "percha"],
-    ["[data-agregar]", "mas"], ["[data-ajuste]", "tijera"], ["[data-etiqueta], #etiqueta-imprimir", "impresora"],
+    ["[data-agregar]", "mas"], ["[data-ajuste]", "tijera"], ["[data-etiqueta], #etiqueta-imprimir, #etiqueta-bluetooth", "impresora"],
     ['[data-entregar="cobrar"], [data-pago-deuda]', "plata"], ['[data-entregar="sin"]', "bolsa"], ["[data-adelantar]", "flecha"],
     ["[data-volver-fecha]", "calendario"], ['[data-recibir="tintoreria"]', "gota"], ['[data-recibir="disponible"]', "percha"],
     ["[data-volvio]", "check"], ["[data-anotar], #alta-abrir, #al-agregar, #al-nueva-agregar", "mas"],

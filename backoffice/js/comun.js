@@ -324,6 +324,7 @@
     <p class="hoja__error" id="etiqueta-falta"></p>
   </div>
   <div class="hoja__pie">
+    <div id="etiqueta-bt" class="etiqueta-bt" hidden></div>
     <button type="button" class="boton boton--oscuro boton--ancho" id="etiqueta-imprimir">Imprimir etiqueta</button>
   </div>
 </dialog>
@@ -389,15 +390,26 @@
     $("etiqueta-vista").innerHTML = etiquetaHtml(e);
     $("etiqueta-falta").textContent = e.retiro ? "" : "Todavía no está el día de retiro: completalo antes de imprimir.";
     $("dlg-etiqueta").showModal();
+    // Impresora Bluetooth (js/impresora.js, 27/12/2026): dibuja la misma etiqueta para mandarla directo.
+    if (window.TayaImpresora) window.TayaImpresora.abrir(etiquetaTexto(e));
+  }
+  // Lo que dice la etiqueta, en texto (para dibujarla en la impresora Bluetooth; mismo contenido que etiquetaHtml).
+  const etiquetaTexto = (e) => ({
+    nombre: nombreCompleto(e.clienta), usa: e.usa || "", retira: diaEtiqueta(e.retiro).toUpperCase(), evento: e.evento || "",
+    numero: e.numero || 1, total: e.total || 1, ajustes: (e.arreglos || "").trim(), codigo: T.verCodigo(e.prenda.codigo),
+    prenda: nombreEnAlquiler(e.prenda, e),
+  });
+  // Marca en verde el botón "Etiqueta" de la que está abierta (al imprimir por el navegador o por Bluetooth).
+  function marcarEtiquetaImpresa() {
+    if (!etiquetaAbierta) return;
+    impresas[etiquetaAbierta.clave] = etiquetaAbierta.firma;
+    try { localStorage.setItem(CLAVE_IMPRESAS, JSON.stringify(impresas)); } catch (err) { /* sin almacenamiento: no queda marcada */ }
+    document.querySelectorAll(`[data-etiqueta="${etiquetaAbierta.clave}"]`).forEach((b) => b.setAttribute("aria-pressed", "true"));
   }
   $("etiqueta-imprimir").addEventListener("click", () => {
     // Se imprime solo la etiqueta: se copia a una zona aparte y el resto de la página se oculta al imprimir.
     $("zona-impresion").innerHTML = $("etiqueta-vista").innerHTML;
-    if (etiquetaAbierta) {
-      impresas[etiquetaAbierta.clave] = etiquetaAbierta.firma;
-      try { localStorage.setItem(CLAVE_IMPRESAS, JSON.stringify(impresas)); } catch (err) { /* sin almacenamiento: no queda marcada */ }
-      document.querySelectorAll(`[data-etiqueta="${etiquetaAbierta.clave}"]`).forEach((b) => b.setAttribute("aria-pressed", "true"));
-    }
+    marcarEtiquetaImpresa();
     document.documentElement.classList.add("imprimiendo");
     window.print();
   });
@@ -692,5 +704,6 @@
     tintoreriaAtrasada, textoTintoreria, apartadaPara, fueraDelLocal, NOMBRE_ESTADO, avisar, avisarError, fotoHtml, botonesFoto, fotoDe, revisarFoto, limpiarFoto, fotoDePrendaEn, verCumple, avisoCumple, llenarCumple, leerCumple,
     debeAlquiler, debeClienta, verDebe, avisoDebe, nombreEnAlquiler, LUGARES_POR_TURNO, pruebasDelDia, turnosDelDia, abrirAnotar,
     prendaPorCodigoAnterior, problemaCodigoAnterior, anterioresHtml, avisoReemplazadaHtml, botonCambiarGrifa, mostrarEtiqueta, etiquetaImpresa,
+    marcarEtiquetaImpresa,
   };
 })();

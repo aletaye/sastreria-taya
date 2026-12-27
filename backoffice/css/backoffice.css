@@ -390,6 +390,19 @@ html.ocupado, html.ocupado * { cursor: progress; }
 .etq__prenda { padding-top: 1mm; border-top: 0.3mm solid #000; font-size: 8pt; overflow-wrap: anywhere; }
 .etq__codigo { display: block; font-size: 14pt; font-weight: 700; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
 .zona-impresion { display: none; }
+/* Impresora Bluetooth (js/impresora.js, 27/12/2026): la vista previa es la imagen exacta que sale en la X4 */
+.etiqueta-vista--bt { display: none; }
+.etiqueta-lienzo { display: block; width: min(100%, 280px); height: auto; margin: 0 auto; background: #fff; box-shadow: 0 1px 4px rgb(17 38 47 / .25); }
+.etiqueta-bt { display: grid; gap: 8px; margin-bottom: 8px; }
+.impresora-estado { margin: 0; font-size: 15px; font-weight: 600; }
+.impresora-estado--bien { color: var(--esmeralda); }
+.impresora-estado--mal { color: var(--bordo); }
+.impresora-ajustes summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--tinta-suave); font-size: 15px; }
+.impresora-ajustes__campos { display: flex; gap: 12px; }
+.impresora-ajustes__campos label { flex: 1; display: grid; gap: 4px; font-size: 15px; }
+.impresora-ajustes__campos input { min-height: 44px; padding: 8px 10px; border: 1px solid var(--linea); border-radius: 8px; font: inherit; background: var(--blanco); }
+.impresora-ajustes__check { display: flex; gap: 8px; align-items: center; min-height: 44px; font-size: 15px; }
+.impresora-ajustes__check input { width: 20px; height: 20px; }
 
 /* ── Inventario ── */
 .inv { display: grid; gap: 16px; padding-block: 12px calc(32px + env(safe-area-inset-bottom, 0px)); }
