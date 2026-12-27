@@ -125,6 +125,24 @@
   </section>
 
   <section class="bloque">
+    <h2>3 ter. Consultar estado (por puerto serie)</h2>
+    <p class="ayuda ayuda--chica">Manda una tras otra las consultas de estado que conocemos y anota qué contesta la impresora a cada una. Elegí primero la situación en la que está, así queda escrita en el registro. Tocalo en estas situaciones: <b>todo normal</b>, <b>sin rollo de etiquetas</b>, <b>con la tapa abierta</b> y, si llega el caso, <b>con el rollo por terminarse</b>. Comparando las respuestas sabemos qué significa cada una.</p>
+    <div class="pb__fila">
+      <div><label for="situacion">Situación de la impresora</label>
+        <select id="situacion">
+          <option>Todo normal (con etiquetas y la tapa cerrada)</option>
+          <option>Sin rollo de etiquetas</option>
+          <option>Tapa abierta</option>
+          <option>Rollo por terminarse</option>
+          <option>Recién imprimió</option>
+          <option>Otra (anotala aparte)</option>
+        </select></div>
+    </div>
+    <div class="pb__fila"><button type="button" class="boton boton--oscuro" id="consultar-estado" disabled>Consultar estado</button></div>
+    <p class="pb__estado" id="estado-resumen"></p>
+  </section>
+
+  <section class="bloque">
     <h2>3 bis. Etiqueta real (datos de ejemplo)</h2>
     <p class="ayuda ayuda--chica">El mismo diseño de la etiqueta del back-office, dibujado como imagen en blanco y negro del tamaño de la etiqueta (8 puntos por mm) y mandado en TSPL. La medida sale de la sección 2 (ancho y alto). La vista previa es exactamente lo que se manda, punto por punto. Cambiá los datos para ver cómo se acomoda (nombres largos, muchos ajustes).</p>
     <div class="pb__fila">
@@ -217,6 +235,7 @@
   // 27/12/2026: la grabación btsnoop mostró que la app Marklife habla con la X4 por RFCOMM (servicio 0x1101), no por BLE.
   const SPP = "00001101-0000-1000-8000-00805f9b34fb";
   let puerto = null, escritor = null, lector = null;
+  let recoge = null; // mientras se consulta el estado, junta lo que contesta la impresora
   function estadoSerie(texto, mal) { $("estado-serie").textContent = texto; $("estado-serie").classList.toggle("pb__estado--mal", !!mal); }
   if (!("serial" in navigator)) {
     $("soporte-serie").textContent = "Este Chrome no tiene puerto serie (Web Serial). En Android llegó en versiones de 2026: actualizá Chrome desde Play Store y volvé a abrir la página.";
@@ -248,6 +267,7 @@
         for (;;) {
           const { value, done } = await lector.read();
           if (done) break;
+          if (recoge && value?.length) recoge.push(...value);
           if (value?.length) log("← serie: " + hex(value) + "  |" + ascii(value) + "|" + (value.length === 1 && value[0] === 0xaa ? "  (la app recibió este «aa» al terminar de imprimir)" : ""));
         }
       } catch (e) { log("Lectura serie: " + e.message); break; }
@@ -351,7 +371,7 @@
   $("servicios").addEventListener("change", (e) => {
     if (e.target.name === "car") { elegida = caracteristicas[+e.target.value]; log("Elegida para escribir: " + elegida.uuid); }
   });
-  function habilitar(si) { si = si || listo(); document.querySelectorAll("[data-enviar]").forEach((b) => (b.disabled = !si)); if (!si) $("desconectar").disabled = !dispositivo?.gatt.connected; }
+  function habilitar(si) { si = si || listo(); $("consultar-estado").disabled = !escritor; document.querySelectorAll("[data-enviar]").forEach((b) => (b.disabled = !si)); if (!si) $("desconectar").disabled = !dispositivo?.gatt.connected; }
   $("via").addEventListener("change", () => { log("Mandar por: " + (porSerie() ? "puerto serie" : "Bluetooth LE")); habilitar(listo()); });
 
   // ── Créditos (control de flujo de la X4) ──
@@ -558,6 +578,49 @@
     const an = +$("ancho").value || 100, al = +$("alto").value || 50, gap = Math.max(0, +$("e-gap").value || 0);
     return unir(`SIZE ${an} mm,${al} mm\r\nGAP ${gap} mm,0 mm\r\nDIRECTION ${$("e-vuelta").checked ? 0 : 1}\r\nCLS\r\nBITMAP 0,0,${porFila},${H},0,`, bits, "\r\nPRINT 1\r\n");
   }
+
+  // ── Consultar estado (27/12/2026, Ale: ¿podemos avisar «sin etiquetas», «tapa abierta»…?) ──
+  // En la prueba 5, DLE EOT 1 contestó 0x12 = "en línea, sin errores" según el estándar ESC/POS: se prueban las
+  // demás consultas de esa familia y la de TSPL. Las lecturas de cada bit son las del estándar; la X4 puede no seguirlo:
+  // por eso se anota el byte crudo y se compara entre situaciones.
+  const bit = (b, m) => (b & m) === m;
+  const CONSULTAS = [
+    { nombre: "DLE EOT 1 · estado general", bytes: [0x10, 0x04, 0x01], leer: (b) => [bit(b, 0x08) ? "fuera de línea" : "en línea", bit(b, 0x20) ? "esperando volver a línea" : "", bit(b, 0x40) ? "botón de avance apretado" : ""] },
+    { nombre: "DLE EOT 2 · por qué está fuera de línea", bytes: [0x10, 0x04, 0x02], leer: (b) => [bit(b, 0x04) ? "TAPA ABIERTA" : "tapa cerrada", bit(b, 0x08) ? "avanzando con el botón" : "", bit(b, 0x20) ? "PARÓ POR FALTA DE PAPEL" : "", bit(b, 0x40) ? "ERROR" : ""] },
+    { nombre: "DLE EOT 3 · errores", bytes: [0x10, 0x04, 0x03], leer: (b) => [bit(b, 0x04) ? "error mecánico" : "", bit(b, 0x08) ? "error del cortador" : "", bit(b, 0x20) ? "ERROR QUE NO SE ARREGLA SOLO" : "", bit(b, 0x40) ? "error que se arregla solo (¿recalentado?)" : "", (b & 0x6c) ? "" : "sin errores"] },
+    { nombre: "DLE EOT 4 · sensor de papel", bytes: [0x10, 0x04, 0x04], leer: (b) => [(b & 0x0c) ? "ROLLO POR TERMINARSE" : "", (b & 0x60) ? "SIN PAPEL" : "", (b & 0x6c) ? "" : "hay papel"] },
+    { nombre: "GS r 1 · sensor de papel (otra forma)", bytes: [0x1d, 0x72, 0x01], leer: (b) => [(b & 0x03) ? "ROLLO POR TERMINARSE" : "", (b & 0x0c) ? "SIN PAPEL" : "", (b & 0x0f) ? "" : "hay papel"] },
+    { nombre: "TSPL ESC ! ? · estado TSPL", bytes: [0x1b, 0x21, 0x3f], leer: (b) => b === 0 ? ["normal"] : [bit(b, 0x01) ? "CABEZAL/TAPA ABIERTA" : "", bit(b, 0x02) ? "PAPEL TRABADO" : "", bit(b, 0x04) ? "SIN PAPEL" : "", bit(b, 0x08) ? "sin cinta" : "", bit(b, 0x10) ? "en pausa" : "", bit(b, 0x20) ? "imprimiendo" : "", bit(b, 0x80) ? "otro error" : ""] },
+    { nombre: "Marklife · versión (como la app)", bytes: [0x1f, 0x1b, 0x1a, 0x1d, 0x03], leer: null },
+  ];
+  const binario = (b) => b.toString(2).padStart(8, "0").replace(/(....)/, "$1 ");
+  $("consultar-estado").addEventListener("click", async () => {
+    if (!escritor || enviando) return log(escritor ? "Esperá a que termine el envío anterior." : "Conectá primero por puerto serie (sección 1 bis).");
+    enviando = true; $("consultar-estado").disabled = true;
+    const situacion = $("situacion").value;
+    log("══ CONSULTAR ESTADO · situación: " + situacion);
+    const resumen = [];
+    try {
+      for (const q of CONSULTAS) {
+        recoge = [];
+        await escritor.write(Uint8Array.from(q.bytes));
+        const t0 = Date.now();
+        while (Date.now() - t0 < 1000 && !(recoge.length && Date.now() - t0 > 250)) await espera(50);
+        const r = recoge; recoge = null;
+        if (!r.length) { log("  " + q.nombre + " (" + hex(q.bytes) + ") → sin respuesta en 1 s"); continue; }
+        let lectura = "";
+        if (q.leer && r.length === 1) lectura = q.leer(r[0]).filter(Boolean).join(", ");
+        else if (!q.leer) lectura = "«" + ascii(r).replace(/^\.+/, "") + "»";
+        else lectura = r.length + " bytes (se esperaba 1)";
+        log("  " + q.nombre + " (" + hex(q.bytes) + ") → " + hex(r) + (r.length === 1 ? "  [bits " + binario(r[0]) + "]" : "") + (lectura ? "  = " + lectura : ""));
+        if (q.leer && r.length === 1) resumen.push(q.nombre.split(" · ")[0] + ": " + hex(r));
+        await espera(150);
+      }
+      log("══ fin de la consulta (" + situacion + ")");
+      $("estado-resumen").textContent = "Última consulta (" + situacion + "): " + (resumen.join(" · ") || "no contestó nada");
+    } catch (err) { recoge = null; log("  Error al consultar: " + err.name + " · " + err.message); }
+    enviando = false; $("consultar-estado").disabled = !escritor;
+  });
 
   // Lo que mandó la app Marklife en la grabación del 27/12/2026 (consulta de versión 1F 1B 1A 1D 03 + trabajo de impresión).
   const APP = Uint8Array.from(atob("HxsaHQMfgAEgEiMKHyhzAgALjR1XIAMbYQEaDP8fKEpBBCADsAAAAQAAAAMgAAAEsAAAAAMDAAAATP8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C6RgVr/8C/wIdUJWQzkYBz7U0PpL/AkbvTFA/gCPal+WFfscWr4dDT0r+WaPYC+9O2FSJWUaUYv8AFTDKzh7u83Hw5MD/Am3eWcrmCQFGFAVLbgw6DLPg3U3LTHx8Uf7CN5RCZAgVvhGw/TRk/wJmaUIXM3iKpMQrhevq+B3jxID/Arnyt70d697dUr/JkVv0973FqUCekJWQ/wK1415Qnk59r/m7vvapJugDzd+A/wLIoUYmObJb1jpnKRB7Bq/7ReRiaapQ/wK/MhBczuuzEnQl6oEWTCSofQOgyBCvVOhXvymgkeF3gP8CIt5YDGofn6CZXJb7XCmae6qMO2OTL4KoTeZG0IlA/wINQHn9fxYToP8Cws7NhbZFj/8CABEjeBD/Aht4/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/BBoMAA=="), (c) => c.charCodeAt(0));
