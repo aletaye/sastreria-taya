@@ -101,7 +101,9 @@ CLS
 BITMAP 0,0,100,1200,0,<los puntos: 1 bit por punto, bit en 1 = blanco>
 PRINT 1
 ```
-Son unos 120 KB por etiqueta de 100 × 150; tarda unos 3,5 segundos en llegar. Después se marca la etiqueta como impresa (en verde) con `marcarEtiquetaImpresa` de `comun.js`. La impresora no avisa cuándo terminó de imprimir en TSPL.
+Son unos 120 KB por etiqueta de 100 × 150, mandados en trozos de 180 bytes; tardan unos 3,5 segundos en llegar.
+
+**Confirmación de llegada (corregido el 28/12/2026):** que `write()` termine solo quiere decir que Chrome tomó los datos, no que llegaron a la impresora. La primera versión cerraba la conexión enseguida y el envío se cortaba: decía "Etiqueta mandada a la impresora" y no imprimía nada (lo vio Ale probando desde Retiros; la página de pruebas sí imprimía porque deja la conexión abierta). Ahora, después de la etiqueta se manda una consulta de estado (DLE EOT 1) y se espera la respuesta, hasta 30 s. Como la impresora contesta en orden, si responde es porque ya recibió la etiqueta entera. Recién entonces se marca como impresa (en verde, con `marcarEtiquetaImpresa` de `comun.js`), aparece el aviso y se suelta la conexión. Si no contesta: "La impresora no confirmó que recibió la etiqueta". La impresora no avisa cuándo terminó de imprimir en TSPL.
 
 ### Lo que se guarda en el navegador
 - `taya-impresora`: medida y "dar vuelta" (`{"ancho":100,"alto":150,"vuelta":false}`).
@@ -121,6 +123,7 @@ Todas con `backoffice/prueba-bluetooth.html` (página de pruebas, sin enlace en 
 | 6 (`72a4d81`) | Etiqueta real con datos de ejemplo, 100 × 50 | Impresa nítida, 3 veces igual. Con un rollo de 100 × 150 la impresora avanzó sola hasta la separación real (sensor) |
 | 7 (`737f38b`) | Etiqueta de 100 × 150 y consultas de estado | Etiqueta bien. Estado: respuestas distintas para normal, tapa abierta y sin rollo (tabla de arriba) |
 | Back-office (`9396937`) | Botón "Imprimir por Bluetooth" | Probado con una impresora simulada; **falta probarlo con la impresora real** |
+| Back-office, primera prueba real (28/12) | Imprimir desde Retiros | Decía "Etiqueta mandada" pero no imprimía: se cerraba la conexión antes de que llegaran los datos. **Corregido** (confirmación de llegada, ver arriba) |
 
 ### Lo que se descartó y por qué
 - **Web Bluetooth (BLE):** con la X4 la conexión se cuelga y deja ocupada la impresora (mientras tanto el puerto serie falla con "Failed to open serial port"). En la página de pruebas quedó plegada, por si se prueba otra impresora.

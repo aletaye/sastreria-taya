@@ -117,12 +117,12 @@
     if (e.target === puerto) { puerto = null; escritor = null; estado("La impresora se desconectó. Revisá que esté prendida y cerca.", "mal"); }
   });
 
-  // Pregunta un byte de estado; null si no contesta en 1,5 s.
-  async function preguntar(bytes) {
+  // Pregunta un byte de estado; null si no contesta a tiempo (1,5 s salvo que se pida otro plazo).
+  async function preguntar(bytes, plazo = 1500) {
     recibido = [];
     await escritor.write(Uint8Array.from(bytes));
     const t0 = Date.now();
-    while (!recibido.length && Date.now() - t0 < 1500) await espera(40);
+    while (!recibido.length && Date.now() - t0 < plazo) await espera(40);
     return recibido.length ? recibido[recibido.length - 1] : null;
   }
   // { ok, texto }: lo que se le dice a quien imprime.
@@ -178,7 +178,15 @@
       if (!r.ok) { D.avisarError(r.texto); return; }
       estado("Imprimiendo…");
       const datos = tspl(dibujar(actual));
-      for (let i = 0; i < datos.length; i += 4096) await escritor.write(datos.slice(i, i + 4096));
+      // Trozos de 180 bytes, como la página de pruebas (probado en la X4).
+      for (let i = 0; i < datos.length; i += 180) await escritor.write(datos.slice(i, i + 180));
+      // 28/12/2026 (Ale: decía "mandada" pero no imprimía): que write() termine solo quiere decir que Chrome tomó
+      // los datos, no que llegaron (120 KB tardan unos 3,5 s por Bluetooth). Al cerrar enseguida se cortaba el envío.
+      // La impresora contesta en orden: si responde una consulta de estado mandada después de la etiqueta, ya la
+      // recibió entera. Recién ahí se da por mandada y se suelta la conexión.
+      const fin = await preguntar([0x10, 0x04, 0x01], 30000);
+      if (fin === null) { estado("La impresora no confirmó que recibió la etiqueta.", "mal"); D.avisarError("La impresora no confirmó que recibió la etiqueta. Fijate si salió; si no, apagala y prendela, y probá de nuevo."); return; }
+      await espera(300);
       D.marcarEtiquetaImpresa();
       estado("Listo: etiqueta mandada a la impresora.", "bien");
       D.avisar("Etiqueta mandada a la impresora.");
