@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prueba Bluetooth · Sastrería Taya</title>
+<meta name="theme-color" content="#faf6ef">
+<!-- Back-office: nunca debe aparecer en buscadores. -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../img/marca/logo-taya.png">
+<!-- PRUEBA DE FACTIBILIDAD (27/12/2026), sin enlace desde el menú: ¿la Marklife X4 imprime directo desde Chrome en
+     Android con Web Bluetooth? Pide la impresora, muestra sus servicios y características, y manda una etiqueta de
+     prueba en TSPL o ESC/POS, en trozos, con un registro de todo. No usa Supabase ni datos de clientas.
+     Si la impresora no aparece en la lista, probablemente usa Bluetooth clásico y Web Bluetooth no sirve. -->
+<link rel="stylesheet" href="css/backoffice.css">
+<style>
+  .pb { display: grid; gap: 16px; padding-block: 16px 40px; max-width: 720px; }
+  .pb h1 { font-family: "DM Serif Display", serif; font-weight: 400; font-size: 28px; margin: 0; }
+  .pb h2 { font-size: 18px; margin: 0; }
+  .pb label { font-weight: 500; }
+  .pb input[type="number"], .pb textarea { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--linea); border-radius: 8px; font: inherit; background: var(--blanco); }
+  .pb textarea { min-height: 88px; font-family: ui-monospace, monospace; font-size: 14px; }
+  .pb__fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+  .pb__fila > div { flex: 1 1 120px; display: grid; gap: 4px; }
+  .pb__estado { margin: 0; font-weight: 600; }
+  .pb__estado--mal { color: var(--bordo); }
+  .pb__servicio { border: 1px solid var(--linea); border-radius: 8px; padding: 10px 12px; background: var(--blanco); }
+  .pb__servicio p { margin: 0 0 6px; font-family: ui-monospace, monospace; font-size: 13px; word-break: break-all; }
+  .pb__car { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; border-top: 1px dashed var(--linea); font-size: 14px; }
+  .pb__car input { margin-top: 4px; width: 20px; height: 20px; flex-shrink: 0; }
+  .pb__car code { word-break: break-all; }
+  .pb__prop { display: inline-block; margin: 2px 4px 0 0; padding: 1px 6px; border-radius: 4px; background: var(--crema); font-size: 12px; }
+  .pb__prop--si { background: var(--menta); font-weight: 600; }
+  .pb__registro { margin: 0; min-height: 160px; max-height: 50vh; overflow: auto; padding: 10px; border-radius: 8px;
+    background: var(--tinta); color: var(--crema-claro); font: 12px/1.5 ui-monospace, monospace; white-space: pre-wrap; word-break: break-all; }
+</style>
+</head>
+<body>
+<main class="caja pb">
+  <p class="volver"><a href="hoy.html">← Volver a Hoy</a></p>
+  <h1>Prueba de impresora Bluetooth</h1>
+  <p class="ayuda">Para la Marklife X4 (o cualquier impresora térmica). Abrí esta página en <strong>Chrome para Android</strong>, con el Bluetooth y la ubicación del celular prendidos y la impresora encendida. Si la impresora está conectada a la app Marklife, cerrá la app antes: solo una puede usarla a la vez.</p>
+  <p class="pb__estado" id="soporte"></p>
+
+  <section class="bloque">
+    <h2>1. Buscar la impresora</h2>
+    <p class="ayuda ayuda--chica">Se abre la lista de Chrome con todo lo que encuentra por Bluetooth (BLE). Elegí la impresora: suele llamarse "X4", "Marklife…" o un código. Si no aparece, probá acercarla y tocá de nuevo.</p>
+    <div class="pb__fila">
+      <button type="button" class="boton boton--oscuro" id="buscar">Buscar impresora</button>
+      <button type="button" class="boton boton--borde" id="desconectar" disabled>Desconectar</button>
+    </div>
+    <p class="pb__estado" id="estado">Sin conectar.</p>
+    <div id="servicios" class="pb" style="padding:0;gap:10px"></div>
+  </section>
+
+  <section class="bloque">
+    <h2>2. Mandar una etiqueta de prueba</h2>
+    <p class="ayuda ayuda--chica">Elegí arriba una característica que diga <b>write</b> o <b>writeWithoutResponse</b>. Si hay varias, probá de a una. Primero TSPL (lo habitual en impresoras de 4"); si no imprime, ESC/POS.</p>
+    <div class="pb__fila">
+      <div><label for="ancho">Ancho (mm)</label><input id="ancho" type="number" value="100" min="20" max="110"></div>
+      <div><label for="alto">Alto (mm)</label><input id="alto" type="number" value="50" min="10" max="300"></div>
+      <div><label for="trozo">Trozo (bytes)</label><input id="trozo" type="number" value="100" min="10" max="512"></div>
+      <div><label for="pausa">Pausa (ms)</label><input id="pausa" type="number" value="30" min="0" max="1000"></div>
+    </div>
+    <p class="ayuda ayuda--chica">Si da error al escribir, bajá el trozo a 20 (el mínimo que acepta cualquier Bluetooth) y subí la pausa a 50.</p>
+    <div class="pb__fila">
+      <button type="button" class="boton boton--oscuro" data-enviar="tspl" disabled>a) Mandar TSPL</button>
+      <button type="button" class="boton boton--oscuro" data-enviar="escpos" disabled>b) Mandar ESC/POS</button>
+    </div>
+    <label for="hex">Bytes a mano (hexadecimal, opcional)</label>
+    <textarea id="hex" placeholder="1B 40 48 6F 6C 61 0A"></textarea>
+    <div class="pb__fila"><button type="button" class="boton boton--borde" data-enviar="hex" disabled>Mandar estos bytes</button></div>
+  </section>
+
+  <section class="bloque">
+    <div class="pb__fila" style="justify-content:space-between;align-items:center">
+      <h2>Registro</h2>
+      <button type="button" class="boton boton--texto" id="copiar">Copiar registro</button>
+    </div>
+    <pre class="pb__registro" id="registro" aria-live="polite"></pre>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  // Servicios que suelen usar las impresoras térmicas chinas. Web Bluetooth solo deja ver los que se nombran acá.
+  const SERVICIOS = [
+    0xff00, 0xfee7, 0x18f0, 0xae30, 0xffe0, 0xfff0, 0xae00, 0xff10,
+    "e7810a71-73ae-499d-8c15-faa9aef0c3f2",
+    "49535343-fe7d-4ae5-8fa9-9fafd205e455",
+    "0000180a-0000-1000-8000-00805f9b34fb", // información del dispositivo (fabricante, modelo)
+  ];
+  const NOMBRE_SERVICIO = { "0000180a-0000-1000-8000-00805f9b34fb": "Información del dispositivo" };
+  let dispositivo = null;
+  let elegida = null;          // característica de escritura elegida
+  const caracteristicas = [];  // todas, en orden de pantalla
+
+  // ── Registro ──
+  const hora = () => new Date().toLocaleTimeString("es-UY", { hour12: false }) + "." + String(Date.now() % 1000).padStart(3, "0");
+  function log(texto) { const r = $("registro"); r.textContent += "[" + hora() + "] " + texto + "\n"; r.scrollTop = r.scrollHeight; }
+  const hex = (bytes) => [...bytes].map((b) => b.toString(16).padStart(2, "0")).join(" ");
+  const ascii = (bytes) => [...bytes].map((b) => (b >= 32 && b < 127 ? String.fromCharCode(b) : ".")).join("");
+  const corto = (uuid) => /^0000([0-9a-f]{4})-0000-1000-8000-00805f9b34fb$/.test(uuid) ? "0x" + uuid.slice(4, 8) : uuid;
+  $("copiar").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("registro").textContent); log("Registro copiado."); }
+    catch (e) { log("No se pudo copiar: " + e.message + ". Seleccioná el texto a mano."); }
+  });
+
+  // ── ¿Este navegador tiene Web Bluetooth? ──
+  function estado(texto, mal) { $("estado").textContent = texto; $("estado").classList.toggle("pb__estado--mal", !!mal); }
+  if (!window.isSecureContext) {
+    $("soporte").textContent = "Esta página tiene que abrirse con https:// o desde localhost: así Chrome no deja usar Bluetooth.";
+    $("soporte").classList.add("pb__estado--mal"); $("buscar").disabled = true;
+  } else if (!navigator.bluetooth) {
+    $("soporte").textContent = "Este navegador no tiene Web Bluetooth. Funciona en Chrome para Android (y Chrome o Edge en computadora). En iPhone no existe.";
+    $("soporte").classList.add("pb__estado--mal"); $("buscar").disabled = true;
+  } else {
+    $("soporte").textContent = "Este navegador tiene Web Bluetooth.";
+    navigator.bluetooth.getAvailability?.().then((ok) => { if (!ok) { $("soporte").textContent = "Web Bluetooth existe, pero el Bluetooth del equipo parece apagado o sin adaptador."; $("soporte").classList.add("pb__estado--mal"); } });
+  }
+  log("Página lista. " + navigator.userAgent);
+
+  // ── 1. Buscar y conectar ──
+  $("buscar").addEventListener("click", async () => {
+    try {
+      log("Pidiendo la impresora (lista de Chrome)…");
+      dispositivo = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: SERVICIOS });
+      log("Elegido: " + (dispositivo.name || "(sin nombre)") + " · id " + dispositivo.id);
+      dispositivo.addEventListener("gattserverdisconnected", () => { log("Se desconectó."); estado("Desconectada.", true); habilitar(false); });
+      estado("Conectando a " + (dispositivo.name || "la impresora") + "…");
+      const gatt = await dispositivo.gatt.connect();
+      log("Conectada (GATT).");
+      await listar(gatt);
+    } catch (e) {
+      if (e.name === "NotFoundError") {
+        log("No se eligió ningún dispositivo (" + e.message + ").");
+        estado("No se eligió ninguna. Si la impresora no aparece en la lista, probablemente usa Bluetooth clásico y Web Bluetooth no sirve para ella.", true);
+      } else { log("Error: " + e.name + " · " + e.message); estado("Error: " + e.message, true); }
+    }
+  });
+  $("desconectar").addEventListener("click", () => { if (dispositivo?.gatt.connected) dispositivo.gatt.disconnect(); });
+
+  async function listar(gatt) {
+    const caja = $("servicios");
+    caja.innerHTML = ""; caracteristicas.length = 0; elegida = null;
+    let servicios = [];
+    try { servicios = await gatt.getPrimaryServices(); }
+    catch (e) { log("getPrimaryServices: " + e.name + " · " + e.message); }
+    if (!servicios.length) {
+      estado("Conectó, pero no tiene ninguno de los servicios conocidos. Mandame el registro: hay que sumar su servicio a la lista (lo dice la grabación de Bluetooth del celular).", true);
+      $("desconectar").disabled = false;
+      return;
+    }
+    let escribibles = 0;
+    for (const s of servicios) {
+      const div = document.createElement("div");
+      div.className = "pb__servicio";
+      div.innerHTML = `<p><b>Servicio ${corto(s.uuid)}</b>${NOMBRE_SERVICIO[s.uuid] ? " · " + NOMBRE_SERVICIO[s.uuid] : ""}</p>`;
+      log("Servicio " + s.uuid);
+      let cars = [];
+      try { cars = await s.getCharacteristics(); } catch (e) { log("  getCharacteristics: " + e.message); }
+      for (const c of cars) {
+        const p = c.properties;
+        const props = ["read", "write", "writeWithoutResponse", "notify", "indicate"];
+        const puede = p.write || p.writeWithoutResponse;
+        if (puede) escribibles++;
+        const i = caracteristicas.push(c) - 1;
+        const fila = document.createElement("label");
+        fila.className = "pb__car";
+        fila.innerHTML = `<input type="radio" name="car" value="${i}"${puede ? "" : " disabled"}>
+          <span><code>${corto(c.uuid)}</code><br>${props.map((n) => `<span class="pb__prop${p[n] ? " pb__prop--si" : ""}">${n}${p[n] ? " ✓" : ""}</span>`).join("")}</span>`;
+        div.append(fila);
+        log("  Característica " + c.uuid + " · " + props.filter((n) => p[n]).join(", "));
+        // Respuestas de la impresora (estado, papel, errores).
+        if (p.notify || p.indicate) {
+          try {
+            await c.startNotifications();
+            c.addEventListener("characteristicvaluechanged", (ev) => {
+              const b = new Uint8Array(ev.target.value.buffer);
+              log("← " + corto(c.uuid) + ": " + hex(b) + "  |" + ascii(b) + "|");
+            });
+            log("    (escuchando sus respuestas)");
+          } catch (e) { log("    No se pudo escuchar: " + e.message); }
+        }
+        // Fabricante, modelo, versión: ayudan a identificar el protocolo.
+        if (p.read && s.uuid === "0000180a-0000-1000-8000-00805f9b34fb") {
+          try { const v = new Uint8Array((await c.readValue()).buffer); log("    Valor: " + ascii(v)); } catch (e) { log("    Lectura: " + e.message); }
+        }
+      }
+      caja.append(div);
+    }
+    const primera = caja.querySelector('input[name="car"]:not([disabled])');
+    if (primera) { primera.checked = true; elegida = caracteristicas[+primera.value]; }
+    estado(escribibles ? "Conectada. " + escribibles + " característica(s) de escritura: elegí una y mandá la prueba." : "Conectada, pero ninguna característica deja escribir.", !escribibles);
+    habilitar(escribibles > 0);
+    $("desconectar").disabled = false;
+  }
+  $("servicios").addEventListener("change", (e) => {
+    if (e.target.name === "car") { elegida = caracteristicas[+e.target.value]; log("Elegida para escribir: " + elegida.uuid); }
+  });
+  function habilitar(si) { document.querySelectorAll("[data-enviar]").forEach((b) => (b.disabled = !si)); if (!si) $("desconectar").disabled = !dispositivo?.gatt.connected; }
+
+  // ── 2. Lo que se manda ──
+  const enc = new TextEncoder(); // solo letras sin tildes: las impresoras no entienden UTF-8
+  function tspl() {
+    const an = +$("ancho").value || 100, al = +$("alto").value || 50;
+    return enc.encode([
+      `SIZE ${an} mm,${al} mm`, "GAP 2 mm,0 mm", "DIRECTION 1", "CLS",
+      'TEXT 40,40,"4",0,1,1,"Sastreria Taya"',
+      'TEXT 40,120,"3",0,1,1,"Prueba Web Bluetooth"',
+      'BOX 20,20,' + Math.round(an * 8 - 20) + ',' + Math.round(al * 8 - 20) + ',3', // 203 dpi = 8 puntos por mm
+      "PRINT 1", "",
+    ].join("\r\n"));
+  }
+  function escpos() {
+    const partes = [[0x1b, 0x40], enc.encode("Sastreria Taya\n"), enc.encode("Prueba Web Bluetooth\n"), [0x1b, 0x64, 0x04]]; // ESC @, texto, avanza 4 líneas
+    return Uint8Array.from(partes.flatMap((p) => [...p]));
+  }
+  function deHex() {
+    const t = $("hex").value.replace(/0x/gi, "").replace(/[^0-9a-f]/gi, "");
+    if (!t || t.length % 2) throw new Error("Escribí pares de cifras hexadecimales (por ejemplo 1B 40).");
+    return Uint8Array.from(t.match(/../g).map((h) => parseInt(h, 16)));
+  }
+  const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+  let enviando = false;
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-enviar]");
+    if (!b || enviando) return;
+    if (!elegida) return log("Elegí primero una característica de escritura.");
+    let datos;
+    try { datos = { tspl, escpos, hex: deHex }[b.dataset.enviar](); } catch (err) { return log(err.message); }
+    const trozo = Math.max(10, +$("trozo").value || 100), pausa = Math.max(0, +$("pausa").value || 0);
+    const sinRespuesta = elegida.properties.writeWithoutResponse;
+    log("→ " + b.dataset.enviar.toUpperCase() + ": " + datos.length + " bytes en trozos de " + trozo + " (" + (sinRespuesta ? "writeWithoutResponse" : "write") + ", pausa " + pausa + " ms) a " + corto(elegida.uuid));
+    log("  " + hex(datos.slice(0, 64)) + (datos.length > 64 ? " …" : ""));
+    enviando = true;
+    try {
+      for (let i = 0; i < datos.length; i += trozo) {
+        const parte = datos.slice(i, i + trozo);
+        if (sinRespuesta && elegida.writeValueWithoutResponse) await elegida.writeValueWithoutResponse(parte);
+        else if (elegida.writeValueWithResponse) await elegida.writeValueWithResponse(parte);
+        else await elegida.writeValue(parte);
+        if (pausa) await espera(pausa);
+      }
+      log("  Enviado completo. ¿Imprimió? Si no, probá la otra característica, el otro idioma o un trozo de 20.");
+    } catch (err) { log("  Error al escribir: " + err.name + " · " + err.message); }
+    enviando = false;
+  });
+})();
+</script>
+</body>
+</html>
