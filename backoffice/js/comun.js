@@ -307,8 +307,10 @@
   const avisoReemplazadaHtml = (p) => `<p class="grifa-aviso" role="status">Grifa reemplazada: ahora es <span class="codigo">${T.verCodigo(p.codigo)}</span></p>`;
   const botonCambiarGrifa = (p) => `<button type="button" class="boton boton--texto boton--chico grifa-cambiar" data-cambiar-grifa="${p.id}">Cambiar grifa</button>`;
 
-  // ══════════════ Etiqueta adhesiva (vista previa hasta que esté la impresora) ══════════════
-  // Rollo continuo de 62 mm (Brother DK-22251, negro y rojo): nombre, día de retiro grande, AJUSTES en rojo y el código.
+  // ══════════════ Etiqueta adhesiva ══════════════
+  // Nombre, día de retiro grande, AJUSTES y el código. Esta hoja imprime con el diálogo del navegador (pensada para un
+  // rollo de 62 mm, negro y rojo). Desde el 27/12/2026, en Chrome para Android, js/impresora.js le suma
+  // "Imprimir por Bluetooth" a la Marklife X4 (100 × 150 mm, solo negro). Ver docs/impresora.md.
   // (Estaba en hoy.js; desde el 19/12/2026 está acá para reimprimirla también después de cambiar una grifa en Inventario.)
   document.body.insertAdjacentHTML("beforeend", `
 <dialog class="hoja hoja--chica" id="dlg-etiqueta" aria-labelledby="dlg-etiqueta-titulo">

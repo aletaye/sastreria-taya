@@ -14,7 +14,10 @@
      Si la impresora no aparece en la lista, probablemente usa Bluetooth clásico y Web Bluetooth no sirve.
      Segunda ronda (27/12/2026): la X4 es BLE y solo responde 0xff02 (escritura) con avisos en 0xff03: "01 nn" = nn
      créditos (uno por trozo), "02 b6 00" = 182 (probable tamaño máximo de trozo). Se suman: respetar créditos, imágenes
-     en ESC/POS (GS v 0) y TSPL (BITMAP), y consultas de estado. TSPL y ESC/POS de texto no imprimieron. -->
+     en ESC/POS (GS v 0) y TSPL (BITMAP), y consultas de estado. TSPL y ESC/POS de texto no imprimieron.
+     Resultado final (27/12/2026, pruebas 5 a 7): la X4 se usa por Bluetooth CLÁSICO como puerto serie (Web Serial);
+     ahí TSPL imprime bien (texto e imagen) y contesta el estado de ESC/POS. BLE no sirve con ella (quedó plegado).
+     El back-office ya imprime así (js/impresora.js). Todo el detalle en docs/impresora.md. -->
 <link rel="stylesheet" href="css/backoffice.css">
 <style>
   .pb { display: grid; gap: 16px; padding-block: 16px 40px; max-width: 720px; }
