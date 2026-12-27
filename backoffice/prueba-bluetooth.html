@@ -57,7 +57,20 @@
   </section>
 
   <section class="bloque">
+    <h2>1 bis. Bluetooth clásico (puerto serie) — como la app</h2>
+    <p class="ayuda ayuda--chica"><b>La grabación del 27/12 mostró que la app Marklife no usa Bluetooth LE: usa Bluetooth clásico, como un puerto serie.</b> Chrome lo permite con otra función (Web Serial), solo en versiones nuevas. Antes: emparejá la impresora en <b>Ajustes → Bluetooth</b> del celular (si pide clave, probá 0000 o 1234) y cerrá la app Marklife. Después tocá el botón y elegí la impresora de la lista.</p>
+    <p class="pb__estado" id="soporte-serie"></p>
+    <div class="pb__fila">
+      <button type="button" class="boton boton--oscuro" id="buscar-serie">Conectar por puerto serie</button>
+      <button type="button" class="boton boton--borde" id="desconectar-serie" disabled>Desconectar</button>
+    </div>
+    <p class="pb__estado" id="estado-serie">Sin conectar.</p>
+  </section>
+
+  <section class="bloque">
     <h2>2. Cómo se manda</h2>
+    <div><label for="via">Mandar por</label>
+      <select id="via"><option value="ble">Bluetooth LE (sección 1, el canal elegido)</option><option value="serie">Puerto serie (sección 1 bis)</option></select></div>
     <p class="ayuda ayuda--chica">La X4 tiene <b>4 canales</b> para escribir: <b>0x2af1</b> (servicio 0x18f0), <b>bef8d6c9…</b> (e7810a71…), <b>…8841…</b> (49535343…) y <b>0xff02</b> (0xff00). Probá cada prueba en cada canal. Solo en <b>0xff02</b> la impresora da <b>créditos</b> por 0xff03 (cada trozo gasta uno y cada "01 01" devuelve uno; si se acaban, la página espera hasta 8 s y corta). En los otros canales se manda sin créditos: si se traba, subí la pausa a 20–50 ms.</p>
     <div class="pb__fila">
       <div><label for="trozo">Trozo (bytes)</label><input id="trozo" type="number" value="180" min="10" max="512"></div>
@@ -77,6 +90,12 @@
   <section class="bloque">
     <h2>3. Pruebas de impresión</h2>
     <p class="ayuda ayuda--chica">El dibujo de prueba es un rectángulo con marco grueso y una franja negra en el medio, de 100 puntos de alto.</p>
+    <h3 style="margin:0;font-size:16px">Como la app (copia exacta de la grabación)</h3>
+    <p class="ayuda ayuda--chica">Manda byte por byte lo que mandó la app Marklife en la grabación (1.129 bytes: la etiqueta que imprimiste ese día). Si sale igual, ese camino sirve.</p>
+    <div class="pb__fila">
+      <button type="button" class="boton boton--oscuro" data-enviar="app-version" disabled>Versión (como la app)</button>
+      <button type="button" class="boton boton--oscuro" data-enviar="app-etiqueta" disabled>Etiqueta como la app</button>
+    </div>
     <h3 style="margin:0;font-size:16px">Imagen</h3>
     <div class="pb__fila">
       <button type="button" class="boton boton--oscuro" data-enviar="escpos-img-576" disabled>ESC/POS imagen 576</button>
@@ -99,6 +118,18 @@
     <label for="hex">Bytes a mano (hexadecimal)</label>
     <textarea id="hex" placeholder="1B 40 48 6F 6C 61 0A"></textarea>
     <div class="pb__fila"><button type="button" class="boton boton--borde" data-enviar="hex" disabled>Mandar estos bytes</button></div>
+  </section>
+
+  <section class="bloque">
+    <h2>4. ¿Qué salió en el papel?</h2>
+    <p class="ayuda ayuda--chica">Después de cada envío, tocá lo que pasó: queda anotado en el registro junto al envío. Antes de empezar, imprimí una etiqueta desde la app Marklife para confirmar que el rollo está del lado correcto (la cara térmica hacia el cabezal).</p>
+    <p class="pb__estado" id="ultimo">Todavía no se mandó nada.</p>
+    <div class="pb__fila" role="group" aria-label="Resultado en el papel">
+      <button type="button" class="boton boton--borde" data-papel="Nada: no se movió el papel" disabled>Nada</button>
+      <button type="button" class="boton boton--borde" data-papel="Avanzó en blanco" disabled>Avanzó en blanco</button>
+      <button type="button" class="boton boton--borde" data-papel="Imprimió algo (rayas, manchas o parte del dibujo)" disabled>Imprimió algo</button>
+      <button type="button" class="boton boton--oscuro" data-papel="IMPRIMIÓ BIEN el dibujo o el texto" disabled>Imprimió bien</button>
+    </div>
   </section>
 
   <section class="bloque">
@@ -151,13 +182,67 @@
   }
   log("Página lista. " + navigator.userAgent);
 
+  // ── 1 bis. Puerto serie (Bluetooth clásico, perfil SPP) ──
+  // 27/12/2026: la grabación btsnoop mostró que la app Marklife habla con la X4 por RFCOMM (servicio 0x1101), no por BLE.
+  const SPP = "00001101-0000-1000-8000-00805f9b34fb";
+  let puerto = null, escritor = null, lector = null;
+  function estadoSerie(texto, mal) { $("estado-serie").textContent = texto; $("estado-serie").classList.toggle("pb__estado--mal", !!mal); }
+  if (!("serial" in navigator)) {
+    $("soporte-serie").textContent = "Este Chrome no tiene puerto serie (Web Serial). En Android llegó en versiones de 2026: actualizá Chrome desde Play Store y volvé a abrir la página.";
+    $("soporte-serie").classList.add("pb__estado--mal"); $("buscar-serie").disabled = true;
+    log("Web Serial: no disponible en este navegador.");
+  } else { $("soporte-serie").textContent = "Este navegador tiene puerto serie (Web Serial)."; log("Web Serial: disponible."); }
+  $("buscar-serie").addEventListener("click", async () => {
+    try {
+      log("Pidiendo la impresora por puerto serie (lista de Chrome)…");
+      puerto = await navigator.serial.requestPort({ allowedBluetoothServiceClassIds: [SPP], filters: [{ bluetoothServiceClassId: SPP }] });
+      const info = puerto.getInfo?.() || {};
+      log("Elegido: " + JSON.stringify(info));
+      await puerto.open({ baudRate: 115200 });
+      escritor = puerto.writable.getWriter();
+      leerSerie();
+      log("Conectada por puerto serie.");
+      estadoSerie("Conectada por puerto serie. En la sección 2 elegí «Puerto serie» y mandá las pruebas.");
+      $("via").value = "serie"; $("desconectar-serie").disabled = false; habilitar(true);
+    } catch (e) {
+      log("Puerto serie: " + e.name + " · " + e.message);
+      estadoSerie(e.name === "NotFoundError" ? "No se eligió ninguna. ¿Está emparejada en Ajustes → Bluetooth?" : "Error: " + e.message, true);
+      puerto = null; escritor = null;
+    }
+  });
+  async function leerSerie() {
+    while (puerto?.readable) {
+      lector = puerto.readable.getReader();
+      try {
+        for (;;) {
+          const { value, done } = await lector.read();
+          if (done) break;
+          if (value?.length) log("← serie: " + hex(value) + "  |" + ascii(value) + "|" + (value.length === 1 && value[0] === 0xaa ? "  (la app recibió este «aa» al terminar de imprimir)" : ""));
+        }
+      } catch (e) { log("Lectura serie: " + e.message); break; }
+      finally { lector.releaseLock(); lector = null; }
+    }
+  }
+  async function cerrarSerie() {
+    try { await lector?.cancel(); } catch {}
+    try { escritor?.releaseLock(); } catch {}
+    try { await puerto?.close(); } catch {}
+    puerto = null; escritor = null;
+    $("desconectar-serie").disabled = true; estadoSerie("Sin conectar."); log("Puerto serie cerrado.");
+    habilitar(listo());
+  }
+  $("desconectar-serie").addEventListener("click", cerrarSerie);
+  navigator.serial?.addEventListener("disconnect", (e) => { if (e.target === puerto) { log("El puerto serie se desconectó."); puerto = null; escritor = null; estadoSerie("Se desconectó. Apagá y prendé la impresora y conectá otra vez.", true); $("desconectar-serie").disabled = true; habilitar(listo()); } });
+  const porSerie = () => $("via").value === "serie";
+  const listo = () => porSerie() ? !!escritor : !!(elegida && dispositivo?.gatt.connected);
+
   // ── 1. Buscar y conectar ──
   $("buscar").addEventListener("click", async () => {
     try {
       log("Pidiendo la impresora (lista de Chrome)…");
       dispositivo = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: SERVICIOS });
       log("Elegido: " + (dispositivo.name || "(sin nombre)") + " · id " + dispositivo.id);
-      dispositivo.addEventListener("gattserverdisconnected", () => { log("Se desconectó."); estado("Desconectada.", true); habilitar(false); });
+      dispositivo.addEventListener("gattserverdisconnected", () => { log("Se desconectó."); estado("Se desconectó. Forzá la detención de la app Marklife (Ajustes → Aplicaciones), apagá y prendé la impresora y tocá «Buscar impresora» otra vez.", true); habilitar(false); });
       estado("Conectando a " + (dispositivo.name || "la impresora") + "…");
       creditos = null; ponerCreditos();
       const gatt = await dispositivo.gatt.connect();
@@ -226,6 +311,8 @@
     const iff02 = caracteristicas.findIndex((c) => corto(c.uuid) === "0xff02" && (c.properties.write || c.properties.writeWithoutResponse));
     const primera = iff02 >= 0 ? caja.querySelector(`input[name="car"][value="${iff02}"]`) : caja.querySelector('input[name="car"]:not([disabled])');
     if (primera) { primera.checked = true; elegida = caracteristicas[+primera.value]; }
+    // 27/12/2026 (prueba 4): si la impresora se desconectó mientras se leían los canales, los botones no se habilitan.
+    if (!dispositivo.gatt.connected) { estado("Se desconectó. Forzá la detención de la app Marklife (Ajustes → Aplicaciones), apagá y prendé la impresora y tocá «Buscar impresora» otra vez.", true); habilitar(false); return; }
     estado(escribibles ? "Conectada. " + escribibles + " característica(s) de escritura: elegí una y mandá la prueba." : "Conectada, pero ninguna característica deja escribir.", !escribibles);
     habilitar(escribibles > 0);
     $("desconectar").disabled = false;
@@ -233,7 +320,8 @@
   $("servicios").addEventListener("change", (e) => {
     if (e.target.name === "car") { elegida = caracteristicas[+e.target.value]; log("Elegida para escribir: " + elegida.uuid); }
   });
-  function habilitar(si) { document.querySelectorAll("[data-enviar]").forEach((b) => (b.disabled = !si)); if (!si) $("desconectar").disabled = !dispositivo?.gatt.connected; }
+  function habilitar(si) { si = si || listo(); document.querySelectorAll("[data-enviar]").forEach((b) => (b.disabled = !si)); if (!si) $("desconectar").disabled = !dispositivo?.gatt.connected; }
+  $("via").addEventListener("change", () => { log("Mandar por: " + (porSerie() ? "puerto serie" : "Bluetooth LE")); habilitar(listo()); });
 
   // ── Créditos (control de flujo de la X4) ──
   // "01 nn": la impresora suma nn créditos (al conectar manda "01 05"; después "01 01" por cada trozo procesado).
@@ -311,18 +399,33 @@
     if (!t || t.length % 2) throw new Error("Escribí pares de cifras hexadecimales (por ejemplo 1B 40).");
     return Uint8Array.from(t.match(/../g).map((h) => parseInt(h, 16)));
   }
+  // Lo que mandó la app Marklife en la grabación del 27/12/2026 (consulta de versión 1F 1B 1A 1D 03 + trabajo de impresión).
+  const APP = Uint8Array.from(atob("HxsaHQMfgAEgEiMKHyhzAgALjR1XIAMbYQEaDP8fKEpBBCADsAAAAQAAAAMgAAAEsAAAAAMDAAAATP8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C6RgVr/8C/wIdUJWQzkYBz7U0PpL/AkbvTFA/gCPal+WFfscWr4dDT0r+WaPYC+9O2FSJWUaUYv8AFTDKzh7u83Hw5MD/Am3eWcrmCQFGFAVLbgw6DLPg3U3LTHx8Uf7CN5RCZAgVvhGw/TRk/wJmaUIXM3iKpMQrhevq+B3jxID/Arnyt70d697dUr/JkVv0973FqUCekJWQ/wK1415Qnk59r/m7vvapJugDzd+A/wLIoUYmObJb1jpnKRB7Bq/7ReRiaapQ/wK/MhBczuuzEnQl6oEWTCSofQOgyBCvVOhXvymgkeF3gP8CIt5YDGofn6CZXJb7XCmae6qMO2OTL4KoTeZG0IlA/wINQHn9fxYToP8Cws7NhbZFj/8CABEjeBD/Aht4/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/BBoMAA=="), (c) => c.charCodeAt(0));
   const ARMAR = {
+    "app-version": () => APP.slice(0, 5), "app-etiqueta": () => APP.slice(5),
     "escpos-img-576": () => escposImagen(576), "escpos-img-800": () => escposImagen(800), "tspl-img": tsplImagen,
     tspl, escpos, hex: deHex,
     "q-tspl-i": () => unir("~!I"), "q-tspl-t": () => unir("~!T"), "q-tspl-s": () => unir("~!S"),
     "q-dle-eot": () => unir([0x10, 0x04, 0x01]), "q-gs-i": () => unir([0x1d, 0x49, 0x01]),
   };
 
+  // Resultado en el papel del último envío (lo toca la persona; queda en el registro).
+  let ultimo = "";
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-papel]");
+    if (!b || !ultimo) return;
+    log("  PAPEL → " + b.dataset.papel + "   [" + ultimo + "]");
+    $("ultimo").textContent = "Anotado: " + b.dataset.papel + ". Mandá la próxima prueba.";
+    document.querySelectorAll("[data-papel]").forEach((x) => (x.disabled = true));
+  });
+
   let enviando = false;
   document.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-enviar]");
     if (!b || enviando) return;
+    if (porSerie()) return enviarSerie(b);
     if (!elegida) return log("Elegí primero una característica de escritura.");
+    if (!dispositivo?.gatt.connected) { habilitar(false); return log("Se desconectó. Forzá la detención de la app Marklife (Ajustes → Aplicaciones), apagá y prendé la impresora y tocá «Buscar impresora» otra vez."); }
     let datos;
     try { datos = ARMAR[b.dataset.enviar](); } catch (err) { return log(err.message); }
     const trozo = Math.max(10, +$("trozo").value || 180), pausa = Math.max(0, +$("pausa").value || 0);
@@ -356,10 +459,37 @@
       }
       await espera(400); // para contar los "01 01" que llegan justo después del último trozo
       log("  Enviado completo en " + (Date.now() - t0) + " ms · " + nTrozos + " trozos, " + devueltos + " créditos devueltos (01 01)"
-        + (esperas ? ", esperó créditos " + esperas + " vez/veces" : "") + " · quedan " + (creditos ?? "?") + ". ¿Imprimió algo?");
+        + (esperas ? ", esperó créditos " + esperas + " vez/veces" : "") + " · quedan " + (creditos ?? "?") + ". ¿Qué salió en el papel? (sección 4)");
+      terminado(b.textContent.trim() + " · canal " + corto(elegida.uuid) + " · trozo " + trozo);
     } catch (err) { if (!err.cortado) log("  Error al escribir: " + err.name + " · " + err.message); }
     enviando = false;
   });
+  function terminado(que) {
+    ultimo = que;
+    $("ultimo").textContent = "Último envío: " + ultimo + ". ¿Qué salió?";
+    document.querySelectorAll("[data-papel]").forEach((x) => (x.disabled = false));
+  }
+  // Por puerto serie el Bluetooth clásico ya controla el flujo (RFCOMM): no hay créditos que contar.
+  async function enviarSerie(b) {
+    if (!escritor) { habilitar(listo()); return log("El puerto serie no está conectado (sección 1 bis)."); }
+    let datos;
+    try { datos = ARMAR[b.dataset.enviar](); } catch (err) { return log(err.message); }
+    const trozo = Math.max(10, +$("trozo").value || 180), pausa = Math.max(0, +$("pausa").value || 0);
+    log("→ " + b.textContent.trim() + ": " + datos.length + " bytes por puerto serie, trozos de " + trozo + ", pausa " + pausa + " ms");
+    log("  " + hex(datos.slice(0, 48)) + (datos.length > 48 ? " …" : ""));
+    enviando = true;
+    const t0 = Date.now();
+    try {
+      for (let i = 0; i < datos.length; i += trozo) {
+        await escritor.write(datos.slice(i, i + trozo));
+        if (pausa) await espera(pausa);
+      }
+      await espera(400);
+      log("  Enviado completo en " + (Date.now() - t0) + " ms. ¿Qué salió en el papel? (sección 4)");
+      terminado(b.textContent.trim() + " · puerto serie · trozo " + trozo);
+    } catch (err) { log("  Error al escribir por puerto serie: " + err.name + " · " + err.message); }
+    enviando = false;
+  }
 })();
 </script>
 </body>
