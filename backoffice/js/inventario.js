@@ -9,7 +9,7 @@ window.TayaDatos.listo.then(function () {
   const $ = (id) => document.getElementById(id);
   const esc = T.esc;
   const B = D.base;
-  const { datos, accion, clienta, prendaPorCodigo, nombreCompleto, compromisos, enAlquileres, fecha, DIA, NOMBRE_ESTADO, avisar, fotoHtml,
+  const { datos, accion, clienta, prendaPorCodigo, nombreCompleto, compromisos, enAlquileres, fecha, DIA, NOMBRE_ESTADO, avisar, avisarError, fotoHtml,
     tintoreriaAtrasada, textoTintoreria, avisoDebe, debeAlquiler, debeClienta, verDebe,
     problemaCodigoAnterior, anterioresHtml, avisoReemplazadaHtml, botonCambiarGrifa } = D;
 
@@ -97,7 +97,7 @@ window.TayaDatos.listo.then(function () {
     const c = e.target.closest("[data-web]");
     if (!c) return;
     const p = D.prenda(c.dataset.web);
-    if (!p.foto) { c.checked = false; return avisar("Para mostrarla en la web necesita foto."); }
+    if (!p.foto) { c.checked = false; return avisarError("Para mostrarla en la web necesita foto."); }
     const web = c.checked;
     accion(() => B.actualizar("prendas", p.id, { publicacion: web ? "publicada" : "sin_publicar" }),
       T.verCodigo(p.codigo) + (web ? " se va a mostrar en la web de clientes." : " ya no se muestra en la web."));

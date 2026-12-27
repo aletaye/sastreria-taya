@@ -11,7 +11,7 @@ window.TayaDatos.listo.then(function () {
   const D = window.TayaDatos;
   const $ = (id) => document.getElementById(id);
   const { ahora, DIA, HOY, PROXIMO, esHoyReal, notaCerrado, datos, guardar, fecha, clienta, prenda, prendaPorCodigo,
-    nombreCompleto, nombreEnAlquiler, compromisos, chocaFechas, regalosDe, cambiarEstado, NOMBRE_ESTADO, avisar, fotoHtml,
+    nombreCompleto, nombreEnAlquiler, compromisos, chocaFechas, regalosDe, cambiarEstado, NOMBRE_ESTADO, avisar, avisarError, fotoHtml,
     tintoreriaAtrasada, textoTintoreria, apartadaPara, fueraDelLocal,
     avisoCumple, llenarCumple, leerCumple, accion, guardarTextos, avisoDebe,
     prendaPorCodigoAnterior, problemaCodigoAnterior, anterioresHtml, avisoReemplazadaHtml } = D;
@@ -601,14 +601,14 @@ window.TayaDatos.listo.then(function () {
       const det = e.target.closest(".regalo").querySelector("[data-regalo-detalle]");
       det.hidden = !a.regalo;
       if (a.regalo) det.focus();
-      B.actualizar("alquileres", a.id, { regalo: a.regalo, regalo_detalle: a.regalo ? a.regaloDetalle || null : null }).catch((err) => avisar(err.message));
+      B.actualizar("alquileres", a.id, { regalo: a.regalo, regalo_detalle: a.regalo ? a.regaloDetalle || null : null }).catch((err) => avisarError(err.message));
     });
     // El detalle se guarda al salir del campo.
     $(lista).addEventListener("change", (e) => {
       if (!e.target.matches("[data-regalo-detalle]")) return;
       const a = datos.alquileres.find((x) => x.id === e.target.closest(".fila").dataset.id);
       a.regaloDetalle = e.target.value.trim();
-      B.actualizar("alquileres", a.id, { regalo_detalle: a.regaloDetalle || null }).then(() => avisar("Regalo anotado.")).catch((err) => avisar(err.message));
+      B.actualizar("alquileres", a.id, { regalo_detalle: a.regaloDetalle || null }).then(() => avisar("Regalo anotado.")).catch((err) => avisarError(err.message));
     });
   }
   const botonAgregar = (a) => `<button type="button" class="boton boton--borde boton--chico" data-agregar="${a.id}">Agregar prenda</button>`;
@@ -713,7 +713,7 @@ window.TayaDatos.listo.then(function () {
     if (!fila) return;
     const a = datos.alquileres.find((x) => x.id === fila.dataset.id);
     const b = e.target.closest("[data-entregar]");
-    if (b && fueraDelLocal(a).length) return avisar("La prenda " + T.verCodigo(fueraDelLocal(a)[0].codigo) + " todavía no está en el local.");
+    if (b && fueraDelLocal(a).length) return avisarError("La prenda " + T.verCodigo(fueraDelLocal(a)[0].codigo) + " todavía no está en el local.");
     if (b) {
       accion(() => B.rpc("entregar_alquiler", { p_alquiler: a.id, p_cobrar_saldo: b.dataset.entregar === "cobrar", p_medio: "efectivo" }),
         "Entregado a " + clienta(a.clienta).nombre + ".");
@@ -810,7 +810,7 @@ window.TayaDatos.listo.then(function () {
     if (e.target.closest("[data-adelantar]")) {
       const a = datos.alquileres.find((x) => x.id === e.target.closest(".fila").dataset.id);
       const problema = adelantarRetiro(a);
-      if (problema) return avisar(problema);
+      if (problema) return avisarError(problema);
       accion(() => B.rpc("adelantar_retiro", { p_alquiler: a.id }), clienta(a.clienta).nombre + " retira hoy: pasó arriba, a los retiros de hoy.")
         .then(() => $("lista-retiros").querySelector(`[data-id="${a.id}"] button`)?.focus());
       return;

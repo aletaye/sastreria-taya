@@ -38,8 +38,8 @@
     document.documentElement.classList.add("ocupado");
     let ok = true, resultado;
     try { resultado = await hacer(); }
-    catch (e) { ok = false; (enError || avisar)(e.message); }
-    try { await B.recargar(); } catch (e) { if (ok) avisar(e.message); }
+    catch (e) { ok = false; (enError || avisarError)(e.message); }
+    try { await B.recargar(); } catch (e) { if (ok) avisarError(e.message); }
     ocupado = false;
     document.documentElement.classList.remove("ocupado");
     pantalla.pintar();
@@ -177,11 +177,15 @@
   // ── Pantalla ──
   // Aviso flotante: queda a la vista hasta que lo tocan (en cualquier parte del aviso o en la ×), para que se pueda
   // leer con calma aunque estén atendiendo a varias personas. Un aviso nuevo reemplaza al anterior. 11/12/2026.
-  function avisar(texto) {
+  // Dos tipos (27/12/2026, Ale, opción 4): información en celeste teal con "i"; error (lo que la base rechaza o no se
+  // puede hacer) en terracota con "!". Los dos se ven en backoffice.css (.flotante y .flotante--error).
+  function avisar(texto, tipo) {
     const f = $("flotante");
+    f.classList.toggle("flotante--error", tipo === "error");
     f.innerHTML = `<span class="flotante__texto">${T.esc(texto)}</span><button type="button" class="flotante__cerrar" aria-label="Cerrar aviso">&times;</button>`;
     f.classList.add("visible");
   }
+  const avisarError = (texto) => avisar(texto, "error");
   document.addEventListener("click", (e) => {
     const f = e.target.closest("#flotante");
     if (f) f.classList.remove("visible");
@@ -258,7 +262,7 @@
     if (!el || e.target.type !== "file") return;
     leerFoto(e.target.files[0])
       .then((f) => { fotos.set(el, f); pintarSelectorFoto(el); el.querySelector("[data-quitar-foto]").focus(); })
-      .catch(() => avisar("No se pudo leer esa foto. Probá con otra."));
+      .catch(() => avisarError("No se pudo leer esa foto. Probá con otra."));
   });
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-quitar-foto]");
@@ -272,7 +276,7 @@
       if (!caja || e.target.type !== "file") return;
       const p = prenda(caja.dataset.fotoPrenda);
       let f;
-      try { f = await leerFoto(e.target.files[0]); } catch (err) { return avisar("No se pudo leer esa foto. Probá con otra."); }
+      try { f = await leerFoto(e.target.files[0]); } catch (err) { return avisarError("No se pudo leer esa foto. Probá con otra."); }
       avisar("Subiendo la foto…");
       const ok = await accion(async () => B.actualizar("prendas", p.id, { foto_url: await B.subirFoto(p.codigo, f) }),
         "Foto guardada: " + T.verCodigo(p.codigo) + " · " + p.nombre + "." + (f.aviso ? " " + f.aviso : ""));
@@ -685,7 +689,7 @@
   window.TayaDatos = {
     ahora, DIA, HOY, notaCerrado, esHoyReal: T.mismaFecha(DIA, ahora), PROXIMO: T.siguienteDiaAbierto(DIA), DIAS_TINTORERIA,
     datos, listo, accion, pantalla, guardarTextos, base: B, fecha, clienta, prenda, prendaPorCodigo, nombreCompleto, compromisos, enAlquileres, chocaFechas, regalosDe, cambiarEstado,
-    tintoreriaAtrasada, textoTintoreria, apartadaPara, fueraDelLocal, NOMBRE_ESTADO, avisar, fotoHtml, botonesFoto, fotoDe, revisarFoto, limpiarFoto, fotoDePrendaEn, verCumple, avisoCumple, llenarCumple, leerCumple,
+    tintoreriaAtrasada, textoTintoreria, apartadaPara, fueraDelLocal, NOMBRE_ESTADO, avisar, avisarError, fotoHtml, botonesFoto, fotoDe, revisarFoto, limpiarFoto, fotoDePrendaEn, verCumple, avisoCumple, llenarCumple, leerCumple,
     debeAlquiler, debeClienta, verDebe, avisoDebe, nombreEnAlquiler, LUGARES_POR_TURNO, pruebasDelDia, turnosDelDia, abrirAnotar,
     prendaPorCodigoAnterior, problemaCodigoAnterior, anterioresHtml, avisoReemplazadaHtml, botonCambiarGrifa, mostrarEtiqueta, etiquetaImpresa,
   };

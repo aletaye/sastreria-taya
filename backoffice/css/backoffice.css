@@ -429,18 +429,25 @@ html.ocupado, html.ocupado * { cursor: progress; }
 .creditos summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
 .creditos ul { display: grid; gap: 4px; margin: 8px 0 0; padding-left: 18px; overflow-wrap: anywhere; }
 
-/* Aviso flotante abajo: queda a la vista hasta que lo tocan (11/12/2026), para leerlo con calma aunque estén atendiendo. */
+/* Aviso flotante abajo: queda a la vista hasta que lo tocan (11/12/2026), para leerlo con calma aunque estén atendiendo.
+   Dos tipos (27/12/2026, Ale, opción 4 de 4): antes era tinta casi negra y se confundía con los botones oscuros.
+   Información: celeste teal con franja e "i" teal. Error (.flotante--error): terracota clara con franja e "!" bordó. */
 .flotante { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 20;
-  display: flex; align-items: center; gap: 8px;
-  width: max-content; max-width: calc(100% - 32px); padding: 4px 4px 4px 16px; border-radius: 10px;
-  background: var(--tinta); color: var(--crema-claro); font-size: 15px; box-shadow: 0 8px 24px rgb(30 27 28 / 0.25);
+  display: flex; align-items: center; gap: 10px;
+  width: max-content; max-width: calc(100% - 32px); padding: 4px 4px 4px 12px; border-radius: 10px;
+  background: #dfe9ed; color: var(--tinta); border: 1px solid #6f97a6; border-left: 6px solid var(--esmeralda);
+  font-size: 15px; font-weight: 500; box-shadow: 0 12px 32px rgb(17 38 47 / 0.30);
   cursor: pointer; opacity: 0; visibility: hidden; translate: -50% 12px; pointer-events: none;
   transition: opacity 200ms var(--ease-out), translate 200ms var(--ease-out), visibility 0s linear 200ms; }
+.flotante::before { content: ""; flex-shrink: 0; width: 26px; height: 26px; background: var(--esmeralda);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 1a11 11 0 1 0 0 22a11 11 0 1 0 0-22zM10.6 10h2.8v8h-2.8zM12 4.9a1.7 1.7 0 1 0 0 3.4a1.7 1.7 0 1 0 0-3.4z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 1a11 11 0 1 0 0 22a11 11 0 1 0 0-22zM10.6 10h2.8v8h-2.8zM12 4.9a1.7 1.7 0 1 0 0 3.4a1.7 1.7 0 1 0 0-3.4z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.flotante--error { background: #f6e2d9; border-color: #c85a3e; border-left-color: var(--bordo); }
+.flotante--error::before { background: var(--bordo); -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 1a11 11 0 1 0 0 22a11 11 0 1 0 0-22zM10.6 5.5h2.8v8.5h-2.8zM12 15.9a1.7 1.7 0 1 0 0 3.4a1.7 1.7 0 1 0 0-3.4z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 1a11 11 0 1 0 0 22a11 11 0 1 0 0-22zM10.6 5.5h2.8v8.5h-2.8zM12 15.9a1.7 1.7 0 1 0 0 3.4a1.7 1.7 0 1 0 0-3.4z'/%3E%3C/svg%3E"); }
 .flotante.visible { opacity: 1; visibility: visible; translate: -50% 0; pointer-events: auto; transition-delay: 0s; }
 .flotante__texto { padding-block: 8px; }
 .flotante__cerrar { flex-shrink: 0; width: 48px; height: 48px; border: 0; border-radius: 8px; background: none;
-  color: var(--crema-claro); font-size: 26px; line-height: 1; cursor: pointer; }
-.flotante__cerrar:focus-visible { outline-color: var(--crema-claro); }
+  color: var(--tinta); font-size: 26px; line-height: 1; cursor: pointer; }
+.flotante__cerrar:focus-visible { outline-color: var(--tinta); }
 
 @media (hover: hover) and (pointer: fine) {
   .lugar--libre button:hover { color: var(--tinta); }

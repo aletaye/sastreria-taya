@@ -178,7 +178,7 @@ La barra de arriba (Mensajes, Pruebas, Retiros…) queda siempre a la vista y **
 
 En modo prueba WhatsApp se abre **sin número**, para no escribirle por error a un número real.
 
-**Avisos flotantes** (11/12/2026): quedan a la vista hasta que se tocan (en cualquier parte o en la ×), para leerlos con calma aunque estén atendiendo a varias personas. Un aviso nuevo reemplaza al anterior. Vale para Hoy e Inventario (`comun.js`).
+**Avisos flotantes** (11/12/2026): quedan a la vista hasta que se tocan (en cualquier parte o en la ×), para leerlos con calma aunque estén atendiendo a varias personas. Un aviso nuevo reemplaza al anterior. Vale para Hoy e Inventario (`comun.js`). **Dos tipos (27/12/2026):** información en celeste teal con franja e ícono "i" (`avisar(texto)`); error en terracota clara con "!" (`avisarError(texto)`): lo que la base rechaza (todo lo que pasa por `accion`), una foto que no se pudo leer, una prenda que no está en el local, "Retira hoy" con problema y "En la web" sin foto. Los errores de un campo dentro de una hoja siguen como estaban (texto terracota sobre el botón).
 
 **Versión de colores, elegida el 17/12/2026:** `hoy.html` tiene un fondo pastel por sección (Mensajes durazno, Pruebas rosa, Retiros menta, Devoluciones celeste, Trastienda mostaza, Tintorería lila), tarjetas blancas con sombra y el mismo color en cada atajo de la barra (`css/backoffice-colores.css`, que se carga después de `backoffice.css`).
 
