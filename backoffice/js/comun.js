@@ -131,6 +131,8 @@
   const verDebe = (monto) => "Debe " + T.pesos.format(monto);
   // Aviso chico debajo del nombre; vacío si no debe nada.
   const avisoDebe = (c) => { const d = debeClienta(c); return d > 0 ? `<span class="debe">${verDebe(d)}</span>` : ""; };
+  // Marca "Demo" (015, 28/12/2026): en las tarjetas de datos de demostración, para no confundirlos con los reales.
+  const marcaDemo = (x) => (x && x.demo ? ' <span class="marca marca--demo">Demo</span>' : "");
 
   // Cambia el estado de una prenda; los genéricos quedan siempre disponibles (igual que en la base).
   const cambiarEstado = (p, cambios) => { if (!p.generico) Object.assign(p, cambios); };
@@ -703,7 +705,7 @@
   document.addEventListener("click", (e) => {
     if (e.target.closest("#salir")) B.salir();
     if (e.target.closest("#cargar-demo")) {
-      if (!confirm("Se borran TODOS los datos (clientas, prendas, pruebas, alquileres y mensajes, también las reservas que llegaron de Cal.com) y se cargan los de demostración, con fechas alrededor de hoy. ¿Seguimos?")) return;
+      if (!confirm("Se borran los datos de demostración (los que tienen la marca «Demo») y se vuelven a cargar, con fechas alrededor de hoy. Los datos reales no se tocan. ¿Seguimos?")) return;
       accion(() => B.rpc("cargar_demo", { p: B.aDemo(DIA) }), (r) => r + ".");
     }
   });
@@ -715,7 +717,7 @@
     ahora, DIA, HOY, notaCerrado, esHoyReal: T.mismaFecha(DIA, ahora), PROXIMO: T.siguienteDiaAbierto(DIA), DIAS_TINTORERIA,
     datos, listo, accion, pantalla, guardarTextos, base: B, fecha, clienta, prenda, prendaPorCodigo, nombreCompleto, compromisos, enAlquileres, chocaFechas, regalosDe, cambiarEstado,
     tintoreriaAtrasada, textoTintoreria, apartadaPara, fueraDelLocal, NOMBRE_ESTADO, avisar, avisarError, fotoHtml, botonesFoto, fotoDe, revisarFoto, limpiarFoto, fotoDePrendaEn, verCumple, avisoCumple, llenarCumple, leerCumple,
-    debeAlquiler, debeClienta, verDebe, avisoDebe, nombreEnAlquiler, get LUGARES_POR_TURNO() { return config().probadores; }, pruebasDelDia, turnosDelDia, textoBloqueo, abrirAnotar,
+    debeAlquiler, debeClienta, verDebe, avisoDebe, marcaDemo, nombreEnAlquiler, get LUGARES_POR_TURNO() { return config().probadores; }, pruebasDelDia, turnosDelDia, textoBloqueo, abrirAnotar,
     prendaPorCodigoAnterior, problemaCodigoAnterior, anterioresHtml, avisoReemplazadaHtml, botonCambiarGrifa, mostrarEtiqueta, etiquetaImpresa,
     marcarEtiquetaImpresa,
   };

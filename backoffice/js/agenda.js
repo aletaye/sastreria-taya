@@ -10,7 +10,7 @@ window.TayaDatos.listo.then(function () {
   const T = window.Taya;
   const D = window.TayaDatos;
   const $ = (id) => document.getElementById(id);
-  const { ahora, DIA, datos, fecha, clienta, nombreCompleto, avisoCumple, avisoDebe, fueraDelLocal, LUGARES_POR_TURNO } = D;
+  const { ahora, DIA, datos, fecha, clienta, nombreCompleto, avisoCumple, avisoDebe, marcaDemo, fueraDelLocal, LUGARES_POR_TURNO } = D;
   const esc = T.esc;
 
   // La base manda las pruebas desde hace 60 días (base.js): antes de eso no hay datos para mostrar.
@@ -40,6 +40,7 @@ window.TayaDatos.listo.then(function () {
     const marcas = [
       i >= LUGARES_POR_TURNO ? '<span class="marca">Extra</span>' : "",
       t.origen === "local" ? '<span class="marca">Anotada en el local</span>' : "",
+      t.demo || c.demo ? '<span class="marca marca--demo">Demo</span>' : "",
     ].join("");
     const cumple = avisoCumple(c, t.fecha);
     let estado = "";

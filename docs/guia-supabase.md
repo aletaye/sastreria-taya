@@ -171,7 +171,7 @@ Para entrar al back-office hace falta una usuaria en **Authentication** y su fic
 ### 9.3. Entrar y cargar la demostración
 1. Abrí `https://aletaye.github.io/sastreria-taya/backoffice/entrar.html` y entrá con tu correo y contraseña.
 2. Arriba aparece **Modo demostración** y el botón **Cargar demostración para hoy** (solo para administración).
-3. Tocalo: **se borra todo** (clientas, prendas, pruebas, alquileres, mensajes, también las reservas de prueba que llegaron de Cal.com) y se cargan los datos de demostración, con fechas alrededor de hoy. Se puede repetir antes de cada sesión de entrenamiento.
+3. Tocalo: se borran los datos de demostración y se vuelven a cargar, con fechas alrededor de hoy. Se puede repetir antes de cada sesión de entrenamiento. Hasta el 28/12/2026 **se borraba todo**; desde el `015` solo se borra lo que tiene la marca de demostración y los datos reales no se tocan (sección 18).
 4. Mientras esté en modo demostración, **WhatsApp se abre sin número**: nunca se le escribe a nadie por error.
 5. Las reservas nuevas de Cal.com siguen llegando solas y aparecen en "Hoy" junto con las de la demostración.
 
@@ -302,3 +302,26 @@ Primera etapa de la reserva propia, sin Cal.com: horario, probadores, días cerr
    select * from dias_cerrados where fecha >= current_date order by fecha;
    select fecha, desde, hasta, motivo from horarios_bloqueados where fecha >= current_date order by fecha, desde;
    ```
+
+## 18. La demostración ya no borra los datos reales (28/12/2026)
+Hasta ahora **"Cargar demostración para hoy" borraba todo** (clientas, prendas, pruebas, alquileres, pagos y mensajes). Ya hay datos reales (prendas catalogadas, reservas por la web), así que con el `015` cada fila sabe si es de demostración (columna `es_demo`) y el botón borra y vuelve a cargar **solo la demostración**. Archivo: `supabase/015_datos_demo.sql`.
+
+1. **Importante, hasta correr el 015: no toquen "Cargar demostración para hoy".** Todavía usa la función vieja, que borra todo.
+2. **SQL Editor** → **New query**. Pegá el contenido de `supabase/015_datos_demo.sql` y tocá **Run**. Se puede correr más de una vez y no borra nada.
+3. **Qué hace con lo que ya está cargado:** busca la última demostración (la carga en una sola operación, así que todas sus filas tienen la misma hora de creación; la saca de las clientas de demostración, celulares 099 000 101 a 099 000 114) y la marca como demostración. Lo creado en otro momento (prendas catalogadas, reservas, clientas reales) queda como real. Lo que se hizo en la pantalla sobre una clienta de demostración (una prueba anotada, un alquiler, un pago, un mensaje) también queda como demostración.
+4. **Revisá el resultado:** abajo aparece una tabla con cuántas filas de cada tabla son de demostración y cuántas reales. Si la demostración estaba cargada: 14 clientas, 36 prendas, 13 pruebas y 10 alquileres de demostración (algunas más si practicaron anotando pruebas o alquileres para ellas). Para ver las prendas reales:
+   ```sql
+   select codigo, nombre from prendas where not es_demo order by codigo;
+   ```
+   Si alguna quedara mal marcada, se corrige desde acá (la pantalla no puede cambiar esta marca):
+   ```sql
+   update prendas set es_demo = false where codigo = '1234567';   -- es real
+   ```
+5. **Qué cambia en la pantalla:**
+   - Las tarjetas de datos de demostración llevan la marca **DEMO** (borde punteado): mensajes, pruebas (en Hoy y Agenda), retiros, devoluciones, trastienda, tintorería, buscador, prendas y clientas de Inventario.
+   - "Cargar demostración para hoy" pregunta "Se borran los datos de demostración (los que tienen la marca «Demo») y se vuelven a cargar…" y **no toca lo real**.
+   - Si una prenda real se agregó a un alquiler de demostración (por ejemplo, practicando), al borrar la demostración vuelve a "disponible".
+   - Si el código de una prenda de la demostración ya lo tiene una prenda real (o lo tuvo, por una grifa cambiada), la demostración usa otro código de la misma área, desde arriba (1 999 999, 1 999 998…), y lo avisa al cargar. La prenda real no se toca.
+   - Lo nuevo que se crea en la pantalla, por la reserva web o por Cal.com es real.
+6. **Lo que no cambia:** solo administración puede cargar la demostración y solo con el modo demostración prendido. Mientras esté prendido, WhatsApp se abre sin número.
+7. **Tené en cuenta:** las pruebas de la demostración ocupan lugares en la agenda, así que la página de reserva también los ve ocupados.

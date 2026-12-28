@@ -10,7 +10,7 @@ window.TayaDatos.listo.then(function () {
   const esc = T.esc;
   const B = D.base;
   const { datos, accion, clienta, prendaPorCodigo, nombreCompleto, compromisos, enAlquileres, fecha, DIA, NOMBRE_ESTADO, avisar, avisarError, fotoHtml,
-    tintoreriaAtrasada, textoTintoreria, avisoDebe, debeAlquiler, debeClienta, verDebe,
+    tintoreriaAtrasada, textoTintoreria, avisoDebe, marcaDemo, debeAlquiler, debeClienta, verDebe,
     problemaCodigoAnterior, anterioresHtml, avisoReemplazadaHtml, botonCambiarGrifa } = D;
 
   // ── Prendas vs. clientas (la elección queda en la dirección: #prendas o #clientas) ──
@@ -79,7 +79,7 @@ window.TayaDatos.listo.then(function () {
           <p class="codigo">${T.verCodigo(p.codigo)}</p>
           ${anterioresHtml(p)}
           <p class="inv-prenda__nombre">${esc(p.nombre)}</p>
-          <p><span class="estado estado--${p.estado}">${NOMBRE_ESTADO[p.estado]}</span>${p.generico ? ' <span class="marca">Genérico</span>' : ""}</p>
+          <p><span class="estado estado--${p.estado}">${NOMBRE_ESTADO[p.estado]}</span>${p.generico ? ' <span class="marca">Genérico</span>' : ""}${marcaDemo(p)}</p>
           ${sit ? `<p class="inv-prenda__sit${tintoreriaAtrasada(p) ? " cuando--atrasado" : ""}">${esc(sit)}</p>` : ""}
           <label class="inv-web"><input type="checkbox" data-web="${p.id}"${p.web ? " checked" : ""}${p.foto ? "" : " disabled"}> En la web${p.foto ? "" : ' <span class="opcional">(necesita foto)</span>'}</label>
           <div class="foto-elegir__botones" data-foto-prenda="${p.id}">${p.foto ? D.botonesFoto("Cambiar foto") : D.botonesFoto()}</div>
@@ -179,7 +179,7 @@ window.TayaDatos.listo.then(function () {
       // Si debe algo, "Pago/Entrega" (27/12/2026): anota lo que trae, todo o una parte (hoja de más abajo).
       const debe = debeClienta(c) > 0;
       return `<li class="fila${debe ? " fila--debe" : ""}">
-        <div class="fila__cabeza"><p><strong>${esc(nombreCompleto(c))}</strong> <span class="tel">${esc(T.celularLocal(c.celular))}</span>${c.cumpleDia ? ` <span class="marca">Cumple ${D.verCumple(c)}</span>` : ""}${avisoDebe(c)}</p>
+        <div class="fila__cabeza"><p><strong>${esc(nombreCompleto(c))}</strong> <span class="tel">${esc(T.celularLocal(c.celular))}</span>${marcaDemo(c)}${c.cumpleDia ? ` <span class="marca">Cumple ${D.verCumple(c)}</span>` : ""}${avisoDebe(c)}</p>
           <span class="ayuda ayuda--chica">${alqs.length ? alqs.length + (alqs.length === 1 ? " alquiler" : " alquileres") : "Sin alquileres"}</span></div>
         ${detalle ? `<ul class="inv-alquileres" role="list">${detalle}</ul>` : ""}
         ${regalos.length ? `<p class="regalo__antes">Regalos: ${esc(regalos.join("; "))}</p>` : ""}

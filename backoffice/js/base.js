@@ -3,7 +3,8 @@
      lo que protege los datos son las reglas de la base (RLS) y el inicio de sesión. Nunca poner acá la clave secreta.
    · recargar(): lee las tablas y arma los datos con la misma forma que usaba el prototipo, así las pantallas
      siguen igual. Las acciones llaman a las funciones de la base (supabase/001 a 009) y después se vuelve a leer.
-   · Datos de demostración: aDemo() convierte los datos del prototipo (datos-prueba.js) para cargar_demo(). */
+   · Datos de demostración: aDemo() convierte los datos del prototipo (datos-prueba.js) para cargar_demo().
+     Desde el 015 (28/12/2026) cada fila trae es_demo: las pantallas lo leen como "demo" y muestran la marca "Demo". */
 (function () {
   "use strict";
   const T = window.Taya;
@@ -121,19 +122,19 @@
     T.configurarAgenda(datos.config.abiertos, datos.diasCerrados.map((d) => d.fecha));
     datos.plantillas = Object.fromEntries(plantillas.map((p) => [p.tipo, { titulo: p.titulo, texto: p.texto }]));
 
-    datos.clientas = clientas.map((c) => ({ id: c.id, nombre: c.nombre, apellido: c.apellido, celular: c.celular, correo: c.correo,
+    datos.clientas = clientas.map((c) => ({ id: c.id, demo: !!c.es_demo, nombre: c.nombre, apellido: c.apellido, celular: c.celular, correo: c.correo,
       cumpleDia: c.cumple_dia, cumpleMes: c.cumple_mes }));
-    datos.prendas = prendas.map((p) => ({ id: p.id, codigo: p.codigo, nombre: p.nombre, area: p.area, codigoViejo: p.codigo_viejo,
+    datos.prendas = prendas.map((p) => ({ id: p.id, demo: !!p.es_demo, codigo: p.codigo, nombre: p.nombre, area: p.area, codigoViejo: p.codigo_viejo,
       foto: miniDe(p.foto_url), fotoGrande: p.foto_url, generico: p.generico, estado: p.estado, disponibleDesde: p.disponible_desde,
       web: p.publicacion === "publicada", tipo: p.tipo, talle: p.talle, color: p.color, descripcion: p.descripcion,
       volvioHoy: p.volvio_en && enUruguay(p.volvio_en).fecha === hoy && p.estado !== "tintoreria" ? enUruguay(p.volvio_en).hora : null,
       // Códigos de grifa que tuvo antes (009), del más viejo al más nuevo.
       anteriores: anteriores.filter((x) => x.prenda_id === p.id).sort((x, y) => x.reemplazado_en.localeCompare(y.reemplazado_en))
         .map((x) => ({ codigo: x.codigo, motivo: x.motivo, nota: x.nota || "", fecha: enUruguay(x.reemplazado_en).fecha })) }));
-    datos.pruebas = pruebas.map((t) => ({ id: t.id, clienta: t.clienta_id, ...enUruguay(t.inicio), estado: t.estado, origen: t.origen, notas: t.notas || "" }));
+    datos.pruebas = pruebas.map((t) => ({ id: t.id, demo: !!t.es_demo, clienta: t.clienta_id, ...enUruguay(t.inicio), estado: t.estado, origen: t.origen, notas: t.notas || "" }));
     datos.alquileres = alquileres.map((a) => {
       const suyos = pagos.filter((p) => p.alquiler_id === a.id);
-      const x = { id: a.id, clienta: a.clienta_id, prueba: a.prueba_id, estado: a.estado, retiro: a.fecha_retiro, devolucion: a.fecha_devolucion,
+      const x = { id: a.id, demo: !!a.es_demo, clienta: a.clienta_id, prueba: a.prueba_id, estado: a.estado, retiro: a.fecha_retiro, devolucion: a.fecha_devolucion,
         precio: a.precio, evento: a.tipo_evento, usaNombre: a.usa_nombre || "", regalo: a.regalo, regaloDetalle: a.regalo_detalle || "",
         retiroAgendado: a.retiro_agendado || null, creado: a.creado_en,
         items: items.filter((i) => i.alquiler_id === a.id).sort(enOrden).map((i) => ({ prenda: i.prenda_id, arreglos: i.arreglos || "", hechos: i.arreglos_hechos, comentario: i.comentario || "" })),

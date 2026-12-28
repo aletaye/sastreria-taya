@@ -13,7 +13,7 @@ window.TayaDatos.listo.then(function () {
   const { ahora, DIA, HOY, PROXIMO, esHoyReal, notaCerrado, datos, guardar, fecha, clienta, prenda, prendaPorCodigo,
     nombreCompleto, nombreEnAlquiler, compromisos, chocaFechas, regalosDe, cambiarEstado, NOMBRE_ESTADO, avisar, avisarError, fotoHtml,
     tintoreriaAtrasada, textoTintoreria, apartadaPara, fueraDelLocal,
-    avisoCumple, llenarCumple, leerCumple, accion, guardarTextos, avisoDebe,
+    avisoCumple, llenarCumple, leerCumple, accion, guardarTextos, avisoDebe, marcaDemo,
     prendaPorCodigoAnterior, problemaCodigoAnterior, anterioresHtml, avisoReemplazadaHtml } = D;
   const B = D.base;
 
@@ -120,7 +120,7 @@ window.TayaDatos.listo.then(function () {
       const texto = textoDe(v);
       return `<li class="msj" data-clave="${esc(v.clave)}" tabindex="-1">
         <span class="etiqueta etiqueta--${v.tipo}">${esc(datos.plantillas[v.tipo].titulo)}</span>
-        <p class="msj__persona"><strong>${esc(nombreCompleto(c))}</strong> <span class="tel">${esc(T.celularLocal(c.celular))}</span>${avisoDebe(c)}</p>
+        <p class="msj__persona"><strong>${esc(nombreCompleto(c))}</strong> <span class="tel">${esc(T.celularLocal(c.celular))}</span>${marcaDemo(c)}${avisoDebe(c)}</p>
         <p class="msj__detalle">${esc(detalle(v))}</p>
         <label class="sr" for="txt-${esc(v.clave)}">Mensaje para ${esc(c.nombre)}</label>
         <textarea id="txt-${esc(v.clave)}" class="msj__texto" rows="5">${esc(texto)}</textarea>
@@ -249,6 +249,7 @@ window.TayaDatos.listo.then(function () {
         const marcas = [
           i >= LUGARES_POR_TURNO ? '<span class="marca">Extra</span>' : "",
           t.origen === "local" ? '<span class="marca">Anotada en el local</span>' : "",
+          t.demo || c.demo ? '<span class="marca marca--demo">Demo</span>' : "",
         ].join("");
         // Cumpleaños cerca: para ofrecerle una atención o un descuento.
         const cumple = avisoCumple(c, t.fecha);
@@ -649,7 +650,7 @@ window.TayaDatos.listo.then(function () {
 
   // Cabecera de cada fila: la clienta (o el adulto responsable) y, si la usa otra persona, quién.
   const cabezaFila = (c, extra, a) => `<div class="fila__cabeza">
-      <p><strong>${esc(nombreCompleto(c))}</strong> <span class="tel">${esc(T.celularLocal(c.celular))}</span>${avisoDebe(c)}</p>${extra || ""}
+      <p><strong>${esc(nombreCompleto(c))}</strong> <span class="tel">${esc(T.celularLocal(c.celular))}</span>${marcaDemo(a && a.demo ? a : c)}${avisoDebe(c)}</p>${extra || ""}
     </div>${a && a.usaNombre ? `<p class="fila__usa">Lo usa: ${esc(a.usaNombre)}</p>` : ""}`;
 
   // Lista plegada de los próximos días (26/12/2026, Ale), en Retiros y Devoluciones: va al final de la lista del día
@@ -837,14 +838,14 @@ window.TayaDatos.listo.then(function () {
       .sort((x, y) => (x.disponibleDesde || "").localeCompare(y.disponibleDesde || ""));
     $("lista-tintoreria").innerHTML = lista.length ? lista.map((p) => {
       if (p.volvioHoy) {
-        return `<li class="fila fila--hecha" data-id="${p.id}"><ul class="fila__prendas" role="list"><li class="linea-prenda">${fotoHtml(p, "mini")}<div><span class="codigo">${T.verCodigo(p.codigo)}</span> ${esc(p.nombre)}</div></li></ul>
+        return `<li class="fila fila--hecha" data-id="${p.id}"><ul class="fila__prendas" role="list"><li class="linea-prenda">${fotoHtml(p, "mini")}<div><span class="codigo">${T.verCodigo(p.codigo)}</span> ${esc(p.nombre)}${marcaDemo(p)}</div></li></ul>
           <div class="fila__pie"><p>Volvió a las ${p.volvioHoy} · ${p.estado === "en_trastienda" ? "a la Trastienda (apartada)" : "disponible"}</p><button type="button" class="boton boton--texto" data-deshacer-tintoreria>Deshacer</button></div></li>`;
       }
       // Si se atrasa: "Debió haber vuelto el …", con la misma letra pero en rojo. Sigue acá hasta que toquen "Volvió".
       const ap = apartadaPara(p);
       const cuando = `<span class="${tintoreriaAtrasada(p) ? "cuando--atrasado" : ""}">${esc(textoTintoreria(p))}</span>`
         + (ap ? " · apartada para " + esc(nombreCompleto(clienta(ap.clienta))) + ", retira " + esc(T.cuando(fecha(ap.retiro), DIA)) : "");
-      return `<li class="fila" data-id="${p.id}"><ul class="fila__prendas" role="list"><li class="linea-prenda">${fotoHtml(p, "mini")}<div><span class="codigo">${T.verCodigo(p.codigo)}</span> ${esc(p.nombre)}</div></li></ul>
+      return `<li class="fila" data-id="${p.id}"><ul class="fila__prendas" role="list"><li class="linea-prenda">${fotoHtml(p, "mini")}<div><span class="codigo">${T.verCodigo(p.codigo)}</span> ${esc(p.nombre)}${marcaDemo(p)}</div></li></ul>
         <div class="fila__pie"><p class="fila__cuando">${cuando}</p><button type="button" class="boton boton--borde" data-volvio>Volvió: disponible</button></div></li>`;
     }).join("") : '<li class="vacio">No hay prendas en tintorería.</li>';
     $("n-tintoreria").textContent = lista.filter((p) => !p.volvioHoy).length || "";
@@ -906,7 +907,7 @@ window.TayaDatos.listo.then(function () {
     const lineas = enCursoDe(c);
     const ultimo = datos.alquileres.filter((a) => a.clienta === c.id && a.estado === "devuelto").sort((x, y) => y.devolucion.localeCompare(x.devolucion))[0];
     return `<li class="fila hallazgo">
-      <p><strong>${esc(nombreCompleto(c))}</strong> <a class="tel" href="tel:${esc(c.celular)}">${esc(T.celularLocal(c.celular))}</a>${avisoDebe(c)}</p>
+      <p><strong>${esc(nombreCompleto(c))}</strong> <a class="tel" href="tel:${esc(c.celular)}">${esc(T.celularLocal(c.celular))}</a>${marcaDemo(c)}${avisoDebe(c)}</p>
       ${lineas.length ? lineas.map((l) => `<div class="hallazgo__linea"><p>${l.texto}</p>${l.prendas ? `<p class="hallazgo__prendas">${l.prendas}</p>` : ""}
         ${l.ir ? `<a href="#${l.ir.seccion}" data-ir="${esc(l.ir.sel)}">Ver en ${l.ir.nombre}</a>` : ""}</div>`).join("")
         : `<p class="ayuda">Nada en curso.${ultimo ? " Último alquiler: devolvió " + esc(T.diaCorto.format(fecha(ultimo.devolucion))) + "." : ""}</p>`}
@@ -950,7 +951,7 @@ window.TayaDatos.listo.then(function () {
     $("resultado").innerHTML =
       (clientas.length ? `<ul class="filas" role="list">${clientas.slice(0, MAX_RESULTADOS).map(tarjetaClienta).join("")}</ul>${masDe(clientas.length, "clientas")}` : "")
       + (prendas.length ? `<p class="hallazgo__titulo">Prendas</p><ul class="hallazgo__prendas-lista" role="list">${prendas.slice(0, MAX_RESULTADOS).map((p) =>
-          `<li><button type="button" class="boton boton--texto" data-ver-codigo="${p.codigo}"><span class="codigo">${T.verCodigo(p.codigo)}</span> ${esc(p.nombre)}</button> <span class="estado estado--${p.estado}">${NOMBRE_ESTADO[p.estado]}</span></li>`).join("")}</ul>${masDe(prendas.length, "prendas")}` : "");
+          `<li><button type="button" class="boton boton--texto" data-ver-codigo="${p.codigo}"><span class="codigo">${T.verCodigo(p.codigo)}</span> ${esc(p.nombre)}</button> <span class="estado estado--${p.estado}">${NOMBRE_ESTADO[p.estado]}</span>${marcaDemo(p)}</li>`).join("")}</ul>${masDe(prendas.length, "prendas")}` : "");
   }
 
   $("resultado").addEventListener("click", (e) => {
@@ -1005,7 +1006,7 @@ window.TayaDatos.listo.then(function () {
         <p class="ficha__codigo"><span class="codigo">${T.verCodigo(p.codigo)}</span>${p.codigoViejo ? ` <span class="ficha__viejo">antes ${esc(p.codigoViejo)}</span>` : ""}</p>
         ${anterioresHtml(p)}
         <p class="ficha__nombre">${esc(p.nombre)}</p>
-        <p class="ficha__datos"><span class="estado estado--${p.estado}">${NOMBRE_ESTADO[p.estado]}</span> ${T.NOMBRE_AREA[p.area]}</p>
+        <p class="ficha__datos"><span class="estado estado--${p.estado}">${NOMBRE_ESTADO[p.estado]}</span> ${T.NOMBRE_AREA[p.area]}${marcaDemo(p)}</p>
         ${situaciones.map((s) => `<p class="ficha__situacion">${s}</p>`).join("")}
         ${lineaSeisMeses(recientes((a) => a.items.some((i) => i.prenda === p.id)))}
         <div class="foto-elegir__botones" data-foto-prenda="${p.id}">${p.foto ? D.botonesFoto("Cambiar foto") : D.botonesFoto()}</div>

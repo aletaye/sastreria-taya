@@ -8,7 +8,8 @@
    con su crédito en CREDITOS. Algunas prendas no tienen foto a propósito ("Foto pendiente").
    Las fechas se arman alrededor del día que muestra la pantalla, así siempre hay movimiento.
    Desde el 11/12/2026 se usan para la DEMOSTRACIÓN sobre la base: "Cargar demostración para hoy" los manda a
-   cargar_demo() (supabase/006_conexion.sql; base.js los convierte). Se borran cuando María y Nazarena den el OK. */
+   cargar_demo() (supabase/006_conexion.sql; base.js los convierte). Se borran cuando María y Nazarena den el OK.
+   Desde el 015 (28/12/2026) se cargan con es_demo = true: "Cargar demostración" borra solo esas filas, nunca los datos reales. */
 (function () {
   "use strict";
   const T = window.Taya;
