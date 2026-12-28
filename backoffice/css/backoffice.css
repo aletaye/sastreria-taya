@@ -271,7 +271,19 @@ html.ocupado, html.ocupado * { cursor: progress; }
 .marca { display: inline-block; padding: 0 6px; border-radius: 4px; background: var(--crema); border: 1px solid var(--linea);
   font-size: 12px; font-weight: 600; color: var(--tinta-suave); }
 /* "Elegir de mis contactos" debajo del celular (Anotar prueba; solo Chrome para Android) */
-.campo__contactos { margin-top: 4px; justify-self: start; }
+/* Campo y botón en la misma fila (como Buscar); el botón con ícono arriba, como los de la barra de las tarjetas.
+   Los dos quedan de la misma altura. */
+.campo__fila { display: flex; gap: 8px; align-items: stretch; }
+.campo__fila > input { flex: 1; width: 0; min-width: 0; }
+.campo__fila .campo__contactos { flex: 0 0 auto; width: 104px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 48px; padding: 6px 4px; border: 1px solid var(--tinta-suave); border-radius: 8px; background: var(--crema);
+  font: 600 13px/1.2 var(--texto); color: var(--tinta); text-align: center; cursor: pointer; }
+.campo__fila .campo__contactos[hidden] { display: none; }
+.campo__fila .campo__contactos[data-ic]::before { width: 22px; height: 22px; }
+.campo__contactos:active { transform: scale(0.97); }
+.campo__contactos:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+@media (hover: hover) { .campo__contactos:hover { background: var(--linea); } }
+@media (prefers-reduced-motion: reduce) { .campo__contactos:active { transform: none; } }
 /* Datos de demostración (015, 28/12/2026): borde punteado y letra tinta, para distinguirlos de un vistazo de los reales */
 .marca--demo { margin-left: 4px; border: 1px dashed var(--tinta-suave); background: transparent; color: var(--tinta);
   letter-spacing: .06em; text-transform: uppercase; }

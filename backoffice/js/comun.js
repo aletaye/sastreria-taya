@@ -571,8 +571,10 @@
     <div class="hoja__cuerpo">
       <div class="campo">
         <label for="ap-celular">Celular</label>
-        <input id="ap-celular" type="tel" inputmode="tel" autocomplete="off" placeholder="099 123 456" aria-describedby="ap-existe">
-        <button type="button" class="boton boton--borde boton--chico campo__contactos" id="ap-contactos" data-ic="contacto" hidden>Elegir de mis contactos</button>
+        <div class="campo__fila">
+          <input id="ap-celular" type="tel" inputmode="tel" autocomplete="off" placeholder="099 123 456" aria-describedby="ap-existe">
+          <button type="button" class="campo__contactos" id="ap-contactos" data-ic="contacto" hidden>Elegir de mis contactos</button>
+        </div>
         <p class="campo__nota" id="ap-existe" aria-live="polite"></p>
       </div>
       <div class="campo">
