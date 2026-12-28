@@ -270,6 +270,8 @@ html.ocupado, html.ocupado * { cursor: progress; }
 .boton--chico { min-height: 40px; padding: 0 12px; font-size: 15px; }
 .marca { display: inline-block; padding: 0 6px; border-radius: 4px; background: var(--crema); border: 1px solid var(--linea);
   font-size: 12px; font-weight: 600; color: var(--tinta-suave); }
+/* "Elegir de mis contactos" debajo del celular (Anotar prueba; solo Chrome para Android) */
+.campo__contactos { margin-top: 4px; justify-self: start; }
 /* Datos de demostración (015, 28/12/2026): borde punteado y letra tinta, para distinguirlos de un vistazo de los reales */
 .marca--demo { margin-left: 4px; border: 1px dashed var(--tinta-suave); background: transparent; color: var(--tinta);
   letter-spacing: .06em; text-transform: uppercase; }

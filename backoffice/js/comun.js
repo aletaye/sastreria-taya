@@ -572,6 +572,7 @@
       <div class="campo">
         <label for="ap-celular">Celular</label>
         <input id="ap-celular" type="tel" inputmode="tel" autocomplete="off" placeholder="099 123 456" aria-describedby="ap-existe">
+        <button type="button" class="boton boton--borde boton--chico campo__contactos" id="ap-contactos" data-ic="contacto" hidden>Elegir de mis contactos</button>
         <p class="campo__nota" id="ap-existe" aria-live="polite"></p>
       </div>
       <div class="campo">
@@ -622,6 +623,7 @@
     $("ap-existe").textContent = "";
     $("ap-error").textContent = "";
     llenarCumple("ap-cumple-dia", "ap-cumple-mes", null);
+    $("ap-contactos").hidden = !hayContactos;
     anotar = { dia, listo };
     $("dlg-prueba").showModal();
     $("ap-celular").focus();
@@ -633,6 +635,46 @@
     $("ap-existe").textContent = c ? "Ya es clienta: " + nombreCompleto(c) + "." : "";
     if (c) { $("ap-nombre").value = c.nombre; $("ap-apellido").value = c.apellido || ""; }
     if (c && c.cumpleDia) llenarCumple("ap-cumple-dia", "ap-cumple-mes", c);
+  });
+  // ── "Elegir de mis contactos" (28/12/2026, Ale): Contact Picker API, solo Chrome para Android. En otros navegadores
+  // el botón no aparece. Llena celular, nombre y apellido del formulario; no guarda nada: lo que queda es lo que se
+  // confirma al tocar "Anotar". Sirve para cualquier alta de clienta: elegirContacto({ celular, nombre, apellido, error }).
+  const hayContactos = "contacts" in navigator && "ContactsManager" in window;
+  async function elegirContacto(campos) {
+    let lista;
+    try {
+      lista = await navigator.contacts.select(["name", "tel"], { multiple: false });
+    } catch (err) {
+      $(campos.error).textContent = "No se pudo abrir la lista de contactos. Escribí el celular a mano.";
+      return;
+    }
+    if (!lista || !lista.length) return; // canceló: no se toca nada
+    const k = lista[0];
+    // Nombre: primera palabra = nombre, el resto = apellido (se puede corregir en el formulario).
+    const partes = String((k.name || []).find((n) => n && n.trim()) || "").trim().split(/\s+/).filter(Boolean);
+    // Teléfono: el primer celular válido de Uruguay (099 123 456), sacando +598, espacios y guiones.
+    const cel = (k.tel || []).map(normalizarCelular).find(Boolean);
+    $(campos.error).textContent = "";
+    if (partes.length) {
+      $(campos.nombre).value = partes[0];
+      $(campos.apellido).value = partes.slice(1).join(" ");
+    }
+    if (!cel) {
+      $(campos.celular).value = "";
+      $(campos.celular).dispatchEvent(new Event("input", { bubbles: true }));
+      $(campos.error).textContent = (k.tel || []).length
+        ? "Ese contacto no tiene un celular de Uruguay (09X XXX XXX). Escribilo a mano."
+        : "Ese contacto no tiene teléfono. Escribí el celular a mano.";
+      $(campos.celular).focus();
+      return;
+    }
+    $(campos.celular).value = T.celularLocal(cel);
+    // La misma revisión que al escribirlo a mano ("Ya es clienta: …", que además trae su nombre guardado).
+    $(campos.celular).dispatchEvent(new Event("input", { bubbles: true }));
+    $(campos.nombre).focus();
+  }
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#ap-contactos")) elegirContacto({ celular: "ap-celular", nombre: "ap-nombre", apellido: "ap-apellido", error: "ap-error" });
   });
   document.addEventListener("submit", (e) => {
     if (e.target.id !== "form-prueba") return;
