@@ -154,7 +154,10 @@ begin
     reserva_dias_max     = (p ->> 'reserva_dias_max')::int,
     reserva_dias_min     = (p ->> 'reserva_dias_min')::int,
     reserva_personas_max = (p ->> 'reserva_personas_max')::int,
-    reserva_aviso_dias   = (p ->> 'reserva_aviso_dias')::int;
+    reserva_aviso_dias   = (p ->> 'reserva_aviso_dias')::int
+  -- Supabase rechaza un update sin where ("UPDATE requires a WHERE clause", corregido el 28/12/2026).
+  -- La tabla tiene una sola fila y su id es siempre true: "where id" elige esa fila.
+  where id;
 exception
   when check_violation then raise exception 'Revisá los números: algún valor está fuera de lo permitido.';
   when invalid_text_representation then raise exception 'Revisá los números: hay un valor que no es un número.';
