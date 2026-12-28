@@ -124,6 +124,7 @@ Todas con `backoffice/prueba-bluetooth.html` (página de pruebas, sin enlace en 
 | 7 (`737f38b`) | Etiqueta de 100 × 150 y consultas de estado | Etiqueta bien. Estado: respuestas distintas para normal, tapa abierta y sin rollo (tabla de arriba) |
 | Back-office (`9396937`) | Botón "Imprimir por Bluetooth" | Probado con una impresora simulada; **falta probarlo con la impresora real** |
 | Back-office, primera prueba real (28/12) | Imprimir desde Retiros | Decía "Etiqueta mandada" pero no imprimía: se cerraba la conexión antes de que llegaran los datos. **Corregido** (confirmación de llegada, ver arriba) |
+| Back-office con la corrección (`a9ea86f`, 28/12) | Imprimir desde Retiros | **Funciona**: la etiqueta sale bien |
 
 ### Lo que se descartó y por qué
 - **Web Bluetooth (BLE):** con la X4 la conexión se cuelga y deja ocupada la impresora (mientras tanto el puerto serie falla con "Failed to open serial port"). En la página de pruebas quedó plegada, por si se prueba otra impresora.
@@ -155,7 +156,8 @@ Todas con `backoffice/prueba-bluetooth.html` (página de pruebas, sin enlace en 
 | El dibujo queda en un extremo de la etiqueta | La medida configurada es más chica que la etiqueta real | Poner la medida real en Ajustes de la impresora |
 
 ## Pendientes
-1. **Probar el botón del back-office con la impresora real** (conexión automática las veces siguientes, avisos, etiqueta en verde).
+1. ~~Probar el botón del back-office con la impresora real.~~ **Hecho el 28/12/2026: las etiquetas salen bien desde el back-office** (después de la corrección de la confirmación de llegada).
+1b. **Ajustar el diseño de la etiqueta** cuando María y Nazarena decidan el tamaño exacto del rollo (hoy se usa 100 × 150).
 2. iPhone: confirmar si la app Marklife recibe imágenes y, si sí, sumar "Compartir para imprimir".
 3. Pasar "Imprimir desde el navegador" a 100 × 150 para usar la X4 desde la computadora.
 4. Ver el aviso de "rollo por terminarse" cuando haya un rollo casi vacío.

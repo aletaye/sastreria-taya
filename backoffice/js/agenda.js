@@ -1,5 +1,5 @@
 /* Sastrería Taya — pantalla "Agenda" (20/12/2026, pedida por Ale).
-   Las pruebas de cualquier día, igual que "Pruebas" en "Hoy": cada turno de 30 minutos con sus 2 lugares, quién viene
+   Las pruebas de cualquier día, igual que "Pruebas" en "Hoy": cada turno con sus lugares (Configuración, 013), quién viene
    y cuántos lugares quedan libres. Las pruebas son las mismas de la base: las reservas de Cal.com (llegan solas por el
    webhook, supabase/004) y las anotadas en el local. Los turnos salen de comun.js (los mismos que usa "Hoy").
    En cada lugar libre (de hoy en adelante) se puede "Anotar", con la misma hoja que "Hoy" (comun.js, anotar_prueba).
@@ -85,13 +85,14 @@ window.TayaDatos.listo.then(function () {
     let libres = 0;
     $("agenda-turnos").innerHTML = turnos.map((tu) => {
       const gente = pruebas.filter((t) => t.hora === tu.hora);
-      const vacios = Math.max(0, LUGARES_POR_TURNO - gente.length);
+      const vacios = tu.bloqueado !== null ? 0 : Math.max(0, LUGARES_POR_TURNO - gente.length);
       const yaPaso = pasado || (esHoy && tu.fin <= minutosAhora);
       if (!yaPaso) libres += vacios;
       const clase = yaPaso ? " turno--pasado" : esHoy && tu.inicio <= minutosAhora ? " turno--ahora" : "";
       // Lugar libre: se puede anotar (igual que en "Hoy") si el turno todavía no pasó; si pasó, "Sin reserva".
-      const textoLibre = vacios === LUGARES_POR_TURNO ? "Turno libre" : "1 lugar libre";
-      const libre = !vacios || !abierto ? ""
+      const textoLibre = vacios === LUGARES_POR_TURNO ? "Turno libre" : vacios === 1 ? "1 lugar libre" : vacios + " lugares libres";
+      const libre = tu.bloqueado !== null && abierto ? `<li class="lugar lugar--libre lugar--bloqueado"><span>${esc(D.textoBloqueo(tu.bloqueado))}</span></li>`
+        : !vacios || !abierto ? ""
         : yaPaso ? '<li class="lugar lugar--libre lugar--libre-agenda"><span>Sin reserva</span></li>'
         : `<li class="lugar lugar--libre"><button type="button" data-anotar="${tu.hora}">${textoLibre} · <span>Anotar</span></button></li>`;
       return `<li class="turno${clase}">

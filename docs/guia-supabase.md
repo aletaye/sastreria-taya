@@ -288,3 +288,17 @@ Cuando María y Nazarena den el OK: borrar los datos de demostración y apagar e
    order by p.fecha;
    ```
 6. **Si se anotó mal:** por ahora no hay "Deshacer" en la pantalla. Se borra ese pago en el SQL Editor (`delete from pagos where id = '…'`, con el id que da la consulta de arriba agregando `p.id`).
+
+## 16. Configuración de la agenda (28/12/2026)
+Primera etapa de la reserva propia, sin Cal.com: horario, probadores, días cerrados y horarios bloqueados se cargan desde el back-office.
+1. **Orden:** primero el 013, después se publica la pantalla. Si la pantalla llega antes, todo sigue andando con el horario de siempre y "Configuración" avisa que falta el 013 (se ve pero no se puede cambiar).
+2. **SQL Editor** → **New query**. Pegá el contenido de `supabase/013_configuracion_agenda.sql` y tocá **Run**. Se puede correr más de una vez y no borra nada.
+3. Abajo tiene que aparecer una fila: `horario_semana` con los 7 días (del `"0"` domingo, vacío, al `"6"` sábado), `dias_abiertos` = `{1,2,3,4,5,6}`, `probadores` 2, `duracion_prueba_min` 30, las reglas de la web (21, 1, 4, 15) y `tabla_bloqueos` = `horarios_bloqueados`.
+4. **Qué cambia:** en el menú del nombre aparece **Configuración**. Ahí se carga el horario de cada día (un día sin horario queda cerrado; puede tener hasta 3 horarios, por ejemplo mañana y tarde), los probadores (lugares por turno), la duración del turno, los días cerrados y feriados, y los horarios bloqueados (unas horas de un día). Hoy, Agenda y "Anotar" lo usan enseguida. Las reglas de "Reserva por la web" se guardan ya, pero se usan cuando esté la página de reserva (etapa 2).
+5. **Quién puede:** solo administración (lo controla la base). El resto del equipo ve la pantalla para consultar.
+6. **Lo que no hace:** cerrar un día o bloquear un horario **no borra ni mueve** las pruebas anotadas; la pantalla avisa "Hay 2 pruebas anotadas: avisales…". Tampoco cambia Cal.com: mientras siga funcionando, un feriado o un bloqueo hay que cargarlo también ahí.
+7. Para ver lo cargado desde el SQL Editor:
+   ```sql
+   select * from dias_cerrados where fecha >= current_date order by fecha;
+   select fecha, desde, hasta, motivo from horarios_bloqueados where fecha >= current_date order by fecha, desde;
+   ```

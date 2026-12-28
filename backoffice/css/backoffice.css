@@ -103,6 +103,9 @@ html.ocupado, html.ocupado * { cursor: progress; }
   background: var(--blanco); color: var(--tinta); font: 500 17px var(--texto); text-align: center; }
 .agenda__hoy { margin-top: -6px; }
 .lugar--libre-agenda span { display: flex; align-items: center; min-height: 44px; padding: 0 10px; color: var(--tinta-suave); }
+/* Turno en un horario bloqueado (Configuración, 28/12/2026): no se anota; rayado para distinguirlo de un lugar libre. */
+.lugar--bloqueado { background: repeating-linear-gradient(135deg, transparent 0 8px, rgb(17 38 47 / 0.05) 8px 16px); }
+.lugar--bloqueado span { display: flex; align-items: center; min-height: 44px; padding: 0 10px; color: var(--tinta-suave); }
 .lugar--agenda .lugar__hecho { flex-basis: 100%; }
 .lugar__hecho--no { color: var(--tinta-suave); }
 .lugar--nuevo { outline: 2px solid var(--esmeralda); outline-offset: 1px; }
@@ -513,3 +516,39 @@ html.ocupado, html.ocupado * { cursor: progress; }
 .entrar__form { width: 100%; max-width: 400px; gap: 16px; }
 .entrar__logo { width: 64px; height: 64px; border-radius: 50%; }
 .entrar h1 { font: 400 32px/1.1 var(--titulos); }
+
+/* ── Configuración (28/12/2026, supabase/013): misma columna angosta que la Agenda ── */
+.config { display: grid; gap: 16px; }
+.config__form { display: grid; gap: 16px; }
+.config__semana, .franjas, .config__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.config__dia { display: grid; gap: 6px; padding: 10px 12px; border-radius: 8px; background: var(--blanco); border: 1px solid var(--linea); }
+.config__dia--cerrado { background: transparent; border-style: dashed; }
+.config__nombre { font-weight: 600; }
+.config__franjas { display: grid; gap: 6px; justify-items: start; }
+.config__cerrado { margin: 0; color: var(--tinta-suave); }
+.franja { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.franja input { min-height: 44px; padding: 0 8px; border: 1px solid var(--tinta-suave); border-radius: 8px; background: var(--blanco);
+  font: 16px var(--texto); color: var(--tinta); }
+.franja__quitar { min-height: 44px; font-size: 14px; }
+.config__dia .boton--texto[data-agregar-franja] { min-height: 44px; padding: 0 4px; color: var(--esmeralda); font-weight: 600; }
+/* "Guardar cambios" queda a la vista (pegado abajo) solo mientras hay cambios sin guardar. */
+.config__guardar { display: grid; gap: 8px; }
+.config__guardar--sucio { position: sticky; bottom: 0; z-index: 2; padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to bottom, transparent, var(--crema) 30%); }
+.config__guardar .boton:disabled { background: transparent; color: var(--tinta-suave); border: 1px dashed var(--tinta-suave); cursor: default; }
+.config__guardar .boton:disabled::before { display: none; }
+.config__guardar .ayuda:empty { display: none; }
+.config__agregar { display: grid; gap: 12px; padding: 12px; border-radius: 8px; background: var(--crema); }
+.config__agregar .boton { justify-self: start; }
+.config__horas { grid-template-columns: 1fr 1fr; }
+.config__item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 8px;
+  background: var(--blanco); border: 1px solid var(--linea); }
+.config__dato { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.config__dato span { color: var(--tinta-suave); font-size: 15px; }
+.config__dato .config__aviso { color: var(--bordo); font-weight: 500; }
+.config__vacio { color: var(--tinta-suave); font-size: 15px; }
+@media (min-width: 600px) {
+  .config__dia { grid-template-columns: 110px minmax(0, 1fr); align-items: start; }
+  .config__nombre { padding-top: 10px; }
+  .config .campos-2 { grid-template-columns: 1fr 1fr; }
+}

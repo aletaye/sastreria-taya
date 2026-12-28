@@ -37,14 +37,27 @@
   }
 
   // ── Fechas (hora local del navegador = Uruguay) ──
-  const DIAS_ABIERTOS = [1, 2, 3, 4, 5, 6]; // lunes a sábado
-  const DIAS_CERRADOS = ["2026-12-25", "2027-01-01"];
+  // Días abiertos y cerrados: desde el 28/12/2026 (supabase/013) salen de la pantalla "Configuración".
+  // base.js los lee de la base en cada recarga (configurarAgenda) y los guarda en el navegador, para que al abrir
+  // la página ya se sepa qué día mostrar antes de que llegue la base. Lo de acá abajo es solo la primera vez.
+  const agenda = { abiertos: [1, 2, 3, 4, 5, 6], cerrados: ["2026-12-25", "2027-01-01"] };
+  const CLAVE_AGENDA = "taya-agenda";
+  try {
+    const g = JSON.parse(localStorage.getItem(CLAVE_AGENDA));
+    if (g && Array.isArray(g.abiertos) && g.abiertos.length && Array.isArray(g.cerrados)) Object.assign(agenda, g);
+  } catch (e) { /* sin almacenamiento: quedan los de arriba */ }
+  function configurarAgenda(abiertos, cerrados) {
+    if (!abiertos.length) return; // sin ningún día abierto, siguienteDiaAbierto no terminaría nunca
+    agenda.abiertos = abiertos;
+    agenda.cerrados = cerrados;
+    try { localStorage.setItem(CLAVE_AGENDA, JSON.stringify(agenda)); } catch (e) { /* nada */ }
+  }
   const iso = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   const sumarDias = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
-  const estaAbierto = (d) => DIAS_ABIERTOS.includes(d.getDay()) && !DIAS_CERRADOS.includes(iso(d));
+  const estaAbierto = (d) => agenda.abiertos.includes(d.getDay()) && !agenda.cerrados.includes(iso(d));
   function siguienteDiaAbierto(d) {
     let x = sumarDias(d, 1);
-    while (!estaAbierto(x)) x = sumarDias(x, 1);
+    for (let i = 0; i < 400 && !estaAbierto(x); i++) x = sumarDias(x, 1);
     return x;
   }
   const diaLargo = new Intl.DateTimeFormat("es-UY", { weekday: "long", day: "numeric", month: "long" });
@@ -80,7 +93,7 @@
 
   window.Taya = {
     AREAS, NOMBRE_AREA, areaDeCodigo, revisarCodigo, problemaCodigo, verCodigo,
-    iso, sumarDias, estaAbierto, siguienteDiaAbierto, diaLargo, diaCorto, mismaFecha, cuando, diasEntre,
+    iso, sumarDias, estaAbierto, siguienteDiaAbierto, configurarAgenda, diaLargo, diaCorto, mismaFecha, cuando, diasEntre,
     pesos, celularLocal, celularWhatsApp, esc, listaPrendas, rellenar,
   };
 })();

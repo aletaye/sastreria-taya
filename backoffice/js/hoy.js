@@ -19,7 +19,7 @@ window.TayaDatos.listo.then(function () {
 
   // En modo demostración, WhatsApp se abre SIN número: así nunca le escribimos a un desconocido.
   const modoPrueba = () => datos.modoDemo;
-  // Turnos (horario, 30 minutos, 2 probadores): en comun.js, los mismos que usa "Agenda".
+  // Turnos (horario, duración y probadores de "Configuración"): en comun.js, los mismos que usa "Agenda".
   const LUGARES_POR_TURNO = D.LUGARES_POR_TURNO;
   const DIAS_TINTORERIA = D.DIAS_TINTORERIA;
   // Quien inició sesión firma los mensajes.
@@ -240,7 +240,7 @@ window.TayaDatos.listo.then(function () {
     let libres = 0;
     $("turnos").innerHTML = turnosDelDia().map((tu) => {
       const gente = deHoy.filter((t) => t.hora === tu.hora);
-      const vacios = Math.max(0, LUGARES_POR_TURNO - gente.length);
+      const vacios = tu.bloqueado !== null ? 0 : Math.max(0, LUGARES_POR_TURNO - gente.length);
       libres += vacios;
       const clase = !esHoyReal ? "" : tu.fin <= minutosAhora ? " turno--pasado" : tu.inicio <= minutosAhora ? " turno--ahora" : "";
       const lugares = gente.map((t, i) => {
@@ -274,8 +274,9 @@ window.TayaDatos.listo.then(function () {
           <div class="lugar__acciones">${acciones}</div>
         </li>`;
       }).join("");
-      const libre = vacios
-        ? `<li class="lugar lugar--libre"><button type="button" data-anotar="${tu.hora}">${vacios === LUGARES_POR_TURNO ? "Turno libre" : "1 lugar libre"} · <span>Anotar</span></button></li>`
+      const libre = tu.bloqueado !== null ? `<li class="lugar lugar--libre lugar--bloqueado"><span>${esc(D.textoBloqueo(tu.bloqueado))}</span></li>`
+        : vacios
+        ? `<li class="lugar lugar--libre"><button type="button" data-anotar="${tu.hora}">${vacios === LUGARES_POR_TURNO ? "Turno libre" : vacios === 1 ? "1 lugar libre" : vacios + " lugares libres"} · <span>Anotar</span></button></li>`
         : "";
       return `<li class="turno${clase}">
         <span class="turno__hora">${tu.hora}${clase.includes("ahora") ? ' <span class="turno__ahora">ahora</span>' : ""}</span>
@@ -304,7 +305,8 @@ window.TayaDatos.listo.then(function () {
     if (!b) return;
     const turnos = turnosDelDia();
     const minutosAhora = ahora.getHours() * 60 + ahora.getMinutes();
-    const sugerido = b.dataset.anotar || (esHoyReal ? (turnos.find((t) => t.fin > minutosAhora) || turnos[0]).hora : turnos[0].hora);
+    const abiertos = turnos.filter((t) => t.bloqueado === null);
+    const sugerido = b.dataset.anotar || ((esHoyReal ? abiertos.find((t) => t.fin > minutosAhora) : abiertos[0]) || turnos[0] || {}).hora;
     D.abrirAnotar(HOY, sugerido, (id) => $("turnos").querySelector(`[data-id="${id}"] button`)?.focus());
   });
 

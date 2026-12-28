@@ -56,25 +56,32 @@
   document.addEventListener("visibilitychange", refrescar);
   setInterval(refrescar, 120000);
 
-  // ── Turnos de prueba: los mismos de la agenda de Cal.com (lunes a sábado, 10 a 12 y 16 a 19:30, cada 30 minutos,
-  // 2 probadores). Los usan "Hoy" (Pruebas) y "Agenda". Si cambia el horario en Cal.com, hay que cambiarlo acá también.
-  const LUGARES_POR_TURNO = 2;
-  const HORARIO = [["10:00", "12:00"], ["16:00", "19:30"]];
-  const DURACION = 30;
+  // ── Turnos de prueba. Los usan "Hoy" (Pruebas), "Agenda" y la hoja "Anotar".
+  // Desde el 28/12/2026 (supabase/013) salen de la pantalla "Configuración": el horario de ese día de la semana,
+  // la duración del turno y los probadores (= lugares por turno). Un turno que se pisa con un horario bloqueado
+  // lleva bloqueado = motivo ("" si no tiene): no se ofrece para anotar, pero se muestra si alguien ya estaba anotada.
+  const config = () => datos.config || { semana: {}, probadores: 2, duracion: 30 };
   const pruebasDelDia = (iso) => datos.pruebas.filter((t) => t.fecha === iso && t.estado !== "cancelada");
+  const aMin = (h) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
+  const aHora = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+  function bloqueoDe(iso, inicio, fin) {
+    const b = (datos.bloqueos || []).find((x) => x.fecha === iso && aMin(x.desde) < fin && aMin(x.hasta) > inicio);
+    return b ? b.motivo : null;
+  }
   function turnosDelDia(iso) {
+    const { semana, duracion } = config();
     const lista = [];
-    const aMin = (h) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3));
-    const aHora = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
-    for (const [desde, hasta] of HORARIO) {
-      for (let m = aMin(desde); m + DURACION <= aMin(hasta); m += DURACION) lista.push({ hora: aHora(m), inicio: m, fin: m + DURACION });
+    for (const f of semana[fecha(iso).getDay()] || []) {
+      for (let m = aMin(f.desde); m + duracion <= aMin(f.hasta); m += duracion) lista.push({ hora: aHora(m), inicio: m, fin: m + duracion });
     }
-    // Una prueba a una hora que no está en la grilla (por ejemplo, si cambia el horario) igual se muestra.
+    // Una prueba a una hora que no está en la grilla (por ejemplo, si cambió el horario) igual se muestra.
     for (const t of pruebasDelDia(iso)) {
-      if (!lista.some((tu) => tu.hora === t.hora)) lista.push({ hora: t.hora, inicio: aMin(t.hora), fin: aMin(t.hora) + DURACION });
+      if (!lista.some((tu) => tu.hora === t.hora)) lista.push({ hora: t.hora, inicio: aMin(t.hora), fin: aMin(t.hora) + duracion });
     }
+    for (const tu of lista) tu.bloqueado = bloqueoDe(iso, tu.inicio, tu.fin);
     return lista.sort((x, y) => x.inicio - y.inicio);
   }
+  const textoBloqueo = (motivo) => "Horario bloqueado" + (motivo ? " · " + motivo : "");
 
   const clienta = (id) => datos.clientas.find((c) => c.id === id);
   const prenda = (id) => datos.prendas.find((p) => p.id === id);
@@ -598,12 +605,15 @@
     const deDia = pruebasDelDia(dia);
     const turnos = turnosDelDia(dia);
     $("ap-hora").innerHTML = turnos.map((tu) => {
-      const libres = LUGARES_POR_TURNO - deDia.filter((t) => t.hora === tu.hora).length;
-      const texto = libres > 0 ? (libres === 1 ? "1 lugar libre" : libres + " lugares libres") : "lleno, entra como extra";
+      const libres = config().probadores - deDia.filter((t) => t.hora === tu.hora).length;
+      const texto = tu.bloqueado !== null ? "bloqueado, entra como extra"
+        : libres > 0 ? (libres === 1 ? "1 lugar libre" : libres + " lugares libres") : "lleno, entra como extra";
       return `<option value="${tu.hora}">${tu.hora} · ${texto}</option>`;
     }).join("");
     $("form-prueba").reset();
-    $("ap-hora").value = turnos.some((t) => t.hora === sugerida) ? sugerida : turnos[0].hora;
+    if (!turnos.length) { avisarError("Ese día no hay horario de atención (ver Configuración)."); return; }
+    const sinBloqueo = turnos.filter((t) => t.bloqueado === null);
+    $("ap-hora").value = turnos.some((t) => t.hora === sugerida) ? sugerida : (sinBloqueo[0] || turnos[0]).hora;
     const titulo = T.diaLargo.format(fecha(dia)).replace(",", "");
     // Para qué día se anota (en la Agenda puede ser cualquiera: que se vea bien).
     $("ap-dia").textContent = dia === T.iso(ahora) ? "Hoy, " + titulo : titulo.charAt(0).toUpperCase() + titulo.slice(1);
@@ -653,9 +663,10 @@
     if (e.target.closest("[data-cerrar]")) e.target.closest("dialog").close();
   });
 
-  // ── Cabecera: el nombre de quien inició sesión abre el menú (Hoy, Inventario, Agenda y Salir; 20/12/2026)
+  // ── Cabecera: el nombre de quien inició sesión abre el menú (Hoy, Inventario, Agenda y Salir; 20/12/2026; Configuración, 28/12/2026)
   // y, en modo demostración, el aviso y "Cargar demostración para hoy" ──
-  const PAGINAS = [["hoy.html", "Hoy", "sol"], ["inventario.html", "Inventario", "percha"], ["agenda.html", "Agenda", "calendario"]];
+  const PAGINAS = [["hoy.html", "Hoy", "sol"], ["inventario.html", "Inventario", "percha"], ["agenda.html", "Agenda", "calendario"],
+    ["configuracion.html", "Configuración", "ajustes"]];
   function pintarCabecera() {
     const yo = $("yo");
     const actual = location.pathname.split("/").pop() || "hoy.html";
@@ -704,7 +715,7 @@
     ahora, DIA, HOY, notaCerrado, esHoyReal: T.mismaFecha(DIA, ahora), PROXIMO: T.siguienteDiaAbierto(DIA), DIAS_TINTORERIA,
     datos, listo, accion, pantalla, guardarTextos, base: B, fecha, clienta, prenda, prendaPorCodigo, nombreCompleto, compromisos, enAlquileres, chocaFechas, regalosDe, cambiarEstado,
     tintoreriaAtrasada, textoTintoreria, apartadaPara, fueraDelLocal, NOMBRE_ESTADO, avisar, avisarError, fotoHtml, botonesFoto, fotoDe, revisarFoto, limpiarFoto, fotoDePrendaEn, verCumple, avisoCumple, llenarCumple, leerCumple,
-    debeAlquiler, debeClienta, verDebe, avisoDebe, nombreEnAlquiler, LUGARES_POR_TURNO, pruebasDelDia, turnosDelDia, abrirAnotar,
+    debeAlquiler, debeClienta, verDebe, avisoDebe, nombreEnAlquiler, get LUGARES_POR_TURNO() { return config().probadores; }, pruebasDelDia, turnosDelDia, textoBloqueo, abrirAnotar,
     prendaPorCodigoAnterior, problemaCodigoAnterior, anterioresHtml, avisoReemplazadaHtml, botonCambiarGrifa, mostrarEtiqueta, etiquetaImpresa,
     marcarEtiquetaImpresa,
   };

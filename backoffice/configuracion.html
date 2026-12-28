@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Configuración · Sastrería Taya</title>
+<meta name="description" content="Back-office de Sastrería Taya: horario de atención, pruebas, días cerrados y horarios bloqueados.">
+<meta name="theme-color" content="#faf6ef">
+<!-- Back-office: nunca debe aparecer en buscadores. -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../img/marca/logo-taya.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=DM+Serif+Display&display=swap">
+<!-- Pantalla "Configuración" (28/12/2026, etapa 1 de la reserva propia; supabase/013): horario de atención de cada día,
+     probadores y duración del turno, reglas de la reserva por web, días cerrados y feriados, y horarios bloqueados.
+     Lo que se guarda acá lo usan "Hoy", "Agenda" y "Anotar" (y, cuando esté, la página de reserva de la web).
+     Solo administración puede cambiarlo; el resto del equipo lo ve. -->
+<link rel="stylesheet" href="css/backoffice.css">
+<link rel="stylesheet" href="css/backoffice-colores.css">
+<link rel="stylesheet" href="css/barra-acciones.css">
+</head>
+<body>
+
+<header class="barra">
+  <div class="caja barra__fila">
+    <img class="barra__logo" src="../img/marca/logo-taya.png" width="98" height="98" alt="">
+    <div class="barra__titulo">
+      <h1>Configuración</h1>
+      <p class="barra__fecha">Horarios, pruebas y días cerrados</p>
+    </div>
+    <div class="yo" id="yo"></div>
+  </div>
+</header>
+
+<div class="caja avisos-pagina">
+  <p class="nota-cerrado" id="cf-falta-013" hidden>Falta correr <strong>supabase/013</strong> en Supabase: hasta entonces la configuración se puede ver pero no cambiar.</p>
+  <p class="nota-cerrado" id="cf-solo-ver" hidden>Solo administración puede cambiar la configuración. Lo ves para consultar.</p>
+</div>
+
+<main class="caja agenda config">
+  <form id="cf-form" class="config__form" novalidate>
+    <section class="bloque" aria-labelledby="cf-horario-titulo">
+      <div class="bloque__cabeza">
+        <h2 id="cf-horario-titulo">Horario de atención</h2>
+      </div>
+      <p class="ayuda ayuda--chica">Las pruebas se ofrecen dentro de este horario. Un día sin horario queda cerrado. Si cambiás el horario, las pruebas ya anotadas no se mueven: se siguen viendo en la Agenda.</p>
+      <ul class="config__semana" id="cf-semana" role="list"></ul>
+    </section>
+
+    <section class="bloque" aria-labelledby="cf-pruebas-titulo">
+      <h2 id="cf-pruebas-titulo">Pruebas</h2>
+      <div class="campos-2">
+        <div class="campo">
+          <label for="cf-probadores">Probadores <span class="opcional">(personas a la vez en un turno)</span></label>
+          <input id="cf-probadores" type="number" inputmode="numeric" min="1" max="10" required>
+        </div>
+        <div class="campo">
+          <label for="cf-duracion">Duración de cada turno</label>
+          <select id="cf-duracion">
+            <option value="15">15 minutos</option>
+            <option value="20">20 minutos</option>
+            <option value="30">30 minutos</option>
+            <option value="40">40 minutos</option>
+            <option value="45">45 minutos</option>
+            <option value="60">1 hora</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="bloque" aria-labelledby="cf-web-titulo">
+      <h2 id="cf-web-titulo">Reserva por la web</h2>
+      <p class="ayuda ayuda--chica">Se usa cuando esté la página de reserva de la web (próxima etapa). Mientras tanto, las reservas siguen llegando de Cal.com.</p>
+      <div class="campos-2">
+        <div class="campo">
+          <label for="cf-dias-max">Se puede reservar hasta</label>
+          <select id="cf-dias-max">
+            <option value="7">1 semana adelante</option>
+            <option value="14">2 semanas adelante</option>
+            <option value="21">3 semanas adelante</option>
+            <option value="28">4 semanas adelante</option>
+            <option value="42">6 semanas adelante</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="cf-dias-min">Y como último momento</label>
+          <select id="cf-dias-min">
+            <option value="0">El mismo día</option>
+            <option value="1">Hasta el día anterior</option>
+            <option value="2">Hasta 2 días antes</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="cf-personas">Personas por reserva <span class="opcional">(con más, que escriban por WhatsApp)</span></label>
+          <input id="cf-personas" type="number" inputmode="numeric" min="1" max="8" required>
+        </div>
+        <div class="campo">
+          <label for="cf-aviso">Aviso de la prenda <span class="opcional">(en reservas a más de … días)</span></label>
+          <input id="cf-aviso" type="number" inputmode="numeric" min="0" max="90" required>
+        </div>
+      </div>
+      <p class="ayuda ayuda--chica">El aviso dice que la prenda que se elija queda apartada si su última entrega vuelve en buen estado; si vuelve dañada, habrá que elegir otra.</p>
+    </section>
+
+    <div class="config__guardar">
+      <p class="hoja__error" id="cf-error" role="alert"></p>
+      <p class="ayuda ayuda--chica" id="cf-sucio" aria-live="polite"></p>
+      <button type="submit" class="boton boton--oscuro boton--ancho" id="cf-guardar" data-ic="check">Guardar cambios</button>
+    </div>
+  </form>
+
+  <section class="bloque" aria-labelledby="cf-cerrados-titulo">
+    <h2 id="cf-cerrados-titulo">Días cerrados y feriados</h2>
+    <p class="ayuda ayuda--chica">Ese día no se toman pruebas, aunque sea un día que abre.</p>
+    <form class="config__agregar" id="cf-form-cerrado" novalidate>
+      <div class="campos-2">
+        <div class="campo">
+          <label for="cf-cerrado-fecha">Día</label>
+          <input id="cf-cerrado-fecha" type="date" required>
+        </div>
+        <div class="campo">
+          <label for="cf-cerrado-motivo">Motivo</label>
+          <input id="cf-cerrado-motivo" type="text" maxlength="80" autocomplete="off" placeholder="Feriado, inventario, vacaciones…" required>
+        </div>
+      </div>
+      <p class="hoja__error" id="cf-cerrado-error" role="alert"></p>
+      <button type="submit" class="boton boton--borde" data-ic="mas">Cerrar ese día</button>
+    </form>
+    <ul class="config__lista" id="cf-cerrados" role="list"></ul>
+  </section>
+
+  <section class="bloque" aria-labelledby="cf-bloqueos-titulo">
+    <h2 id="cf-bloqueos-titulo">Horarios bloqueados</h2>
+    <p class="ayuda ayuda--chica">Para cerrar unas horas de un día sin cerrar el día entero (un trámite, un médico). Esos turnos no se ofrecen.</p>
+    <form class="config__agregar" id="cf-form-bloqueo" novalidate>
+      <div class="campo">
+        <label for="cf-bloqueo-fecha">Día</label>
+        <input id="cf-bloqueo-fecha" type="date" required>
+      </div>
+      <div class="campos-2 config__horas">
+        <div class="campo">
+          <label for="cf-bloqueo-desde">Desde</label>
+          <input id="cf-bloqueo-desde" type="time" step="300" required>
+        </div>
+        <div class="campo">
+          <label for="cf-bloqueo-hasta">Hasta</label>
+          <input id="cf-bloqueo-hasta" type="time" step="300" required>
+        </div>
+      </div>
+      <div class="campo">
+        <label for="cf-bloqueo-motivo">Motivo <span class="opcional">(opcional)</span></label>
+        <input id="cf-bloqueo-motivo" type="text" maxlength="80" autocomplete="off" placeholder="Médico, trámite…">
+      </div>
+      <p class="hoja__error" id="cf-bloqueo-error" role="alert"></p>
+      <button type="submit" class="boton boton--borde" data-ic="mas">Bloquear ese horario</button>
+    </form>
+    <ul class="config__lista" id="cf-bloqueos" role="list"></ul>
+  </section>
+</main>
+
+<div class="flotante" id="flotante" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js"></script>
+<script src="js/codigo.js"></script>
+<script src="js/datos-prueba.js"></script>
+<script src="js/base.js"></script>
+<script src="js/comun.js"></script>
+<script src="js/configuracion.js"></script>
+<script src="js/barra-acciones.js"></script>
+</body>
+</html>

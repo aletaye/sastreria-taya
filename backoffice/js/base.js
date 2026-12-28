@@ -27,7 +27,7 @@
 
   // Los datos que usan las pantallas (se reemplazan en cada recargar, el objeto es siempre el mismo).
   const datos = { clientas: [], prendas: [], pruebas: [], alquileres: [], avisos: [], avisosDeHoy: [], plantillas: {},
-    textos: {}, yo: null, modoDemo: true, esAdmin: false };
+    textos: {}, yo: null, modoDemo: true, esAdmin: false, config: null, diasCerrados: [], bloqueos: [] };
 
   const fallo = (error) => {
     const m = error && (error.message || String(error));
@@ -67,17 +67,40 @@
   }
   const miniDe = (url) => (url && /\/storage\/v1\/object\/public\/prendas\/.+\.jpg$/.test(url) ? url.replace(/\.jpg$/, "-mini.jpg") : url);
 
+  // ── Configuración de la agenda (supabase/013, pantalla "Configuración") ──
+  // Si el 013 todavía no se corrió, horario_semana no existe: se arma con "horario" y "dias_abiertos" de siempre.
+  const HORARIO_INICIAL = [{ desde: "10:00", hasta: "12:00" }, { desde: "16:00", hasta: "19:30" }];
+  function leerConfig(c) {
+    c = c || {};
+    const abiertosViejos = c.dias_abiertos || [1, 2, 3, 4, 5, 6];
+    const semana = {};
+    for (let d = 0; d < 7; d++) {
+      const h = c.horario_semana ? c.horario_semana[String(d)] : abiertosViejos.includes(d) ? (c.horario || HORARIO_INICIAL) : [];
+      semana[d] = (h || []).map((f) => ({ desde: f.desde, hasta: f.hasta }));
+    }
+    return {
+      conTabla013: !!c.horario_semana,
+      semana, abiertos: Object.keys(semana).map(Number).filter((d) => semana[d].length),
+      probadores: c.probadores || 2, duracion: c.duracion_prueba_min || 30,
+      reservaDiasMax: c.reserva_dias_max ?? 21, reservaDiasMin: c.reserva_dias_min ?? 1,
+      reservaPersonasMax: c.reserva_personas_max ?? 4, reservaAvisoDias: c.reserva_aviso_dias ?? 15,
+    };
+  }
+
   // ── Leer todo y armarlo como lo usan las pantallas ──
   async function recargar() {
     const hoy = hoyReal();
     const hace60 = T.iso(T.sumarDias(new Date(hoy + "T00:00:00"), -60));
-    const [clientas, prendas, pruebas, alquileres, items, pagos, avisos, avisosDeHoy, plantillas, perfiles, roles, config, anteriores] = await Promise.all([
+    const [clientas, prendas, pruebas, alquileres, items, pagos, avisos, avisosDeHoy, plantillas, perfiles, roles, config, anteriores,
+      cerrados, bloqueos] = await Promise.all([
       leer("clientas"), leer("prendas"),
       leer("pruebas", (q) => q.gte("inicio", hace60 + "T00:00:00-03:00")),
       leer("alquileres"), leer("alquiler_prendas"), leer("pagos"),
       leer("avisos", (q) => q.eq("para_dia", hoy)),
       leer("avisos_de_hoy"), leer("plantillas"), leer("perfiles"), leer("perfil_roles"), leer("configuracion"),
       leerSiHay("prenda_codigos_anteriores"), // 009: grifas reemplazadas
+      leer("dias_cerrados", (q) => q.gte("fecha", hace60)),
+      leerSiHay("horarios_bloqueados"), // 013: horas bloqueadas de un día
     ]);
     const nombreDe = Object.fromEntries(perfiles.map((p) => [p.id, p.nombre]));
     // Orden fijo de las prendas de un alquiler (26/12/2026): la base las devuelve sin orden y, al cambiar una fila
@@ -90,6 +113,12 @@
     datos.yo = perfiles.find((p) => p.id === datos.usuaria) || null;
     datos.esAdmin = roles.some((r) => r.perfil_id === datos.usuaria && r.rol === "administracion");
     datos.modoDemo = config[0] ? config[0].modo_demo !== false : true;
+    datos.config = leerConfig(config[0]);
+    datos.diasCerrados = cerrados.map((d) => ({ fecha: d.fecha, motivo: d.motivo })).sort((x, y) => x.fecha.localeCompare(y.fecha));
+    datos.bloqueos = bloqueos.filter((b) => b.fecha >= hace60)
+      .map((b) => ({ id: b.id, fecha: b.fecha, desde: b.desde.slice(0, 5), hasta: b.hasta.slice(0, 5), motivo: b.motivo || "" }))
+      .sort((x, y) => (x.fecha + x.desde).localeCompare(y.fecha + y.desde));
+    T.configurarAgenda(datos.config.abiertos, datos.diasCerrados.map((d) => d.fecha));
     datos.plantillas = Object.fromEntries(plantillas.map((p) => [p.tipo, { titulo: p.titulo, texto: p.texto }]));
 
     datos.clientas = clientas.map((c) => ({ id: c.id, nombre: c.nombre, apellido: c.apellido, celular: c.celular, correo: c.correo,
