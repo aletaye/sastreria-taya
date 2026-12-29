@@ -317,16 +317,16 @@
   const botonCambiarGrifa = (p) => `<button type="button" class="boton boton--texto boton--chico grifa-cambiar" data-cambiar-grifa="${p.id}">Cambiar grifa</button>`;
 
   // ══════════════ Etiqueta adhesiva ══════════════
-  // Nombre, día de retiro grande, AJUSTES y el código. Esta hoja imprime con el diálogo del navegador (pensada para un
-  // rollo de 62 mm, negro y rojo). Desde el 27/12/2026, en Chrome para Android, js/impresora.js le suma
-  // "Imprimir por Bluetooth" a la Marklife X4 (100 × 150 mm, solo negro). Ver docs/impresora.md.
+  // Nombre, día de retiro grande, AJUSTES y el código. Esta hoja imprime con el diálogo del navegador; desde el 27/12/2026,
+  // en Chrome para Android, js/impresora.js le suma "Imprimir por Bluetooth" a la Marklife X4 (solo negro).
+  // Medida: etiqueta de 80 × 50 mm, apaisada (definitiva, 29/12/2026; antes 62 mm y 100 × 150). Ver docs/impresora.md.
   // (Estaba en hoy.js; desde el 19/12/2026 está acá para reimprimirla también después de cambiar una grifa en Inventario.)
   document.body.insertAdjacentHTML("beforeend", `
 <dialog class="hoja hoja--chica" id="dlg-etiqueta" aria-labelledby="dlg-etiqueta-titulo">
   <div class="hoja__cabeza">
     <div>
       <h2 id="dlg-etiqueta-titulo">Etiqueta adhesiva</h2>
-      <p class="ayuda ayuda--chica">Vista previa en tamaño real aproximado (rollo de 62 mm).</p>
+      <p class="ayuda ayuda--chica">Vista previa en tamaño real aproximado (etiqueta de 80 × 50 mm).</p>
     </div>
     <button type="button" class="cerrar" data-cerrar aria-label="Cerrar">&times;</button>
   </div>
@@ -349,17 +349,33 @@
   };
   function etiquetaHtml(e) {
     const esc = T.esc;
+    // 80 × 50 apaisada: la cabecera arriba, a lo ancho; a la izquierda quién y cuándo, a la derecha qué hacer y qué prenda.
     return `<div class="etq">
       <div class="etq__cabeza"><span>Sastrería Taya</span><span>${esc(e.evento || "")}</span></div>
-      <p class="etq__nombre">${esc(nombreCompleto(e.clienta))}</p>
-      ${e.usa ? `<p class="etq__usa">Lo usa: ${esc(e.usa)}</p>` : ""}
-      <p class="etq__retira"><span>Retira</span> ${esc(diaEtiqueta(e.retiro))}</p>
-      ${e.total > 1 ? `<p class="etq__parte">Prenda ${e.numero} de ${e.total}</p>` : ""}
-      ${e.arreglos && e.arreglos.trim()
-        ? `<div class="etq__ajustes"><b>Ajustes</b> ${esc(e.arreglos.trim())}</div>`
-        : '<p class="etq__sin">Sin ajustes</p>'}
-      <p class="etq__prenda"><span class="etq__codigo">${T.verCodigo(e.prenda.codigo)}</span> ${esc(nombreEnAlquiler(e.prenda, e))}</p>
+      <div class="etq__col">
+        <p class="etq__nombre">${esc(nombreCompleto(e.clienta))}</p>
+        ${e.usa ? `<p class="etq__usa">Lo usa: ${esc(e.usa)}</p>` : ""}
+        <p class="etq__retira"><span>Retira</span> ${esc(diaEtiqueta(e.retiro))}</p>
+        ${e.total > 1 ? `<p class="etq__parte">Prenda ${e.numero} de ${e.total}</p>` : ""}
+      </div>
+      <div class="etq__col">
+        ${e.arreglos && e.arreglos.trim()
+          ? `<div class="etq__ajustes"><b>Ajustes</b> ${esc(e.arreglos.trim())}</div>`
+          : '<p class="etq__sin">Sin ajustes</p>'}
+        <p class="etq__prenda"><span class="etq__codigo">${T.verCodigo(e.prenda.codigo)}</span> ${esc(nombreEnAlquiler(e.prenda, e))}</p>
+      </div>
     </div>`;
+  }
+  // Tamaño de letra (--k), igual que la de Bluetooth: arranca grande para aprovechar la etiqueta y se achica de a poco
+  // hasta que todo entra (nombre largo, muchos ajustes). Se mide con la etiqueta a la vista; el tamaño queda escrito
+  // en ella y viaja a la impresión.
+  function encajarEtiqueta(caja) {
+    const etq = caja.querySelector(".etq");
+    if (!etq) return;
+    const sobra = () => [...etq.querySelectorAll(".etq__col")].some((c) => c.scrollHeight > c.clientHeight + 1 || c.scrollWidth > c.clientWidth + 1);
+    let k = 1.5;
+    etq.style.setProperty("--k", k);
+    while (k > 0.5 && sobra()) { k = Math.round((k - 0.05) * 100) / 100; etq.style.setProperty("--k", k); }
   }
   // ── Etiquetas ya impresas (26/12/2026, Ale): el botón "Etiqueta" queda en verde, como "Cortesía" o "Ajuste hecho",
   // para ver en un alquiler con varias prendas cuáles ya se imprimieron. Se guarda en este navegador, por prenda de
@@ -401,6 +417,7 @@
     $("etiqueta-vista").innerHTML = etiquetaHtml(e);
     $("etiqueta-falta").textContent = e.retiro ? "" : "Todavía no está el día de retiro: completalo antes de imprimir.";
     $("dlg-etiqueta").showModal();
+    encajarEtiqueta($("etiqueta-vista"));
     // Impresora Bluetooth (js/impresora.js, 27/12/2026): dibuja la misma etiqueta para mandarla directo.
     if (window.TayaImpresora) window.TayaImpresora.abrir(etiquetaTexto(e));
   }

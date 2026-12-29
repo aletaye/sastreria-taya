@@ -1,5 +1,5 @@
 /* Sastrería Taya — back-office: imprimir la etiqueta por Bluetooth (27/12/2026, Ale).
-   Impresora Marklife X4 (rollo 100 × 150 mm). Probado en backoffice/prueba-bluetooth.html (pruebas 5 a 7):
+   Impresora Marklife X4 (etiquetas de 80 × 50 mm desde el 29/12/2026; las pruebas fueron con el rollo de 100 × 150). Probado en backoffice/prueba-bluetooth.html (pruebas 5 a 7):
    - La X4 habla por Bluetooth clásico como un puerto serie (perfil SPP). Chrome lo permite con Web Serial
      (en Android desde Chrome 148, en computadora desde Chrome 117). En iPhone no existe: ahí sigue el botón
      "Imprimir etiqueta" del navegador.
@@ -19,9 +19,16 @@
 
   const SPP = "00001101-0000-1000-8000-00805f9b34fb";
   const CLAVE = "taya-impresora";
-  let ajustes = { ancho: 100, alto: 150, vuelta: false };
-  try { ajustes = Object.assign(ajustes, JSON.parse(localStorage.getItem(CLAVE)) || {}); } catch (e) { /* valores por defecto */ }
+  // Medida definitiva (29/12/2026): 80 × 50 mm. Lo guardado antes (100 × 150, sin "v": 2) se reemplaza una vez;
+  // "dar vuelta" se conserva.
+  let ajustes = { ancho: 80, alto: 50, vuelta: false, v: 2 };
+  try {
+    const guardado = JSON.parse(localStorage.getItem(CLAVE)) || {};
+    if (guardado.v === 2) Object.assign(ajustes, guardado);
+    else ajustes.vuelta = !!guardado.vuelta;
+  } catch (e) { /* valores por defecto */ }
   const guardarAjustes = () => { try { localStorage.setItem(CLAVE, JSON.stringify(ajustes)); } catch (e) { /* sin almacenamiento */ } };
+  guardarAjustes();
 
   // ── Botones y estado dentro de la hoja de la etiqueta ──
   const caja = $("etiqueta-bt");
@@ -55,8 +62,8 @@
   $("impresora-vuelta").checked = ajustes.vuelta;
   ponerAyuda();
   ["impresora-ancho", "impresora-alto", "impresora-vuelta"].forEach((id) => $(id).addEventListener("change", () => {
-    ajustes.ancho = Math.min(104, Math.max(20, +$("impresora-ancho").value || 100));
-    ajustes.alto = Math.min(300, Math.max(10, +$("impresora-alto").value || 150));
+    ajustes.ancho = Math.min(104, Math.max(20, +$("impresora-ancho").value || 80));
+    ajustes.alto = Math.min(300, Math.max(10, +$("impresora-alto").value || 50));
     ajustes.vuelta = $("impresora-vuelta").checked;
     guardarAjustes(); ponerAyuda();
     if (actual) dibujar(actual);
@@ -211,8 +218,8 @@
   });
 
   // ── Dibujo de la etiqueta (mismo contenido y orden que etiquetaHtml de comun.js) ──
-  // 8 puntos por mm (203 dpi). Las letras se achican hasta que todo entra. Una columna si la etiqueta es parada,
-  // dos si es apaisada. Rojo de "Ajustes" → negro (la impresora es de un color).
+  // 8 puntos por mm (203 dpi). Las letras se achican hasta que todo entra. Una columna si la etiqueta es parada;
+  // si es apaisada (como la de 80 × 50), la cabecera va arriba a lo ancho y debajo dos columnas, igual que etiquetaHtml.
   const PT = 203 / 72;
   const FUENTE = 'Roboto, system-ui, "Segoe UI", sans-serif';
   function partir(ctx, texto, ancho) {
@@ -248,7 +255,12 @@
       }
       return px * 1.25 + raya;
     }
-    if (it.t === "texto") { const px = fuente(it.s, it.w); return texto(partir(ctx, it.txt, w), px, x, y); }
+    if (it.t === "texto") {
+      const px = fuente(it.s, it.w);
+      // "entero": un solo renglón (el día de retiro); si no entra a lo ancho, que achique la letra.
+      if (it.entero) return !pintar && ctx.measureText(it.txt).width > w ? Infinity : texto([it.txt], px, x, y);
+      return texto(partir(ctx, it.txt, w), px, x, y);
+    }
     if (it.t === "parte") {
       const px = fuente(it.s, 700), pad = Math.round(6 * k), tw = Math.min(w, ctx.measureText(it.txt).width + pad * 2), h = px * 1.15 + pad;
       if (pintar) { ctx.fillRect(x, y, tw, h); ctx.fillStyle = "#fff"; ctx.fillText(it.txt, x + pad, y + pad / 2); ctx.fillStyle = "#000"; }
@@ -266,7 +278,9 @@
     if (it.t === "prenda") {
       const linea = Math.max(2, Math.round(2 * k)), sep = Math.round(6 * k);
       if (pintar) ctx.fillRect(x, y, w, linea);
-      const px1 = fuente(14, 700); if (pintar) ctx.fillText(it.codigo, x, y + linea + sep);
+      const px1 = fuente(14, 700);
+      if (!pintar && ctx.measureText(it.codigo).width > w) return Infinity; // el código no se parte: que achique la letra
+      if (pintar) ctx.fillText(it.codigo, x, y + linea + sep);
       const px2 = fuente(8, 500);
       return linea + sep + px1 * 1.2 + texto(partir(ctx, it.prenda, w), px2, x, y + linea + sep + px1 * 1.2);
     }
@@ -283,20 +297,25 @@
     lienzo.width = W; lienzo.height = H;
     const ctx = lienzo.getContext("2d", { willReadFrequently: true });
     ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H); ctx.fillStyle = "#000"; ctx.textBaseline = "top"; ctx.textAlign = "left";
-    const a = [{ t: "cabeza", der: e.evento }, { t: "texto", s: 14, w: 700, txt: e.nombre || " " }];
+    const cab = { t: "cabeza", der: e.evento };
+    const a = [{ t: "texto", s: 14, w: 700, txt: e.nombre || " " }];
     if (e.usa) a.push({ t: "texto", s: 9, w: 600, txt: "Lo usa: " + e.usa });
-    a.push({ t: "texto", s: 7, w: 700, txt: "RETIRA" }, { t: "texto", s: 20, w: 800, txt: e.retira });
+    a.push({ t: "texto", s: 7, w: 700, txt: "RETIRA" }, { t: "texto", s: 20, w: 800, txt: e.retira, entero: true });
     if (e.total > 1) a.push({ t: "parte", s: 11, txt: "Prenda " + e.numero + " de " + e.total });
     const b = [e.ajustes ? { t: "ajustes", s: 10, txt: e.ajustes } : { t: "texto", s: 8, w: 500, txt: "Sin ajustes" }, { t: "prenda", codigo: e.codigo, prenda: e.prenda }];
     const dos = W > H * 1.2, alto = H - 2 * m, gap = 24;
     const wCol = dos ? Math.floor((W - 2 * m - gap) / 2) : W - 2 * m;
+    const arriba = (k) => pieza(ctx, cab, 0, 0, W - 2 * m, k, false) + Math.round(10 * k);   // cabecera + hueco
     const entra = (k) => dos
-      ? Math.max(columna(ctx, a, 0, 0, wCol, k, false), columna(ctx, b, 0, 0, wCol, k, false)) <= alto
-      : columna(ctx, [...a, ...b], 0, 0, wCol, k, false) <= alto;
+      ? arriba(k) + Math.max(columna(ctx, a, 0, 0, wCol, k, false), columna(ctx, b, 0, 0, wCol, k, false)) <= alto
+      : columna(ctx, [cab, ...a, ...b], 0, 0, wCol, k, false) <= alto;
     let k = 2.2;
     while (k > 0.4 && !entra(k)) k -= 0.05;
-    if (dos) { columna(ctx, a, m, m, wCol, k, true); columna(ctx, b, m + wCol + gap, m, wCol, k, true); }
-    else columna(ctx, [...a, ...b], m, m, wCol, k, true);
+    if (dos) {
+      const y = m + arriba(k);
+      pieza(ctx, cab, m, m, W - 2 * m, k, true);
+      columna(ctx, a, m, y, wCol, k, true); columna(ctx, b, m + wCol + gap, y, wCol, k, true);
+    } else columna(ctx, [cab, ...a, ...b], m, m, wCol, k, true);
     // Blanco y negro puro, como sale en la impresora.
     const img = ctx.getImageData(0, 0, W, H), d = img.data;
     for (let i = 0; i < d.length; i += 4) { const v = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11 < 150 ? 0 : 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }

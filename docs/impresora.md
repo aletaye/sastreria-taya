@@ -16,7 +16,7 @@ Todo lo que se sabe de la impresora de etiquetas, cómo se usa desde el back-off
 | Nombre por Bluetooth | `X4_3183` |
 | Firmware | V2.0.2 (lo contesta la consulta `1F 1B 1A 1D 03`) |
 | Resolución | 203 dpi = 8 puntos por mm; ancho máximo de impresión 800 puntos (100 mm) |
-| Rollo en uso | Etiquetas de **100 × 150 mm** con separación entre etiquetas |
+| Rollo en uso | Etiquetas de **80 × 50 mm** con separación entre etiquetas (definitivas, 29/12/2026; las pruebas 1 a 7 fueron con 100 × 150) |
 | Bluetooth | Doble: clásico (puerto serie, el que sirve) y LE (no sirve, ver más abajo) |
 | Sensor | Detecta la separación entre etiquetas: después de imprimir avanza sola hasta el comienzo de la próxima, aunque la medida que se le mande sea otra |
 
@@ -43,7 +43,7 @@ Si el navegador no puede, la hoja de la etiqueta muestra solo "Imprimir etiqueta
 
 ### Imprimir una etiqueta
 1. Tocar **"Etiqueta"** en la prenda del alquiler (en Hoy o en Inventario).
-2. Se abre la hoja con la etiqueta **tal como va a salir** (blanco y negro, 100 × 150).
+2. Se abre la hoja con la etiqueta **tal como va a salir** (blanco y negro, 80 × 50).
 3. Arriba del botón aparece el estado de la impresora. Si dice **"Lista para imprimir."**, tocar **"Imprimir por Bluetooth"**.
 4. La primera vez, Chrome muestra una lista: elegir la impresora. Las veces siguientes no la pide más.
 5. Al terminar aparece "Etiqueta mandada a la impresora", la hoja se cierra y el botón "Etiqueta" de esa prenda queda en verde.
@@ -61,7 +61,7 @@ Si el navegador no puede, la hoja de la etiqueta muestra solo "Imprimir etiqueta
 ### Consejos
 - **Cortar las etiquetas impresas antes de abrir la tapa.** Al cerrarla, la impresora retrocede para buscar el comienzo de la etiqueta y, si quedó una impresa adentro, imprime encima.
 - Al cambiar el rollo, si la primera sale corrida, dejar pasar una etiqueta en blanco.
-- **Ajustes de la impresora** (plegado, debajo del botón): medida de la etiqueta (100 × 150 por defecto), **"Dar vuelta 180°"** si sale al revés, y **"Elegir otra impresora"**. Se guardan en cada celular.
+- **Ajustes de la impresora** (plegado, debajo del botón): medida de la etiqueta (80 × 50 por defecto), **"Dar vuelta 180°"** si sale al revés, y **"Elegir otra impresora"**. Se guardan en cada celular.
 - "Imprimir desde el navegador" sigue disponible como segunda opción (por ejemplo, para otra impresora).
 
 ## Cómo funciona por dentro
@@ -89,24 +89,24 @@ Con la tapa abierta el sensor tampoco ve papel: por eso se mira **primero la tap
 
 ### La etiqueta
 - Mismo contenido y orden que la etiqueta del navegador (`etiquetaHtml` en `comun.js`): Sastrería Taya y el evento, nombre, "Lo usa", RETIRA con el día grande, "Prenda N de M" en negro, recuadro AJUSTES (o "Sin ajustes"), código de grifa y prenda. `comun.js` se la pasa en texto con `etiquetaTexto`.
-- Se dibuja en un lienzo (`canvas`) del tamaño de la etiqueta a 8 puntos por mm (100 × 150 mm = 800 × 1200 puntos), en blanco y negro puro. Una columna si la etiqueta es parada, dos si es apaisada. Las letras se achican hasta que todo entra (nombres largos, muchos ajustes). La letra es la del celular (Roboto en Android). El rojo de AJUSTES sale negro.
+- Se dibuja en un lienzo (`canvas`) del tamaño de la etiqueta a 8 puntos por mm (80 × 50 mm = 640 × 400 puntos), en blanco y negro puro. Una columna si la etiqueta es parada; si es apaisada, como la de 80 × 50, la cabecera va arriba a lo ancho y debajo dos columnas. Las letras se achican hasta que todo entra (nombres largos, muchos ajustes). La letra es la del celular (Roboto en Android). El rojo de AJUSTES sale negro.
 - La vista previa de la hoja es ese mismo lienzo: lo que se ve es lo que sale.
 
 ### Lo que se manda (TSPL)
 ```
-SIZE 100 mm,150 mm
+SIZE 80 mm,50 mm
 GAP 2 mm,0 mm
 DIRECTION 1            (0 si está marcado "Dar vuelta 180°")
 CLS
-BITMAP 0,0,100,1200,0,<los puntos: 1 bit por punto, bit en 1 = blanco>
+BITMAP 0,0,80,400,0,<los puntos: 1 bit por punto, bit en 1 = blanco>
 PRINT 1
 ```
-Son unos 120 KB por etiqueta de 100 × 150, mandados en trozos de 180 bytes; tardan unos 3,5 segundos en llegar.
+Son unos 32 KB por etiqueta de 80 × 50 (con la de 100 × 150 eran 120 KB, unos 3,5 segundos), mandados en trozos de 180 bytes.
 
 **Confirmación de llegada (corregido el 28/12/2026):** que `write()` termine solo quiere decir que Chrome tomó los datos, no que llegaron a la impresora. La primera versión cerraba la conexión enseguida y el envío se cortaba: decía "Etiqueta mandada a la impresora" y no imprimía nada (lo vio Ale probando desde Retiros; la página de pruebas sí imprimía porque deja la conexión abierta). Ahora, después de la etiqueta se manda una consulta de estado (DLE EOT 1) y se espera la respuesta, hasta 30 s. Como la impresora contesta en orden, si responde es porque ya recibió la etiqueta entera. Recién entonces se marca como impresa (en verde, con `marcarEtiquetaImpresa` de `comun.js`), aparece el aviso y se suelta la conexión. Si no contesta: "La impresora no confirmó que recibió la etiqueta". La impresora no avisa cuándo terminó de imprimir en TSPL.
 
 ### Lo que se guarda en el navegador
-- `taya-impresora`: medida y "dar vuelta" (`{"ancho":100,"alto":150,"vuelta":false}`).
+- `taya-impresora`: medida y "dar vuelta" (`{"ancho":80,"alto":50,"vuelta":false,"v":2}`; sin `"v":2` es la medida vieja y se reemplaza por 80 × 50 una vez).
 - El permiso de usar la impresora lo guarda Chrome ("Elegir otra impresora" lo borra con `port.forget()`).
 - Las etiquetas impresas (en verde) siguen en `taya-etiquetas-impresas`, igual que al imprimir desde el navegador.
 
@@ -142,7 +142,7 @@ Todas con `backoffice/prueba-bluetooth.html` (página de pruebas, sin enlace en 
 - Se puede emparejar la impresora con la computadora y con los celulares a la vez; lo que no se puede es usarla desde dos equipos **al mismo tiempo**.
 - Si Windows la tiene instalada por Bluetooth, su driver puede quedarse con la conexión y el celular verá "La impresora no está conectada" hasta que la suelte. **Recomendación:** en la computadora, conectarla **por cable USB** si la X4 lo tiene; así el Bluetooth queda libre para los celulares.
 - Desde la computadora hay dos caminos: "Imprimir desde el navegador" con el driver de Windows, o "Imprimir por Bluetooth" (Chrome o Edge en Windows también tienen Web Serial; sin driver, con el mismo límite de una conexión a la vez). Ninguno de los dos se probó todavía.
-- **Pendiente:** "Imprimir desde el navegador" todavía arma la página para el rollo de 62 mm que se pensó al principio (`@page` en `css/backoffice.css`); para la X4 hay que pasarla a 100 × 150.
+- "Imprimir desde el navegador" arma la página de 80 × 50 mm (`@page` en `css/backoffice.css`, 29/12/2026).
 
 ## Solución de problemas
 
@@ -157,11 +157,11 @@ Todas con `backoffice/prueba-bluetooth.html` (página de pruebas, sin enlace en 
 
 ## Pendientes
 1. ~~Probar el botón del back-office con la impresora real.~~ **Hecho el 28/12/2026: las etiquetas salen bien desde el back-office** (después de la corrección de la confirmación de llegada).
-1b. **Ajustar el diseño de la etiqueta** cuando María y Nazarena decidan el tamaño exacto del rollo (hoy se usa 100 × 150).
+1b. ~~Ajustar el diseño de la etiqueta al tamaño definitivo.~~ **Hecho el 29/12/2026: 80 × 50** (ver "Etiqueta definitiva de 80 × 50 mm"). Falta la primera impresión real.
 2. iPhone: confirmar si la app Marklife recibe imágenes y, si sí, sumar "Compartir para imprimir".
-3. Pasar "Imprimir desde el navegador" a 100 × 150 para usar la X4 desde la computadora.
+3. ~~Pasar "Imprimir desde el navegador" a la medida de la X4.~~ Hecho (80 × 50). Falta probarlo con el driver de Windows.
 4. Ver el aviso de "rollo por terminarse" cuando haya un rollo casi vacío.
-5. Revisar con María y Nazarena el tamaño de la etiqueta: 100 × 150 es grande para el perchero; hay rollos más chicos (por ejemplo 100 × 50 o 100 × 70) y el sistema solo necesita saber la medida.
+5. ~~Revisar con María y Nazarena el tamaño de la etiqueta.~~ Decidido: 80 × 50 (29/12/2026).
 6. Cuando ya no haga falta, borrar `backoffice/prueba-bluetooth.html`.
 
 ## Archivos
@@ -170,3 +170,17 @@ Todas con `backoffice/prueba-bluetooth.html` (página de pruebas, sin enlace en 
 - `backoffice/css/backoffice.css` — estilos `.etiqueta-lienzo`, `.etiqueta-bt`, `.impresora-estado`, `.impresora-ajustes`.
 - `backoffice/js/barra-acciones.js` — ícono de impresora en el botón.
 - `backoffice/prueba-bluetooth.html` — página de pruebas: puerto serie, Bluetooth LE (plegado), pruebas de texto e imagen, copia de la app, consultar estado, etiqueta real y registro.
+
+## Etiqueta definitiva de 80 × 50 mm (29/12/2026)
+Ale consiguió las etiquetas definitivas: **80 × 50 mm**. El código quedó preparado; todavía no se imprimió con ellas.
+- **Diseño apaisado:** "Sastrería Taya" y el evento arriba, a lo ancho. Debajo, a la izquierda, quién y cuándo (nombre, "Lo usa", RETIRA con el día grande, "Prenda N de M"); a la derecha, qué hacer y qué prenda (recuadro AJUSTES o "Sin ajustes", código de grifa y nombre de la prenda).
+- **Las letras se adaptan:** arrancan grandes y se achican hasta que todo entra, también con un nombre largo, "Lo usa" y muchos ajustes. El código de grifa y el día de retiro nunca se parten en dos renglones.
+- **Las dos maneras de imprimir quedan iguales:**
+  - **Bluetooth** (`js/impresora.js`): la medida por defecto pasó a 80 × 50 (`SIZE 80 mm,50 mm`, un lienzo de 640 × 400 puntos, unos 32 KB). Lo guardado antes en cada celular (100 × 150) se cambia solo la primera vez que se abre una etiqueta; "Dar vuelta 180°" se conserva. La medida se puede seguir cambiando en "Ajustes de la impresora".
+  - **Navegador** (`etiquetaHtml` en `js/comun.js`, `.etq` y `@page` en `css/backoffice.css`): pasó de 62 mm a 80 × 50 mm y de negro y rojo a solo negro. La letra se ajusta con `encajarEtiqueta` (variable `--k`).
+- **Verde de "Etiqueta impresa":** como cambió el diseño, las marcas verdes anteriores se borraron una vez. Está bien: esas etiquetas igual hay que reimprimirlas en la medida nueva.
+- **Para revisar en la primera impresión:**
+  1. Que el dibujo quede **centrado** en la etiqueta. La X4 tiene el cabezal de 104 mm y el rollo es de 80: si el dibujo sale corrido hacia un costado, avisame y agrego un corrimiento en "Ajustes de la impresora".
+  2. Que no salga al revés (si sale, "Dar vuelta 180°").
+  3. Que avance justo hasta la etiqueta siguiente (lo hace el sensor de separación).
+  4. Que se lea bien desde el perchero.
