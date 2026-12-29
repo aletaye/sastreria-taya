@@ -303,6 +303,51 @@ Primera etapa de la reserva propia, sin Cal.com: horario, probadores, días cerr
    select fecha, desde, hasta, motivo from horarios_bloqueados where fecha >= current_date order by fecha, desde;
    ```
 
+## 17. Reserva de pruebas desde la web (28/12/2026)
+Etapa 2 de la reserva propia. La página `reservar.html` muestra los horarios con lugar (según Configuración) y guarda la reserva en la base. Archivos: `supabase/014_reserva_web.sql`, `supabase/functions/reservar/index.ts`, `reservar.html`, `js/reservar.js`, `css/reservar.css`.
+
+**Cómo está protegida:** la web solo puede *consultar* horarios (`disponibilidad`, que nunca devuelve nombres). Para *reservar* pasa por la Edge Function `reservar`, que primero le pregunta a **Cloudflare Turnstile** si quien reserva es una persona (un control casi siempre invisible, sin "elegí los semáforos"). Solo esa función, con la clave secreta del servidor, puede guardar.
+
+### 17.1. Preparar la base
+1. **SQL Editor** → **New query**. Pegá `supabase/014_reserva_web.sql` y tocá **Run**. Se puede correr más de una vez. **Orden:** el `014` y el `015` (sección 18) no dependen uno del otro: se pueden correr en cualquier orden. Los números dicen cuándo se escribió cada script; el `015` se corrió primero (28/12/2026) porque la demostración era urgente.
+2. Abajo aparece una fila: `reglas` (21, 1, 4, 15…), y el primer día con horarios para 1 persona y para 3 (para 3 hay menos horarios: necesitan dos turnos seguidos).
+3. Qué cambia en el back-office: las reservas de la web llevan la marca **"Reserva web"**; en un grupo, cada acompañante aparece con su nombre y "Viene con …". La **confirmación** de una reserva web entra a la lista de mensajes de "Hoy" (si la prueba es al día siguiente, sale directamente el recordatorio), y el recordatorio va una sola vez por grupo.
+
+### 17.2. Secreto de Turnstile (de prueba, por ahora)
+Mientras no esté la cuenta de Cloudflare se usan las claves de **prueba** que publica Cloudflare: siempre dejan pasar. Sirven para probar todo; antes de difundir la página se cambian por las reales (17.5).
+1. Supabase → **Edge Functions** → **Secrets** → **Add new secret**.
+2. Nombre: `TURNSTILE_SECRET`. Valor: `1x0000000000000000000000000000000AA` (la clave secreta de prueba de Cloudflare: es pública, no hay problema en que esté acá). Guardá.
+
+### 17.3. Crear la función
+1. **Edge Functions** → **Deploy a new function** → **Via Editor**.
+2. Nombre: `reservar` (exacto, en minúsculas).
+3. Borrá el ejemplo y pegá todo `supabase/functions/reservar/index.ts`. **Deploy function**.
+4. En la función → **Details**: **apagá "Verify JWT"**. Guardá. (La página no tiene sesión; la protege Turnstile.)
+5. Solo acepta pedidos que vienen de `https://aletaye.github.io` (y de `localhost:8000` para probar en la computadora). Si algún día la web pasa a otra dirección, se agrega un secreto `ORIGENES_EXTRA` con esa dirección (varias, separadas por coma).
+
+### 17.4. Probar
+1. Abrí https://aletaye.github.io/sastreria-taya/reservar.html en el celular.
+2. Elegí 1 persona, un día y un horario; completá con tu nombre y celular y tocá **Reservar**. Tiene que decir "Recibimos tu reserva".
+3. En el back-office → **Agenda**, ese día: tiene que aparecer con "Reserva web". En **Hoy → Mensajes** aparece la confirmación (si la prueba no es mañana).
+4. Probá un grupo de 3 o 4: tienen que quedar en dos turnos seguidos, cada acompañante con su nombre.
+5. Probá reservar dos veces con el mismo celular: la segunda vez dice "Ya tenés una prueba reservada…".
+6. Al terminar, borrá las pruebas de prueba en el SQL Editor:
+   ```sql
+   delete from pruebas where origen = 'web' and inicio > now();
+   ```
+   (Borra todas las reservas web por venir: usalo solo mientras se está probando.)
+7. **Si algo falla:** Edge Functions → `reservar` → **Logs** muestra el día, la hora y el mensaje (sin nombres ni celulares).
+
+### 17.5. Antes de difundir: claves reales de Turnstile
+1. Crear una cuenta gratuita en https://dash.cloudflare.com (con el Gmail del local).
+2. **Turnstile** → **Add widget**: nombre "Reserva Taya", dominio `aletaye.github.io` (y el dominio propio, si algún día hay), modo **Managed**.
+3. Cloudflare da dos claves: la **Site Key** (pública) va en `js/reservar.js`, constante `TURNSTILE_SITIO` (me la pasás y la cambio); la **Secret Key** la guardás vos en Supabase, en el secreto `TURNSTILE_SECRET` (reemplaza el de prueba). **La Secret Key no me la mandes ni la pegues en el código.**
+
+### 17.6. Los botones del sitio y Cal.com
+- **Desde el 29/12/2026** los botones "Reservá tu prueba" de la página principal (`propuesta-3.html`) llevan a `reservar.html`, en la misma pestaña (constante `RESERVA` en `js/propuesta-3.js`; antes iban a Cal.com). Las propuestas viejas (4 a 12) siguen con Cal.com: son solo para comparar diseños.
+- **Apagar Cal.com, cuando la reserva nueva esté probada:** borrar el webhook en Cal.com (sección 7.6, al revés), borrar las reservas de prueba que haya en Cal.com y ocultar o borrar el evento "Prueba de vestuario". La función `cal-webhook` de Supabase puede quedar: sin el webhook no recibe nada.
+- **Sin convivencia (decidido el 28/12/2026):** se deja Cal.com y no hace falta que funcionen las dos a la vez. Como la web no está abierta al público ni a los buscadores, no importa si por unos días no se puede reservar desde ella. Al pasar los botones se apaga el webhook de Cal.com y se borran sus reservas de prueba.
+
 ## 18. La demostración ya no borra los datos reales (28/12/2026)
 Hasta ahora **"Cargar demostración para hoy" borraba todo** (clientas, prendas, pruebas, alquileres, pagos y mensajes). Ya hay datos reales (prendas catalogadas, reservas por la web), así que con el `015` cada fila sabe si es de demostración (columna `es_demo`) y el botón borra y vuelve a cargar **solo la demostración**. Archivo: `supabase/015_datos_demo.sql`.
 

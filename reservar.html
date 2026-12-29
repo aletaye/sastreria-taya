@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reservá tu prueba · Sastrería Taya</title>
+<meta name="description" content="Reservá tu prueba de vestuario en Sastrería Taya, Santa Lucía. Elegí cuántas personas vienen, el día y el horario.">
+<!-- Demo: pide a los buscadores que no muestren el sitio. Borrar al publicar de verdad. -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="img/marca/logo-taya.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600&family=DM+Serif+Display&family=Pinyon+Script&display=swap">
+<!-- Reserva de pruebas propia (28/12/2026, etapa 2; reemplaza a Cal.com cuando esté probada). Los horarios salen de
+     la base (disponibilidad, supabase/014) según lo que se carga en el back-office → Configuración. La reserva pasa por
+     la Edge Function "reservar", que controla que no sea un robot (Cloudflare Turnstile) y la guarda.
+     Diseño provisorio: el definitivo va con el "look and feel" de la web. -->
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/propuesta-3.css">
+<link rel="stylesheet" href="css/reservar.css">
+</head>
+<body>
+
+<header class="cabecera">
+  <div class="envoltura cabecera__fila">
+    <a class="marca" href="propuesta-3.html">
+      <img class="marca__logo" src="img/marca/logo-taya.png" width="98" height="98" alt="">
+      <span class="marca__nombre">Sastrería Taya</span>
+      <span class="marca__lema">Alquiler de vestidos y trajes en <span class="sin-corte">Santa Lucía-Canelones</span></span>
+    </a>
+  </div>
+</header>
+
+<main class="reserva envoltura" id="reserva">
+  <div class="reserva__intro">
+    <h1>Reservá tu prueba</h1>
+    <p>Venís al local, te probás lo que quieras y María o Nazarena te asesoran. Cada persona tiene su lugar de 30 minutos con un probador.</p>
+  </div>
+
+  <p class="reserva__problema" id="r-problema" role="alert" hidden></p>
+
+  <!-- Paso 1 -->
+  <section class="paso" id="paso-personas" aria-labelledby="t-personas">
+    <h2 id="t-personas" tabindex="-1"><span class="paso__n" aria-hidden="true">1</span> ¿Cuántas personas vienen a probarse?</h2>
+    <div class="opciones opciones--personas" id="r-personas" role="group" aria-labelledby="t-personas"></div>
+    <p class="paso__ayuda" id="r-personas-ayuda">Contándote a vos. Si vienen 3 o 4, les reservamos turnos seguidos.</p>
+    <p class="paso__ayuda" id="r-mas"></p>
+  </section>
+
+  <!-- Paso 2 -->
+  <section class="paso" id="paso-dia" aria-labelledby="t-dia" hidden>
+    <h2 id="t-dia" tabindex="-1"><span class="paso__n" aria-hidden="true">2</span> ¿Qué día?</h2>
+    <p class="paso__cargando" id="r-dias-cargando" aria-live="polite"></p>
+    <div class="dias" id="r-dias" role="group" aria-labelledby="t-dia"></div>
+  </section>
+
+  <!-- Paso 3 -->
+  <section class="paso" id="paso-hora" aria-labelledby="t-hora" hidden>
+    <h2 id="t-hora" tabindex="-1"><span class="paso__n" aria-hidden="true">3</span> ¿A qué hora?</h2>
+    <div id="r-horas"></div>
+  </section>
+
+  <!-- Paso 4 -->
+  <section class="paso" id="paso-datos" aria-labelledby="t-datos" hidden>
+    <h2 id="t-datos" tabindex="-1"><span class="paso__n" aria-hidden="true">4</span> Tus datos</h2>
+    <form id="r-form" novalidate>
+      <div class="campos">
+        <div class="campo">
+          <label for="r-nombre">Nombre</label>
+          <input id="r-nombre" type="text" autocomplete="given-name" maxlength="60" required>
+        </div>
+        <div class="campo">
+          <label for="r-apellido">Apellido</label>
+          <input id="r-apellido" type="text" autocomplete="family-name" maxlength="60" required>
+        </div>
+        <div class="campo">
+          <label for="r-celular">Celular</label>
+          <input id="r-celular" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="099 123 456" required>
+          <p class="campo__ayuda">Ahí te mandamos la confirmación por WhatsApp.</p>
+        </div>
+      </div>
+      <fieldset class="acompanan" id="r-acompanan" hidden>
+        <legend>¿Quiénes te acompañan?</legend>
+        <p class="campo__ayuda">Solo el nombre. Los demás datos los completamos juntos en el local.</p>
+        <div class="campos" id="r-acompanan-campos"></div>
+      </fieldset>
+      <div class="campo">
+        <label for="r-notas">¿Para qué ocasión? <span class="opcional">(opcional)</span></label>
+        <input id="r-notas" type="text" maxlength="300" autocomplete="off" placeholder="Casamiento, quince, graduación…">
+      </div>
+
+      <p class="aviso-prenda" id="r-aviso-prenda" hidden>
+        <strong>Sobre la prenda que elijas:</strong> como tu prueba es dentro de varios días, si elegís una prenda que en este momento está alquilada, te la apartamos con una condición: que vuelva en buen estado de su última entrega. Si volviera dañada, te avisamos y te ayudamos a elegir otra.
+      </p>
+
+      <label class="casilla">
+        <input type="checkbox" id="r-consiente" required>
+        <span>Acepto que Sastrería Taya use estos datos para gestionar mi prueba y enviarme avisos.</span>
+      </label>
+
+      <div class="resumen" id="r-resumen" aria-live="polite"></div>
+      <div class="robot" id="r-robot"></div>
+      <p class="reserva__error" id="r-error" role="alert"></p>
+      <button type="submit" class="btn btn--principal reserva__boton" id="r-reservar">Reservar</button>
+    </form>
+  </section>
+
+  <!-- Listo -->
+  <section class="paso paso--listo" id="paso-listo" aria-labelledby="t-listo" hidden>
+    <h2 id="t-listo" tabindex="-1">Recibimos tu reserva</h2>
+    <p class="listo__que" id="r-listo-que"></p>
+    <p>Tu reserva se está procesando: <strong>vas a recibir la confirmación en tu celular</strong>, por WhatsApp.</p>
+    <p class="paso__ayuda">Si no podés venir o querés cambiar el horario, escribinos y lo arreglamos.</p>
+    <p><a class="btn btn--secundario" href="propuesta-3.html">Volver al sitio</a></p>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="envoltura pie__fila">
+    <img class="pie__logo" src="img/marca/logo-taya.png" width="98" height="98" alt="Logo de Sastrería Taya">
+    <div>
+      <p class="pie__lema">Si es Taya, no falla.</p>
+      <p class="pie__nota">Sastrería Taya · Calle Rivera, Santa Lucía, Canelones</p>
+    </div>
+  </div>
+</footer>
+
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script src="js/reservar.js"></script>
+</body>
+</html>

@@ -250,6 +250,7 @@ window.TayaDatos.listo.then(function () {
           i >= LUGARES_POR_TURNO ? '<span class="marca">Extra</span>' : "",
           t.origen === "local" ? '<span class="marca">Anotada en el local</span>' : "",
           t.demo || c.demo ? '<span class="marca marca--demo">Demo</span>' : "",
+          t.origen === "web" ? '<span class="marca">Reserva web</span>' : "",
         ].join("");
         // Cumpleaños cerca: para ofrecerle una atención o un descuento.
         const cumple = avisoCumple(c, t.fecha);
@@ -265,7 +266,8 @@ window.TayaDatos.listo.then(function () {
           ${t.estado === "vino" ? '<button type="button" class="boton boton--oscuro boton--chico" data-alquilar>Eligió prenda</button>' : ""}`;
         return `<li class="lugar" data-id="${t.id}">
           <div class="lugar__datos">
-            <strong>${esc(nombreCompleto(c))}</strong>
+            <strong>${esc(t.acompanante || nombreCompleto(c))}</strong>
+            ${t.acompanante ? `<span class="lugar__nota">Viene con ${esc(nombreCompleto(c))}</span>` : ""}
             <span class="tel">${esc(T.celularLocal(c.celular))}</span>
             ${avisoDebe(c)}
             ${t.notas ? `<span class="lugar__nota">${esc(t.notas)}</span>` : ""}

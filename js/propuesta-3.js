@@ -6,11 +6,11 @@
 const WHATSAPP = "";
 const MENSAJE_WHATSAPP = "Hola, quiero consultar por una prenda para una fiesta.";
 
-// Enlace de la página de reservas de pruebas (Cal.com, evento "Prueba de vestuario").
-// "?attendeePhoneNumber=%2B598" precarga el prefijo de Uruguay en el celular (si no, Cal.com propone Brasil).
-// Si queda vacío, "Reservá tu prueba" lleva a la sección Visitanos.
-// Para cambiar de proveedor (Google Calendar u otro) alcanza con cambiar este enlace: el resto no se toca.
-const RESERVA = "https://cal.com/sastreria-taya/pruebadevestuario?attendeePhoneNumber=%2B598";
+// Enlace de la página de reservas de pruebas. Desde el 29/12/2026 es la reserva propia (reservar.html, guarda en
+// nuestra base; antes era Cal.com: https://cal.com/sastreria-taya/pruebadevestuario?attendeePhoneNumber=%2B598).
+// Si queda vacío, "Reservá tu prueba" lleva a la sección Visitanos. Una página del sitio se abre en la misma pestaña;
+// un enlace de afuera (https://…), en una pestaña nueva.
+const RESERVA = "reservar.html";
 
 const sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -177,10 +177,11 @@ window.addEventListener("pointerup", () => {
   }
 });
 
-// 4. Reserva de pruebas: todos los botones con data-reserva van a la agenda, en una pestaña nueva
+// 4. Reserva de pruebas: todos los botones con data-reserva van a la página de reserva
 if (RESERVA) {
   document.querySelectorAll("[data-reserva]").forEach((a) => {
     a.href = RESERVA;
+    if (!/^https?:/.test(RESERVA)) return; // página del sitio: misma pestaña
     a.target = "_blank";
     a.rel = "noopener";
     // aviso solo para lectores de pantalla: el enlace abre otra pestaña

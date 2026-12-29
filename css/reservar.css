@@ -1,0 +1,85 @@
+/* Sastrería Taya — página "Reservá tu prueba" (28/12/2026). Diseño provisorio sobre los tokens de styles.css:
+   el definitivo va con el "look and feel" de la web. Un solo botón bordó (Reservar). */
+.reserva { max-width: var(--ancho-lectura); display: grid; gap: var(--space-6); padding-block: var(--space-8) var(--space-16); }
+.reserva [hidden] { display: none !important; }
+.reserva__intro { display: grid; gap: var(--space-3); }
+.reserva__intro h1 { font-family: var(--font-display); font-size: 40px; line-height: 44px; color: var(--esmeralda); }
+.reserva__problema { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: #f6e2d9; color: var(--bordo-oscuro); font-weight: 600; }
+
+.paso { display: grid; gap: var(--space-4); padding: var(--space-6) var(--space-4); border-radius: var(--radius-lg);
+  background: var(--crema-claro); border: 1px solid var(--linea); scroll-margin-top: 88px; }
+.paso h2 { display: flex; align-items: center; gap: var(--space-3); font-family: var(--font-display); font-size: 24px; line-height: 30px; }
+.paso h2:focus { outline: none; }
+/* El título recibe el foco al avanzar de paso (para el lector de pantalla), pero no se marca: no es algo que se toque. */
+.paso__n { flex-shrink: 0; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--esmeralda); color: var(--crema-claro); font-family: var(--font-sans); font-size: 16px; font-weight: 600; }
+.paso__ayuda, .campo__ayuda { color: var(--tinta-suave); font-size: 15px; line-height: 22px; }
+.paso__cargando:empty { display: none; }
+.paso__cargando { color: var(--tinta-suave); }
+
+/* Opciones que se eligen tocando (personas, días, horarios): blanco con borde; elegida = esmeralda */
+.opcion, .dia, .hora { min-height: var(--toque-minimo); border: 1.5px solid var(--tinta-suave); border-radius: var(--radius-md);
+  background: #fff; color: var(--tinta); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 100ms ease; }
+.opcion:active, .dia:active, .hora:active { transform: scale(0.97); }
+.opcion[aria-pressed="true"], .dia[aria-pressed="true"], .hora[aria-pressed="true"] { background: var(--esmeralda); border-color: var(--esmeralda); color: var(--crema-claro); }
+.opcion[aria-pressed="true"] .opcion__chica, .dia[aria-pressed="true"] .dia__estado { color: var(--crema-claro); }
+@media (hover: hover) {
+  .opcion:hover, .dia:not(:disabled):hover, .hora:hover { border-color: var(--esmeralda); }
+}
+
+.opciones--personas { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: var(--space-2); }
+.opcion { display: grid; align-content: center; gap: 2px; padding: var(--space-3); text-align: center; min-height: 72px; }
+.opcion__grande { font-size: 20px; line-height: 24px; font-weight: 600; }
+.opcion__chica { font-size: 14px; line-height: 18px; color: var(--tinta-suave); }
+
+.dias { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.dias__mes { grid-column: 1 / -1; margin-top: var(--space-2); font-weight: 600; }
+.dias__mes:first-child { margin-top: 0; }
+.dia { display: grid; gap: 0; padding: var(--space-2); text-align: center; min-height: 60px; }
+.dia__fecha { font-weight: 600; text-transform: capitalize; }
+.dia__estado { font-size: 13px; line-height: 18px; color: var(--esmeralda); }
+.dia--sin { border-style: dashed; border-color: var(--linea); background: transparent; color: var(--tinta-suave); cursor: default; }
+.dia--sin .dia__estado { color: var(--tinta-suave); }
+
+.horas__grupo { font-weight: 600; margin-top: var(--space-2); }
+.horas { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--space-2); margin-top: var(--space-2); }
+.hora { padding: 0 var(--space-2); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Datos */
+#r-form { display: grid; gap: var(--space-4); }
+.campos { display: grid; gap: var(--space-4); }
+.campo { display: grid; gap: var(--space-1); }
+.campo label { font-weight: 600; }
+.opcional { font-weight: 400; color: var(--tinta-suave); }
+.campo input { min-height: var(--toque-minimo); padding: 0 var(--space-3); border: 1.5px solid var(--tinta-suave); border-radius: var(--radius-md);
+  background: #fff; font: 17px var(--font-sans); color: var(--tinta); width: 100%; }
+.acompanan { margin: 0; padding: 0; border: 0; display: grid; gap: var(--space-3); }
+.acompanan legend { padding: 0; margin-bottom: var(--space-1); font-weight: 600; }
+.aviso-prenda { padding: var(--space-3) var(--space-4); border-left: 4px solid var(--mostaza); border-radius: var(--radius-sm);
+  background: #f6ead0; font-size: 15px; line-height: 22px; }
+.casilla { display: grid; grid-template-columns: 24px 1fr; gap: var(--space-3); align-items: start; cursor: pointer; font-size: 15px; line-height: 22px; }
+.casilla input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--esmeralda); }
+.resumen { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--crema); }
+.cambiar { margin-left: var(--space-1); padding: 0; min-height: 0; border: 0; background: none; color: var(--esmeralda); font: inherit; font-weight: 600;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.reserva__error { color: var(--bordo); font-weight: 600; }
+.reserva__error:empty, .robot:empty { display: none; }
+.reserva__boton { width: 100%; font-size: 18px; min-height: 56px; }
+.reserva__boton:disabled { opacity: 0.7; cursor: progress; }
+
+.paso--listo { background: #e3efe9; border-color: var(--esmeralda); }
+.paso--listo h2 { color: var(--esmeralda); font-size: 32px; line-height: 38px; }
+.listo__que { font-size: 19px; line-height: 28px; }
+
+@media (min-width: 600px) {
+  .paso { padding: var(--space-8); }
+  .reserva__intro h1 { font-size: 52px; line-height: 56px; }
+  .dias { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .campos { grid-template-columns: 1fr 1fr; }
+  .reserva__boton { width: auto; justify-self: start; padding-inline: var(--space-12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .opcion, .dia, .hora { transition: none; }
+  .opcion:active, .dia:active, .hora:active { transform: none; }
+}
