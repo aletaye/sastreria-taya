@@ -54,7 +54,7 @@ En **Tipos de evento → Nuevo**:
 | URL | `prueba` → queda `https://cal.com/sastreria-taya/prueba` |
 | Duración | 30 minutos |
 | Descripción | Vení a probarte con María y Nazarena: te ayudamos a encontrar la prenda, el talle y el corte. |
-| Ubicación | **En persona (dirección del organizador)**: Calle Rivera, Santa Lucía, Canelones |
+| Ubicación | **En persona (dirección del organizador)**: Rivera 430, Santa Lucía, Canelones |
 | Horario | Horario del local |
 
 ### Pestaña "Límites"

@@ -370,3 +370,10 @@ Hasta ahora **"Cargar demostración para hoy" borraba todo** (clientas, prendas,
    - Lo nuevo que se crea en la pantalla, por la reserva web o por Cal.com es real.
 6. **Lo que no cambia:** solo administración puede cargar la demostración y solo con el modo demostración prendido. Mientras esté prendido, WhatsApp se abre sin número.
 7. **Tené en cuenta:** las pruebas de la demostración ocupan lugares en la agenda, así que la página de reserva también los ve ocupados.
+
+## 19. Dirección correcta en los mensajes: Rivera 430 (29/12/2026)
+Los mensajes de recordatorio y de confirmación de prueba decían «en calle Rivera». La dirección correcta es **Rivera 430**. En las páginas ya está corregida; en los mensajes, el texto vive en la base (tabla `plantillas`), así que hay que correr un script.
+1. **SQL Editor** → **New query**. Pegá `supabase/016_direccion.sql` y tocá **Run**. Se puede correr más de una vez.
+2. Abajo aparecen las plantillas que nombran la calle: tienen que decir «en Rivera 430».
+3. Cambia solo esas palabras: si María o Nazarena habían editado otra parte del texto, se conserva.
+4. Los textos editados en un celular (guardados en ese navegador) no cambian solos: si alguno dice «calle Rivera», se corrige a mano en la pantalla del mensaje.

@@ -248,7 +248,7 @@ create table public.plantillas (
 );
 insert into public.plantillas (tipo, titulo, texto) values
   ('recordatorio_prueba', 'Recordatorio de prueba',
-   'Hola {nombre}, ¿cómo estás? Te escribe {quien}, de Sastrería Taya. Te recuerdo que {dia} a las {hora} te esperamos para tu prueba en calle Rivera. Si no podés venir, avisame por acá y lo cambiamos.'),
+   'Hola {nombre}, ¿cómo estás? Te escribe {quien}, de Sastrería Taya. Te recuerdo que {dia} a las {hora} te esperamos para tu prueba en Rivera 430. Si no podés venir, avisame por acá y lo cambiamos.'),
   ('prenda_lista', 'Prenda lista para retirar',
    'Hola {nombre}, te escribe {quien}, de Sastrería Taya. Ya está todo pronto para que retires tu {prenda}, con los ajustes hechos. Tenemos agendado el retiro para {retiro}. Te esperamos de lunes a sábado, de 10 a 12 y de 16 a 19:30.'),
   ('recordatorio_devolucion', 'Recordatorio de devolución',

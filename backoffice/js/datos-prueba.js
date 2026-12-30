@@ -165,8 +165,8 @@
       { tipo: "prenda_lista", referencia: "a10", paraDia: d(-3), estado: "enviado", quien: "María", hora: "11:20", texto: "" }];
 
     const plantillas = {
-      confirmacion_prueba: { titulo: "Confirmación de prueba", texto: "Hola {nombre}, te escribe {quien}, de Sastrería Taya. Te confirmo tu prueba de vestuario {dia} a las {hora}, en calle Rivera. Si no podés venir, avisame por acá y la cambiamos." },
-      recordatorio_prueba: { titulo: "Recordatorio de prueba", texto: "Hola {nombre}, ¿cómo estás? Te escribe {quien}, de Sastrería Taya. Te recuerdo que {dia} a las {hora} te esperamos para tu prueba en calle Rivera. Si no podés venir, avisame por acá y lo cambiamos." },
+      confirmacion_prueba: { titulo: "Confirmación de prueba", texto: "Hola {nombre}, te escribe {quien}, de Sastrería Taya. Te confirmo tu prueba de vestuario {dia} a las {hora}, en Rivera 430. Si no podés venir, avisame por acá y la cambiamos." },
+      recordatorio_prueba: { titulo: "Recordatorio de prueba", texto: "Hola {nombre}, ¿cómo estás? Te escribe {quien}, de Sastrería Taya. Te recuerdo que {dia} a las {hora} te esperamos para tu prueba en Rivera 430. Si no podés venir, avisame por acá y lo cambiamos." },
       prenda_lista: { titulo: "Prenda lista para retirar", texto: "Hola {nombre}, te escribe {quien}, de Sastrería Taya. Ya está todo pronto para que retires {tu_prenda}, con los ajustes hechos. Tenemos agendado el retiro para {retiro}. Te esperamos de lunes a sábado, de 10 a 12 y de 16 a 19:30." },
       recordatorio_devolucion: { titulo: "Recordatorio de devolución", texto: "Hola {nombre}, ¿cómo estuvo la fiesta? Te escribe {quien}, de Sastrería Taya. Te recuerdo que {dia} es el día para devolver {tu_prenda}. Cualquier cosa, escribime." },
       devolucion_atrasada: { titulo: "Devolución atrasada", texto: "Hola {nombre}, te escribe {quien}, de Sastrería Taya. Todavía no recibimos {tu_prenda}. La devolución era {dia}. ¿Cuándo te queda bien pasar por el local?" },

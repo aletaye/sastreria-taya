@@ -85,7 +85,7 @@ alter table public.plantillas add constraint plantillas_tipo_check check (tipo i
   'agradecimiento', 'retiro_atrasado'));
 insert into public.plantillas (tipo, titulo, texto) values
   ('confirmacion_prueba', 'Confirmación de prueba',
-   'Hola {nombre}, te escribe {quien}, de Sastrería Taya. Te confirmo tu prueba de vestuario {dia} a las {hora}, en calle Rivera. Si no podés venir, avisame por acá y la cambiamos.')
+   'Hola {nombre}, te escribe {quien}, de Sastrería Taya. Te confirmo tu prueba de vestuario {dia} a las {hora}, en Rivera 430. Si no podés venir, avisame por acá y la cambiamos.')
 on conflict (tipo) do nothing;
 
 -- La vista de avisos, igual que en 003, más la confirmación:

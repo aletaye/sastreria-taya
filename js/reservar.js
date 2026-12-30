@@ -190,10 +190,47 @@
     return /^09\d{7}$/.test(n) ? n : null;
   };
 
+  // Errores de un campo (29/12/2026, Ale): el mensaje va debajo del campo que falta, con el borde en rojo, para que se
+  // vea aunque el teclado del celular tape el pie del formulario. Se borra apenas se corrige ese campo.
+  function errorEnCampo(id, texto) {
+    const campo = $(id);
+    const caja = campo.closest(".campo, .casilla");
+    let p = $(id + "-error");
+    if (!p) {
+      p = document.createElement("p");
+      p.className = "campo__error";
+      p.id = id + "-error";
+      if (caja.classList.contains("casilla")) caja.after(p); else campo.after(p);
+    }
+    p.textContent = texto;
+    campo.setAttribute("aria-invalid", "true");
+    campo.setAttribute("aria-describedby", [campo.getAttribute("aria-describedby"), p.id].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(" "));
+    caja.classList.add("con-error");
+    campo.focus({ preventScroll: true });
+    caja.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+  function sacarError(campo) {
+    if (campo.getAttribute("aria-invalid") !== "true") return;
+    campo.removeAttribute("aria-invalid");
+    const p = $(campo.id + "-error");
+    if (p) p.remove();
+    const resto = (campo.getAttribute("aria-describedby") || "").split(" ").filter((v) => v && v !== campo.id + "-error").join(" ");
+    if (resto) campo.setAttribute("aria-describedby", resto); else campo.removeAttribute("aria-describedby");
+    campo.closest(".campo, .casilla")?.classList.remove("con-error");
+  }
+  $("r-form").addEventListener("input", (e) => sacarError(e.target));
+  $("r-form").addEventListener("change", (e) => sacarError(e.target));
+
   $("r-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     if (enviando) return;
-    const err = (texto, foco) => { $("r-error").textContent = texto; if (foco) $(foco).focus(); };
+    // Lo que no es de un campo (robots, conexión, la base) sigue abajo, junto al botón, y se lleva a la vista.
+    const err = (texto, foco) => {
+      if (foco) return errorEnCampo(foco, texto);
+      $("r-error").textContent = texto;
+      $("r-error").scrollIntoView({ block: "center", behavior: "smooth" });
+    };
+    $("r-error").textContent = "";
     const nombre = $("r-nombre").value.trim();
     const apellido = $("r-apellido").value.trim();
     const celular = normalCelular($("r-celular").value);
@@ -249,7 +286,7 @@
     const varios = turnos() > 1;
     $("r-listo-que").innerHTML = `${esc(nombre)}, tu prueba es el <strong>${esc(largo(elegido.fecha).toLowerCase())}</strong>, `
       + (varios ? `de ${elegido.hora} a ${hasta(elegido.hora)}` : `a las ${elegido.hora}`)
-      + (elegido.personas > 1 ? `, para ${elegido.personas} personas` : "") + ", en calle Rivera, Santa Lucía.";
+      + (elegido.personas > 1 ? `, para ${elegido.personas} personas` : "") + ", en Rivera 430, Santa Lucía.";
     for (const id of ["paso-personas", "paso-dia", "paso-hora", "paso-datos"]) mostrar(id, false);
     document.querySelector(".reserva__intro").hidden = true;
     problema("");
