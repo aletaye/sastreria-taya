@@ -1051,49 +1051,5 @@ window.TayaDatos.listo.then(function () {
   D.pantalla.pintar = pintarTodo;
   pintarTodo();
 
-  // ══════════════ Barra de secciones: marca dónde está parada ══════════════
-  // Con listas largas en el celular, la sección actual queda resaltada en la barra de arriba (que siempre está a la vista).
-  const barra = document.querySelector(".barra");
-  const atajos = [...document.querySelectorAll(".atajos a")];
-  const secciones = atajos.map((a) => document.getElementById(a.hash.slice(1)));
-  // Al tocar un atajo, esa sección queda marcada hasta que la persona se mueve por la página
-  // (la última sección no siempre puede subir hasta la barra, porque la página se termina).
-  let forzada = null;
-  function marcarSeccion(i) {
-    atajos.forEach((a, j) => { if (j === i) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current"); });
-    // Si la barra está corrida (celular), se desliza para que el botón marcado se vea entero.
-    const nav = atajos[i].parentElement, b = atajos[i];
-    if (b.offsetLeft < nav.scrollLeft || b.offsetLeft + b.offsetWidth > nav.scrollLeft + nav.clientWidth) {
-      nav.scrollLeft = b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2;
-    }
-  }
-  function seccionActual() {
-    if (forzada !== null) return forzada;
-    const linea = barra.getBoundingClientRect().bottom + 24;
-    const tops = secciones.map((s) => s.getBoundingClientRect().top);
-    // Al final de la página: la última sección que se ve (la de más abajo).
-    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) {
-      let mejor = 0;
-      tops.forEach((t, i) => { if (t < innerHeight && t > tops[mejor]) mejor = i; });
-      return mejor;
-    }
-    // Si no, la sección cuyo comienzo pasó la barra más recientemente (sirve también con dos columnas en la compu).
-    let actual = 0, mejorTop = -Infinity;
-    tops.forEach((t, i) => { if (t <= linea && t > mejorTop) { mejorTop = t; actual = i; } });
-    return actual;
-  }
-  let pendiente = false;
-  const actualizar = () => { pendiente = false; marcarSeccion(seccionActual()); };
-  const pedir = () => { if (!pendiente) { pendiente = true; requestAnimationFrame(actualizar); } };
-  addEventListener("scroll", pedir, { passive: true });
-  addEventListener("resize", pedir);
-  const soltar = () => { if (forzada !== null) { forzada = null; pedir(); } };
-  // Se suelta al desplazarse a mano: rueda del mouse, arrastrar el dedo o teclas de desplazamiento (no al tocar un botón ni al escribir).
-  for (const ev of ["wheel", "touchmove"]) addEventListener(ev, soltar, { passive: true });
-  addEventListener("keydown", (e) => {
-    if (e.target.closest("input, textarea, select")) return;
-    if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(e.key)) soltar();
-  });
-  atajos.forEach((a, i) => a.addEventListener("click", () => { forzada = i; marcarSeccion(i); }));
-  actualizar();
+  // La barra de secciones y las columnas: js/tablero.js (30/12/2026).
 });

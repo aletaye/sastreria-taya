@@ -1,48 +1,42 @@
-/* Sastrería Taya — back-office, versión "secciones de colores" (propuesta del 11/12/2026)
-   Se carga DESPUÉS de backoffice.css y solo cambia colores: cada sección de "Hoy" tiene su fondo pastel
-   para reconocerla de un vistazo en el celular, y las tarjetas de adentro quedan blancas para que resalten.
-   Desde el 26/12/2026 los tonos salen de la Paleta_Diseño2 (arena, terracota, oliva, teal, más ocre y verde agua
-   derivados), muy aclarados; el texto sigue en tinta. Antes eran pasteles de la marca (rosa, mostaza, menta, azul).
-   Cada color va también en su atajo de la barra de arriba, para unir el botón con su sección. */
+/* Sastrería Taya — back-office, color de cada sección. Se carga DESPUÉS de backoffice.css, en todas las pantallas con datos.
+   Desde el 30/12/2026, "Claros con acento" (Ale): la sección es gris clara con una línea de color arriba, y las tarjetas
+   de adentro son blancas. El mismo color va en su atajo de la barra y en su número. */
 
 :root {
-  /* fondo de la sección · borde · franja de arriba — Paleta_Diseño2 (26/12/2026) */
-  --s-mensajes: #f4eadb;     --s-mensajes-borde: #e3d1b7;     --s-mensajes-franja: #c9a97e;     /* arena */
-  --s-pruebas: #f6e2d9;      --s-pruebas-borde: #e9bfae;      --s-pruebas-franja: #c85a3e;      /* terracota */
-  --s-retiros: #e7ebdc;      --s-retiros-borde: #c7d0b3;      --s-retiros-franja: #5a6b44;      /* oliva */
-  --s-devoluciones: #dfe9ed; --s-devoluciones-borde: #b6cbd4; --s-devoluciones-franja: #0d3b4e; /* teal */
-  --s-trastienda: #f5e8cc;   --s-trastienda-borde: #e3cc98;   --s-trastienda-franja: #b8893a;   /* ocre */
-  --s-tintoreria: #e2eeec;   --s-tintoreria-borde: #b9d3cf;   --s-tintoreria-franja: #4f8a86;   /* verde agua */
+  --seccion: #eceff3;
+  --c-mensajes: #ffc53d; --c-pruebas: #c4245f; --c-retiros: #147a4b;
+  --c-devoluciones: #2352c0; --c-trastienda: #c2490a; --c-tintoreria: #0b7785;
+  --c-inventario: #6b3fb5; --c-config: #525c6e;
 }
 
-/* Cada sección: su fondo, su borde y una franja de color arriba */
-.bloque { border-top-width: 5px; }
-.buscar       { border-top-color: var(--linea); }
-.mensajes     { background: var(--s-mensajes);     border-color: var(--s-mensajes-borde);     border-top-color: var(--s-mensajes-franja); }
-.pruebas      { background: var(--s-pruebas);      border-color: var(--s-pruebas-borde);      border-top-color: var(--s-pruebas-franja); }
-.retiros      { background: var(--s-retiros);      border-color: var(--s-retiros-borde);      border-top-color: var(--s-retiros-franja); }
-.devoluciones { background: var(--s-devoluciones); border-color: var(--s-devoluciones-borde); border-top-color: var(--s-devoluciones-franja); }
-.trastienda   { background: var(--s-trastienda);   border-color: var(--s-trastienda-borde);   border-top-color: var(--s-trastienda-franja); }
-.tintoreria   { background: var(--s-tintoreria);   border-color: var(--s-tintoreria-borde);   border-top-color: var(--s-tintoreria-franja); }
+.bloque { --c: var(--c-config); --letra: #fff; border: 0; border-top: 5px solid var(--c); border-radius: 14px; background: var(--seccion); }
+.mensajes { --c: var(--c-mensajes); --letra: var(--tinta); }
+.pruebas { --c: var(--c-pruebas); }
+.retiros { --c: var(--c-retiros); }
+.devoluciones { --c: var(--c-devoluciones); }
+.trastienda { --c: var(--c-trastienda); }
+.tintoreria { --c: var(--c-tintoreria); }
+#prendas, #clientas { --c: var(--c-inventario); }
 
 /* Tarjetas blancas con una sombra suave: se despegan del fondo de color */
-.msj, .lugar:not(.lugar--libre), .fila { border-color: transparent; box-shadow: 0 1px 3px rgb(30 27 28 / 0.12); }
+.msj, .lugar:not(.lugar--libre), .fila, .inv-prenda, .config__dia:not(.config__dia--cerrado), .config__item { border-color: transparent; box-shadow: 0 1px 3px rgb(27 35 51 / 0.12); }
 /* Lugar libre en un turno: punteado sobre el color, sin caja blanca */
-.lugar--libre { border-color: rgb(30 27 28 / 0.25); }
+.lugar--libre { border-color: rgb(27 35 51 / 0.25); }
 /* Lo ya hecho: blanco más apagado, para que se note que terminó */
-.fila--hecha { background: rgb(255 255 255 / 0.55); box-shadow: none; border-color: rgb(30 27 28 / 0.12); }
+.fila--hecha { background: rgb(255 255 255 / 0.55); box-shadow: none; border-color: rgb(27 35 51 / 0.12); }
 .msj__confirmar { background: rgb(255 255 255 / 0.7); border: 1px solid var(--linea); }
-.mandados li { border-top-color: rgb(30 27 28 / 0.12); }
-.turno { border-top-color: rgb(30 27 28 / 0.12); }
+.mandados li { border-top-color: rgb(27 35 51 / 0.12); }
+.turno { border-top-color: rgb(27 35 51 / 0.12); }
 
 /* Atajos de la barra: el mismo color que su sección.
    La sección donde está parada (aria-current) sigue marcada en tinta, como en la versión actual. */
-.atajos a[href="#mensajes"]:not([aria-current])     { background: var(--s-mensajes);     box-shadow: inset 0 -3px 0 var(--s-mensajes-franja); }
-.atajos a[href="#pruebas"]:not([aria-current])      { background: var(--s-pruebas);      box-shadow: inset 0 -3px 0 var(--s-pruebas-franja); }
-.atajos a[href="#retiros"]:not([aria-current])      { background: var(--s-retiros);      box-shadow: inset 0 -3px 0 var(--s-retiros-franja); }
-.atajos a[href="#devoluciones"]:not([aria-current]) { background: var(--s-devoluciones); box-shadow: inset 0 -3px 0 var(--s-devoluciones-franja); }
-.atajos a[href="#trastienda"]:not([aria-current])   { background: var(--s-trastienda);   box-shadow: inset 0 -3px 0 var(--s-trastienda-franja); }
-.atajos a[href="#tintoreria"]:not([aria-current])   { background: var(--s-tintoreria);   box-shadow: inset 0 -3px 0 var(--s-tintoreria-franja); }
+.atajos a[href="#mensajes"]:not([aria-current])     { background: var(--seccion); box-shadow: inset 0 -3px 0 var(--c-mensajes); }
+.atajos a[href="#pruebas"]:not([aria-current])      { background: var(--seccion); box-shadow: inset 0 -3px 0 var(--c-pruebas); }
+.atajos a[href="#retiros"]:not([aria-current])      { background: var(--seccion); box-shadow: inset 0 -3px 0 var(--c-retiros); }
+.atajos a[href="#devoluciones"]:not([aria-current]) { background: var(--seccion); box-shadow: inset 0 -3px 0 var(--c-devoluciones); }
+.atajos a[href="#trastienda"]:not([aria-current])   { background: var(--seccion); box-shadow: inset 0 -3px 0 var(--c-trastienda); }
+.atajos a:is([href="#prendas"], [href="#clientas"]):not([aria-current]) { background: var(--seccion); box-shadow: inset 0 -3px 0 var(--c-inventario); }
+.atajos a[href="#tintoreria"]:not([aria-current])   { background: var(--seccion); box-shadow: inset 0 -3px 0 var(--c-tintoreria); }
 
 @media (hover: hover) and (pointer: fine) {
   .atajos a:not([aria-current]):hover { filter: brightness(0.96); }

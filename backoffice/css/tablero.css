@@ -1,0 +1,61 @@
+/* Sastrería Taya — "Hoy" como tablero: una columna por sección (30/12/2026, elegido por Ale).
+   Se carga última y solo en hoy.html. Los colores están en backoffice.css y backoffice-colores.css.
+   Todo va dentro de "@media screen" para no tocar la impresión de la etiqueta. */
+
+@media screen {
+  /* ══ La página no se desplaza: se desplaza cada columna ══ */
+  html { scroll-padding-top: 0; }
+  body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  .barra { position: relative; flex-shrink: 0; }
+  .barra .caja { max-width: none; }
+  .tablero-col { flex: 1; min-height: 0; display: flex; gap: 12px; padding: 4px max(12px, env(safe-area-inset-left, 0px)) 12px;
+    overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 12px; }
+
+  /* ══ Columna ══ */
+  .tablero-col > .bloque { flex: 0 0 calc(100vw - 48px); display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden;
+    scroll-snap-align: start; }
+  .col__cabeza { flex-shrink: 0; display: flex; align-items: center; gap: 4px 10px; min-height: 48px; padding: 4px 14px; }
+  .col__cabeza h2 { font-size: 18px; margin-right: auto; }
+  .col__cabeza .progreso { color: inherit; font-size: 13px; font-weight: 500; text-align: right; line-height: 1.25; }
+  .col__cuenta { flex-shrink: 0; min-width: 28px; padding: 0 8px; border-radius: 999px; background: var(--c); color: var(--letra); font-size: 15px; font-weight: 600; line-height: 28px;
+    text-align: center; font-variant-numeric: tabular-nums; }
+  .col__cuenta:empty { display: none; }
+  /* Llega hasta la última tarjeta y se frena ahí: "contain" evita que el movimiento siga en la columna de al lado o en la página. */
+  .col__cuerpo { position: relative; flex: 1; min-height: 0; display: grid; gap: 10px; align-content: start; padding: 10px; overflow-y: auto; overscroll-behavior-y: contain;
+    scrollbar-width: thin; scrollbar-color: rgb(27 35 51 / 0.3) transparent; }
+  .col__cuerpo > * { min-width: 0; }
+  .col__cuerpo > .ayuda { font-size: 14px; }
+  .turno { grid-template-columns: 52px minmax(0, 1fr); gap: 6px; }
+  .turno__lugares { grid-template-columns: minmax(0, 1fr); }
+  .linea-prenda > div { flex: 1; }
+  .msj > .etiqueta { justify-self: start; }
+  .col__cuerpo > .boton--ancho { padding: 0 8px; font-size: 15px; }
+  .buscar__campo:has(.buscar__borrar[hidden]) input.campo-buscar { padding-right: 8px; }
+  /* La columna recién elegida arriba se marca un momento con su color. */
+  .bloque.elegida { outline: 3px solid var(--c); outline-offset: -3px; }
+
+  /* ══ Buscar, en la barra de arriba: el resultado se abre por encima del tablero ══ */
+  .barra__fila { flex-wrap: wrap; padding-block: 8px; gap: 8px 12px; min-height: 0; }
+  .buscar { order: 3; flex: 1 1 100%; position: relative; border-radius: 8px; }
+  .buscar__fila input { background: var(--blanco); }
+  .buscar .resultado { position: absolute; z-index: 15; top: calc(100% + 6px); left: 0; right: 0; max-height: min(70dvh, 640px); overflow-y: auto; overscroll-behavior: contain;
+    padding: 12px; border-radius: 12px; background: var(--blanco); border: 1px solid var(--linea); box-shadow: 0 16px 40px rgb(17 24 39 / 0.25); }
+  .buscar.plegado .resultado { display: none; }
+
+  /* ══ Tira: modo demostración y aviso de día cerrado ══ */
+  .tiras { flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; padding: 0 14px; position: relative; z-index: 4; }
+  .tira summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--tinta-suave);
+    text-decoration: underline; text-underline-offset: 3px; list-style: none; }
+  .tira summary::-webkit-details-marker { display: none; }
+  .tira__caja { position: absolute; left: 12px; right: 12px; max-width: 420px; display: grid; gap: 10px; padding: 14px; border-radius: 12px; background: var(--blanco);
+    border: 1px solid var(--linea); box-shadow: 0 16px 40px rgb(17 24 39 / 0.25); font-size: 15px; }
+  .tiras .nota-cerrado { padding: 6px 10px; }
+
+  @media (min-width: 700px) {
+    .tablero-col > .bloque { flex: 1 0 310px; max-width: 460px; }
+    .tablero-col { scroll-snap-type: none; }
+    .barra__fila { flex-wrap: nowrap; }
+    .barra__titulo { margin-right: 0; }
+    .buscar { order: 0; flex: 1 1 auto; max-width: 560px; margin-inline: auto; }
+  }
+}
