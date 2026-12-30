@@ -122,7 +122,7 @@ Todas con `backoffice/prueba-bluetooth.html` (página de pruebas, sin enlace en 
 | 5 (`9d4cca0`) | Puerto serie con Web Serial | **TSPL imagen y TSPL texto imprimieron bien.** ESC/POS imagen imprimió a medias; ESC/POS texto y la copia exacta de la app avanzaron en blanco |
 | 6 (`72a4d81`) | Etiqueta real con datos de ejemplo, 100 × 50 | Impresa nítida, 3 veces igual. Con un rollo de 100 × 150 la impresora avanzó sola hasta la separación real (sensor) |
 | 7 (`737f38b`) | Etiqueta de 100 × 150 y consultas de estado | Etiqueta bien. Estado: respuestas distintas para normal, tapa abierta y sin rollo (tabla de arriba) |
-| Back-office (`9396937`) | Botón "Imprimir por Bluetooth" | Probado con una impresora simulada; **falta probarlo con la impresora real** |
+| Back-office (`9396937`) | Botón "Imprimir por Bluetooth" | Probado con una impresora simulada y después con la impresora real (confirmado por Ale el 28/12/2026) |
 | Back-office, primera prueba real (28/12) | Imprimir desde Retiros | Decía "Etiqueta mandada" pero no imprimía: se cerraba la conexión antes de que llegaran los datos. **Corregido** (confirmación de llegada, ver arriba) |
 | Back-office con la corrección (`a9ea86f`, 28/12) | Imprimir desde Retiros | **Funciona**: la etiqueta sale bien |
 

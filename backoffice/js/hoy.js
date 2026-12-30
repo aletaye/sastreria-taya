@@ -263,11 +263,12 @@ window.TayaDatos.listo.then(function () {
             <button type="button" data-marca="vino" aria-pressed="${t.estado === "vino"}">Vino</button>
             <button type="button" data-marca="no_vino" aria-pressed="${t.estado === "no_vino"}">No vino</button>
           </div>
-          ${t.estado === "vino" ? '<button type="button" class="boton boton--oscuro boton--chico" data-alquilar>Eligió prenda</button>' : ""}`;
+          ${t.estado === "vino" ? '<button type="button" class="boton boton--oscuro boton--chico" data-alquilar>Eligió prenda</button>' : ""}
+          ${t.estado === "vino" && t.acompanante ? '<button type="button" class="boton boton--borde boton--chico" data-crear-cliente>Crear como cliente</button>' : ""}`;
         return `<li class="lugar" data-id="${t.id}">
           <div class="lugar__datos">
             <strong>${esc(t.acompanante || nombreCompleto(c))}</strong>
-            ${t.acompanante ? `<span class="lugar__nota">Viene con ${esc(nombreCompleto(c))}</span>` : ""}
+            ${D.vinoCon(t) ? `<span class="lugar__nota">${t.estado === "vino" ? "Vino" : "Viene"} con ${esc(D.vinoCon(t))}</span>` : ""}
             <span class="tel">${esc(T.celularLocal(c.celular))}</span>
             ${avisoDebe(c)}
             ${t.notas ? `<span class="lugar__nota">${esc(t.notas)}</span>` : ""}
@@ -296,10 +297,15 @@ window.TayaDatos.listo.then(function () {
     if (marca) {
       const t = datos.pruebas.find((x) => x.id === lugar.dataset.id);
       const nuevo = t.estado === marca.dataset.marca ? "agendada" : marca.dataset.marca;
-      accion(() => B.actualizar("pruebas", t.id, { estado: nuevo }), nuevo === "vino" ? "Si eligió una prenda, tocá «Eligió prenda»." : null)
+      accion(() => B.actualizar("pruebas", t.id, { estado: nuevo }), nuevo !== "vino" ? null
+        : t.acompanante ? "Si es un adulto, tocá «Crear como cliente» para que el alquiler quede a su nombre. Si es menor, seguí con «Eligió prenda»."
+        : "Si eligió una prenda, tocá «Eligió prenda».")
         .then(() => $("turnos").querySelector(`[data-id="${t.id}"] [data-marca="${marca.dataset.marca}"]`)?.focus());
     }
     if (e.target.closest("[data-alquilar]")) abrirAlquiler(lugar.dataset.id);
+    // Acompañante de una reserva web: pasa a tener su propia ficha (hoja en comun.js, supabase/017).
+    if (e.target.closest("[data-crear-cliente]"))
+      D.abrirCrearCliente(lugar.dataset.id, (id) => $("turnos").querySelector(`[data-id="${id}"] [data-alquilar]`)?.focus());
   });
 
   // ── Anotar una prueba en el local: la hoja está en comun.js (la comparte con "Agenda") ──
@@ -339,6 +345,8 @@ window.TayaDatos.listo.then(function () {
     const antes = regalosDe(b.clienta, b.alquiler && b.alquiler.id);
     $("al-regalos-antes").textContent = antes.length ? "Ya recibió antes: " + antes.join("; ") + "." : "";
     if (nuevo) {
+      // Acompañante sin ficha propia (un menor): el alquiler es de quien reservó y ya queda escrito quién lo usa.
+      $("al-usa").value = b.prueba.acompanante || "";
       // La ocasión, si vino escrita en la reserva ("Ocasión: Casamiento").
       const ocasion = /Ocasión: ([^.]+)/.exec(b.prueba.notas || "");
       if (ocasion) $("al-evento").value = [...$("al-evento").options].some((o) => o.value === ocasion[1]) ? ocasion[1] : "";

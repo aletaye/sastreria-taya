@@ -326,6 +326,8 @@ Mientras no esté la cuenta de Cloudflare se usan las claves de **prueba** que p
 5. Solo acepta pedidos que vienen de `https://aletaye.github.io` (y de `localhost:8000` para probar en la computadora). Si algún día la web pasa a otra dirección, se agrega un secreto `ORIGENES_EXTRA` con esa dirección (varias, separadas por coma).
 
 ### 17.4. Probar
+**Estado: pruebas hechas por Ale (30/12/2026); la consulta sobre los acompañantes se resolvió con el 017 (sección 20). Sigue: apagar Cal.com (17.6).**
+
 1. Abrí https://aletaye.github.io/sastreria-taya/reservar.html en el celular.
 2. Elegí 1 persona, un día y un horario; completá con tu nombre y celular y tocá **Reservar**. Tiene que decir "Recibimos tu reserva".
 3. En el back-office → **Agenda**, ese día: tiene que aparecer con "Reserva web". En **Hoy → Mensajes** aparece la confirmación (si la prueba no es mañana).
@@ -372,8 +374,19 @@ Hasta ahora **"Cargar demostración para hoy" borraba todo** (clientas, prendas,
 7. **Tené en cuenta:** las pruebas de la demostración ocupan lugares en la agenda, así que la página de reserva también los ve ocupados.
 
 ## 19. Dirección correcta en los mensajes: Rivera 430 (29/12/2026)
+**Estado: ejecutado con éxito (30/12/2026).**
+
 Los mensajes de recordatorio y de confirmación de prueba decían «en calle Rivera». La dirección correcta es **Rivera 430**. En las páginas ya está corregida; en los mensajes, el texto vive en la base (tabla `plantillas`), así que hay que correr un script.
 1. **SQL Editor** → **New query**. Pegá `supabase/016_direccion.sql` y tocá **Run**. Se puede correr más de una vez.
 2. Abajo aparecen las plantillas que nombran la calle: tienen que decir «en Rivera 430».
 3. Cambia solo esas palabras: si María o Nazarena habían editado otra parte del texto, se conserva.
 4. Los textos editados en un celular (guardados en ese navegador) no cambian solos: si alguno dice «calle Rivera», se corrige a mano en la pantalla del mensaje.
+
+## 20. Un acompañante pasa a ser cliente (30/12/2026)
+En una reserva web de varias personas, todas quedan a nombre de quien reservó. Con este script, un acompañante que vino puede tener su propia ficha, y su alquiler y sus mensajes van a su nombre y su celular.
+1. **SQL Editor** → **New query**. Pegá `supabase/017_acompanante_cliente.sql` y tocá **Run**. Abajo tiene que decir `listo`. No cambia ningún dato y se puede correr más de una vez.
+2. Después se publica la pantalla (`git push`). En ese orden: si la pantalla se publica primero, el botón aparece pero da error hasta que se corra el script.
+3. **Probar** en Hoy › Pruebas, con una reserva web de 2 o más personas para hoy (la web reserva desde el día siguiente, así que se prueba el día de la reserva):
+   - Tocá **Vino** en un acompañante: aparecen "Eligió prenda" y "Crear como cliente".
+   - **Adulto:** "Crear como cliente" → celular → guardar. La tarjeta pasa a mostrar su celular y "Vino con …". Después, "Eligió prenda": en Retiros sale a su nombre.
+   - **Menor:** directamente "Eligió prenda". El campo "Lo usa otra persona" ya tiene su nombre, y en Retiros sale el adulto con "Lo usa: …".

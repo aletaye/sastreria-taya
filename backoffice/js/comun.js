@@ -695,6 +695,112 @@
   document.addEventListener("click", (e) => {
     if (e.target.closest("#ap-contactos")) elegirContacto({ celular: "ap-celular", nombre: "ap-nombre", apellido: "ap-apellido", error: "ap-error" });
   });
+  // ── Acompañantes de una reserva web (014). Con quién vino: quien hizo la reserva. Vale para el acompañante que está a
+  // nombre de esa persona y para el que ya tiene su propia ficha (017): el grupo se conserva. Vacío = no vino con nadie. ──
+  function vinoCon(t) {
+    if (t.acompanante) return nombreCompleto(clienta(t.clienta));
+    const r = t.grupo && !t.reservo && datos.pruebas.find((x) => x.grupo === t.grupo && x.reservo);
+    return r ? nombreCompleto(clienta(r.clienta)) : "";
+  }
+
+  // ── Hoja "Crear como cliente" (30/12/2026, Ale; supabase/017): el acompañante que vino pasa a tener su ficha, y su
+  // alquiler y sus mensajes van a su nombre y su celular. El nombre ya viene de la reserva: solo falta el celular. ──
+  let creando = null; // { prueba, listo }
+  function abrirCrearCliente(pruebaId, listo) {
+    const t = datos.pruebas.find((x) => x.id === pruebaId);
+    if (!t || !t.acompanante) return;
+    if (!$("dlg-cliente")) document.body.insertAdjacentHTML("beforeend", `
+<dialog class="hoja" id="dlg-cliente" aria-labelledby="dlg-cliente-titulo">
+  <form id="form-cliente" novalidate>
+    <div class="hoja__cabeza">
+      <div>
+        <h2 id="dlg-cliente-titulo">Crear como cliente</h2>
+        <p class="ayuda" id="cc-con"></p>
+      </div>
+      <button type="button" class="cerrar" data-cerrar aria-label="Cerrar">&times;</button>
+    </div>
+    <div class="hoja__cuerpo">
+      <div class="campo">
+        <label for="cc-celular">Celular</label>
+        <div class="campo__fila">
+          <input id="cc-celular" type="tel" inputmode="tel" autocomplete="off" placeholder="099 123 456" aria-describedby="cc-existe">
+          <button type="button" class="campo__contactos" id="cc-contactos" data-ic="contacto" hidden>Elegir de mis contactos</button>
+        </div>
+        <p class="campo__nota" id="cc-existe" aria-live="polite"></p>
+      </div>
+      <div class="campo">
+        <label for="cc-nombre">Nombre</label>
+        <input id="cc-nombre" type="text" autocomplete="off" autocapitalize="words" maxlength="80">
+      </div>
+      <div class="campo">
+        <label for="cc-apellido">Apellido <span class="opcional">(opcional)</span></label>
+        <input id="cc-apellido" type="text" autocomplete="off" autocapitalize="words" maxlength="80">
+      </div>
+      <fieldset class="campo cumple">
+        <legend>Cumpleaños <span class="opcional">(opcional, sin año)</span></legend>
+        <div class="cumple__fila">
+          <label for="cc-cumple-dia" class="sr">Día del cumpleaños</label><select id="cc-cumple-dia"></select>
+          <label for="cc-cumple-mes" class="sr">Mes del cumpleaños</label><select id="cc-cumple-mes"></select>
+        </div>
+      </fieldset>
+      <p class="ayuda ayuda--chica">Si es menor, no hace falta: cerrá y tocá «Eligió prenda». El alquiler queda a nombre del adulto y dice quién lo usa.</p>
+      <p class="hoja__error" id="cc-error" role="alert"></p>
+    </div>
+    <div class="hoja__pie">
+      <button type="submit" class="boton boton--oscuro boton--ancho">Crear como cliente</button>
+    </div>
+  </form>
+</dialog>`);
+    $("form-cliente").reset();
+    $("cc-con").textContent = "Vino con " + vinoCon(t);
+    const partes = t.acompanante.trim().split(/\s+/);
+    $("cc-nombre").value = partes[0];
+    $("cc-apellido").value = partes.slice(1).join(" ");
+    $("cc-existe").textContent = "";
+    $("cc-error").textContent = "";
+    llenarCumple("cc-cumple-dia", "cc-cumple-mes", null);
+    $("cc-contactos").hidden = !hayContactos;
+    creando = { prueba: t, listo };
+    $("dlg-cliente").showModal();
+    $("cc-celular").focus();
+  }
+  const esDeQuienReservo = (cel) => cel === clienta(creando.prueba.clienta).celular;
+  const AVISO_MENOR = "Ese celular es de quien hizo la reserva. Si es menor, cerrá y tocá «Eligió prenda».";
+  document.addEventListener("input", (e) => {
+    if (e.target.id !== "cc-celular") return;
+    $("cc-error").textContent = "";
+    const cel = normalizarCelular(e.target.value);
+    const c = cel && datos.clientas.find((x) => x.celular === cel);
+    if (c && esDeQuienReservo(cel)) { $("cc-existe").textContent = AVISO_MENOR; return; }
+    $("cc-existe").textContent = c ? "Ya es clienta: " + nombreCompleto(c) + ". Se usa su ficha." : "";
+    if (c) { $("cc-nombre").value = c.nombre; $("cc-apellido").value = c.apellido || ""; }
+    if (c && c.cumpleDia) llenarCumple("cc-cumple-dia", "cc-cumple-mes", c);
+  });
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#cc-contactos")) elegirContacto({ celular: "cc-celular", nombre: "cc-nombre", apellido: "cc-apellido", error: "cc-error" });
+  });
+  document.addEventListener("submit", (e) => {
+    if (e.target.id !== "form-cliente") return;
+    e.preventDefault();
+    const error = (msg, foco) => { $("cc-error").textContent = msg; if (foco) $(foco).focus(); };
+    const cel = normalizarCelular($("cc-celular").value);
+    const nombre = $("cc-nombre").value.trim();
+    if (!cel) return error("Revisá el celular: tiene que ser como 099 123 456.", "cc-celular");
+    if (esDeQuienReservo(cel)) return error(AVISO_MENOR, "cc-celular");
+    if (!nombre) return error("Falta el nombre.", "cc-nombre");
+    const cu = leerCumple("cc-cumple-dia", "cc-cumple-mes");
+    if (cu.error) return error(cu.error, cu.foco);
+    const { prueba, listo } = creando;
+    accion(() => B.rpc("acompanante_a_clienta", { p_prueba: prueba.id, p_nombre: nombre, p_celular: cel,
+      p_apellido: $("cc-apellido").value.trim() || null, p_cumple_dia: cu.dia, p_cumple_mes: cu.mes }),
+    (id) => {
+      $("dlg-cliente").close();
+      if (listo) setTimeout(() => listo(prueba.id));
+      return nombreCompleto(clienta(id)) + " ya tiene su ficha. Si eligió una prenda, tocá «Eligió prenda».";
+    },
+    (msg) => error(msg));
+  });
+
   document.addEventListener("submit", (e) => {
     if (e.target.id !== "form-prueba") return;
     e.preventDefault();
@@ -778,7 +884,7 @@
     ahora, DIA, HOY, notaCerrado, esHoyReal: T.mismaFecha(DIA, ahora), PROXIMO: T.siguienteDiaAbierto(DIA), DIAS_TINTORERIA,
     datos, listo, accion, pantalla, guardarTextos, base: B, fecha, clienta, prenda, prendaPorCodigo, nombreCompleto, compromisos, enAlquileres, chocaFechas, regalosDe, cambiarEstado,
     tintoreriaAtrasada, textoTintoreria, apartadaPara, fueraDelLocal, NOMBRE_ESTADO, avisar, avisarError, fotoHtml, botonesFoto, fotoDe, revisarFoto, limpiarFoto, fotoDePrendaEn, verCumple, avisoCumple, llenarCumple, leerCumple,
-    debeAlquiler, debeClienta, verDebe, avisoDebe, marcaDemo, nombreEnAlquiler, get LUGARES_POR_TURNO() { return config().probadores; }, pruebasDelDia, turnosDelDia, textoBloqueo, abrirAnotar,
+    debeAlquiler, debeClienta, verDebe, avisoDebe, marcaDemo, nombreEnAlquiler, get LUGARES_POR_TURNO() { return config().probadores; }, pruebasDelDia, turnosDelDia, textoBloqueo, abrirAnotar, abrirCrearCliente, vinoCon,
     prendaPorCodigoAnterior, problemaCodigoAnterior, anterioresHtml, avisoReemplazadaHtml, botonCambiarGrifa, mostrarEtiqueta, etiquetaImpresa,
     marcarEtiquetaImpresa,
   };

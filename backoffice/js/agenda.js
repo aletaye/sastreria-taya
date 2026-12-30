@@ -53,7 +53,7 @@ window.TayaDatos.listo.then(function () {
     return `<li class="lugar lugar--agenda" data-prueba="${t.id}">
       <div class="lugar__datos">
         <strong>${esc(t.acompanante || nombreCompleto(c))}</strong>
-        ${t.acompanante ? `<span class="lugar__nota">Viene con ${esc(nombreCompleto(c))}</span>` : ""}
+        ${D.vinoCon(t) ? `<span class="lugar__nota">${t.estado === "vino" ? "Vino" : "Viene"} con ${esc(D.vinoCon(t))}</span>` : ""}
         <span class="tel">${esc(T.celularLocal(c.celular))}</span>
         ${avisoDebe(c)}
         ${t.notas ? `<span class="lugar__nota">${esc(t.notas)}</span>` : ""}

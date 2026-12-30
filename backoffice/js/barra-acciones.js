@@ -44,14 +44,14 @@
     ['[data-accion="abrir"]', "wa"], ['[data-accion="omitir"]', "cruz"], ['[data-accion="enviado"]', "check"],
     ['[data-accion="todavia"]', "reloj"], ['[data-accion="original"]', "deshacer"], ['[data-accion="deshacer"]', "deshacer"],
     ["[data-deshacer-retiro], [data-deshacer-devolucion], [data-deshacer-tintoreria]", "deshacer"],
-    ['[data-marca="vino"]', "check"], ['[data-marca="no_vino"]', "cruz"], ["[data-alquilar]", "percha"],
+    ['[data-marca="vino"]', "check"], ['[data-marca="no_vino"]', "cruz"], ["[data-alquilar]", "percha"], ["[data-crear-cliente]", "contacto"],
     ["[data-agregar]", "mas"], ["[data-ajuste]", "tijera"], ["[data-etiqueta], #etiqueta-imprimir, #etiqueta-bluetooth", "impresora"],
     ['[data-entregar="cobrar"], [data-pago-deuda]', "plata"], ['[data-entregar="sin"]', "bolsa"], ["[data-adelantar]", "flecha"],
     ["[data-volver-fecha]", "calendario"], ['[data-recibir="tintoreria"]', "gota"], ['[data-recibir="disponible"]', "percha"],
     ["[data-volvio]", "check"], ["[data-anotar], #alta-abrir, #al-agregar, #al-nueva-agregar", "mas"],
     ['#form-buscar [type="submit"]', "lupa"], ["[data-cambiar-grifa], #grifa-guardar", "grifa"],
     [".foto-boton--camara", "camara"], [".foto-boton", "imagen"], ["[data-quitar-foto]", "cruz"],
-    ['#al-guardar, #form-prueba [type="submit"], #form-alta [type="submit"], #form-pago [type="submit"]', "check"],
+    ['#al-guardar, #form-prueba [type="submit"], #form-cliente [type="submit"], #form-alta [type="submit"], #form-pago [type="submit"]', "check"],
   ];
   // Texto corto en la barra (la acción es la misma; el texto completo sigue en los avisos).
   const CORTO = [
@@ -71,12 +71,12 @@
   // Prioridad: la más baja es la principal (si llega a 2). Los ajustes sin hacer van primero: es lo que traba el alquiler.
   const PRIORIDAD = [
     ['[data-ajuste][aria-pressed="false"]', 0], ['[data-entregar="cobrar"]', 1], ['[data-recibir="tintoreria"]', 1],
-    ["[data-volvio]", 1], ["[data-alquilar]", 1], ["[data-pago-deuda]", 1], ['[data-accion="abrir"]', 1], ['[data-entregar="sin"]', 1.5],
+    ["[data-volvio]", 1], ["[data-alquilar]", 1], ["[data-crear-cliente]", 3], ["[data-pago-deuda]", 1], ['[data-accion="abrir"]', 1], ['[data-entregar="sin"]', 1.5],
     ["[data-adelantar]", 2], ['[data-recibir="disponible"]', 3], ["[data-etiqueta]", 4], ["[data-agregar]", 5],
     ["[data-cortesia]", 5.5], ["[data-volver-fecha]", 6], ['[data-accion="omitir"]', 6], ['[data-ajuste][aria-pressed="true"]', 7],
     ['[data-accion="original"]', 8],
   ];
-  const ACCIONES = '[data-pago-deuda], [data-ajuste], [data-etiqueta], [data-entregar], [data-recibir], [data-volvio], [data-alquilar], [data-agregar], [data-adelantar], [data-volver-fecha], [data-accion="abrir"], [data-accion="omitir"], [data-accion="original"]';
+  const ACCIONES = '[data-pago-deuda], [data-ajuste], [data-etiqueta], [data-entregar], [data-recibir], [data-volvio], [data-alquilar], [data-crear-cliente], [data-agregar], [data-adelantar], [data-volver-fecha], [data-accion="abrir"], [data-accion="omitir"], [data-accion="original"]';
 
   function acciones(card) {
     const varias = card.querySelectorAll(".linea-prenda").length > 1;

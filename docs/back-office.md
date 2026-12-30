@@ -347,3 +347,11 @@ Resumen de lo publicado esos días; cada punto tiene su detalle en CLAUDE.md ("D
 - **Privacidad:** el back-office no lee ni guarda la agenda del teléfono: el sistema le muestra a la persona su lista y solo pasa el contacto que ella elige (nombre y teléfonos). Lo único que se guarda es lo que queda en el formulario al tocar **Anotar**.
 - **Para otras altas de clientas en el futuro:** la función `elegirContacto({ celular, nombre, apellido, error })` de `js/comun.js` recibe los ids de los campos, así se puede sumar el mismo botón en otro formulario.
 - **Probado** en Chrome con una lista de contactos simulada (nombre con segundo nombre y +598, clienta que ya existe, varios números con un fijo primero, cancelar, solo fijo, sin teléfono, error al abrir, sin nombre) y sin soporte (el botón no aparece). Falta probarlo en un celular Android real.
+
+## Acompañantes con su propia ficha (30/12/2026) — `supabase/017_acompanante_cliente.sql`
+- **Por qué:** en una reserva web de varias personas, el alquiler de un acompañante quedaba a nombre de quien reservó.
+- **Dónde:** Hoy › Pruebas. Con "Vino" marcado, el acompañante tiene "Eligió prenda" y, al lado, **"Crear como cliente"** (celular, nombre ya puesto, apellido y cumpleaños opcionales). En Agenda no hay botones: ahí tampoco se marca "Vino".
+- **Qué hace:** `acompanante_a_clienta` busca la clienta por celular (o la crea), le pone la prueba a su nombre y vacía `acompanante`. El `grupo` queda, y con él "Vino con …" (`vinoCon` en `js/comun.js`; quien reservó es la fila del grupo con `consentimiento_en`).
+- **No deja:** si no está marcado "Vino", si ya tiene un alquiler o si el celular es el de quien reservó.
+- **Menores:** sin ficha. "Eligió prenda" abre la hoja con "Lo usa otra persona" ya completo.
+- **Probado** con la pantalla real contra una copia local de la base (001 a 017), a 390 × 844: grupo de 4 (quien reservó, una adulta nueva, una que ya era clienta y un menor) hasta Retiros.

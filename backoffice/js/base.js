@@ -132,7 +132,8 @@
       anteriores: anteriores.filter((x) => x.prenda_id === p.id).sort((x, y) => x.reemplazado_en.localeCompare(y.reemplazado_en))
         .map((x) => ({ codigo: x.codigo, motivo: x.motivo, nota: x.nota || "", fecha: enUruguay(x.reemplazado_en).fecha })) }));
     datos.pruebas = pruebas.map((t) => ({ id: t.id, demo: !!t.es_demo, clienta: t.clienta_id, ...enUruguay(t.inicio), estado: t.estado, origen: t.origen, notas: t.notas || "",
-      grupo: t.grupo || null, acompanante: t.acompanante || null }));
+      grupo: t.grupo || null, acompanante: t.acompanante || null,
+      reservo: !!t.consentimiento_en })); // reservo: en un grupo de la web, la fila de quien hizo la reserva
     datos.alquileres = alquileres.map((a) => {
       const suyos = pagos.filter((p) => p.alquiler_id === a.id);
       const x = { id: a.id, demo: !!a.es_demo, clienta: a.clienta_id, prueba: a.prueba_id, estado: a.estado, retiro: a.fecha_retiro, devolucion: a.fecha_devolucion,
