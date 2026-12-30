@@ -383,6 +383,8 @@ Los mensajes de recordatorio y de confirmación de prueba decían «en calle Riv
 4. Los textos editados en un celular (guardados en ese navegador) no cambian solos: si alguno dice «calle Rivera», se corrige a mano en la pantalla del mensaje.
 
 ## 20. Un acompañante pasa a ser cliente (30/12/2026)
+**Estado: ejecutado con éxito (30/12/2026).**
+
 En una reserva web de varias personas, todas quedan a nombre de quien reservó. Con este script, un acompañante que vino puede tener su propia ficha, y su alquiler y sus mensajes van a su nombre y su celular.
 1. **SQL Editor** → **New query**. Pegá `supabase/017_acompanante_cliente.sql` y tocá **Run**. Abajo tiene que decir `listo`. No cambia ningún dato y se puede correr más de una vez.
 2. Después se publica la pantalla (`git push`). En ese orden: si la pantalla se publica primero, el botón aparece pero da error hasta que se corra el script.
