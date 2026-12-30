@@ -1,0 +1,110 @@
+/* Sastrería Taya — "Hoy" como tablero de columnas (PRUEBA EN PARALELO, 30/12/2026).
+   Se carga última y solo en hoy-tablero.html. Todo va dentro de "@media screen" para no tocar la impresión de la etiqueta. */
+
+/* ══ Colores ══ (data-paleta en <html>; "actual" = los de backoffice.css y backoffice-colores.css)
+   --c-X: color fuerte de la columna · --c-X-letra: letra encima · --s-X: fondo de la columna */
+:root {
+  --c-mensajes: #c9a97e; --c-pruebas: #b04a30; --c-retiros: #5a6b44; --c-devoluciones: #0d3b4e; --c-trastienda: #8a6220; --c-tintoreria: #39706c;
+}
+:root[data-paleta="vivos"], :root[data-paleta="claros"] {
+  --crema: #f1f3f6; --crema-claro: #ffffff; --tinta: #1b2333; --tinta-suave: #525c6e; --linea: #dce0e8;
+  --bordo: #b3192f; --esmeralda: #0b6b50; --esmeralda-oscuro: #07503b; --azul: #2352c0;
+  --menta: #bdeed6; --rosa: #ffc9d6; --mostaza: #ffdc7a;
+  --c-mensajes: #ffc53d; --c-pruebas: #c4245f; --c-retiros: #147a4b; --c-devoluciones: #2352c0; --c-trastienda: #c2490a; --c-tintoreria: #0b7785;
+  --s-mensajes: #fff3d1; --s-pruebas: #fde4ec; --s-retiros: #dcf5e7; --s-devoluciones: #e1e9fd; --s-trastienda: #ffe7d6; --s-tintoreria: #d9f3f6;
+  --s-mensajes-franja: var(--c-mensajes); --s-pruebas-franja: var(--c-pruebas); --s-retiros-franja: var(--c-retiros);
+  --s-devoluciones-franja: var(--c-devoluciones); --s-trastienda-franja: var(--c-trastienda); --s-tintoreria-franja: var(--c-tintoreria);
+}
+:root[data-paleta="claros"] {
+  --s-mensajes: #eceff3; --s-pruebas: #eceff3; --s-retiros: #eceff3; --s-devoluciones: #eceff3; --s-trastienda: #eceff3; --s-tintoreria: #eceff3;
+}
+.mensajes { --c: var(--c-mensajes); --letra: #1b2333; --s: var(--s-mensajes); }
+.pruebas { --c: var(--c-pruebas); --letra: #fff; --s: var(--s-pruebas); }
+.retiros { --c: var(--c-retiros); --letra: #fff; --s: var(--s-retiros); }
+.devoluciones { --c: var(--c-devoluciones); --letra: #fff; --s: var(--s-devoluciones); }
+.trastienda { --c: var(--c-trastienda); --letra: #fff; --s: var(--s-trastienda); }
+.tintoreria { --c: var(--c-tintoreria); --letra: #fff; --s: var(--s-tintoreria); }
+
+@media screen {
+  /* ══ La página no se desplaza: se desplaza cada columna ══ */
+  html { scroll-padding-top: 0; }
+  body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  .barra { position: relative; flex-shrink: 0; }
+  .barra .caja { max-width: none; }
+  .tablero-col { flex: 1; min-height: 0; display: flex; gap: 12px; padding: 4px max(12px, env(safe-area-inset-left, 0px)) 12px;
+    overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 12px; }
+
+  /* ══ Columna ══ */
+  .tablero-col > .bloque { flex: 0 0 calc(100vw - 48px); display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden;
+    border: 0; border-radius: 14px; background: var(--s); scroll-snap-align: start; }
+  .col__cabeza { flex-shrink: 0; display: flex; align-items: center; gap: 4px 10px; min-height: 48px; padding: 6px 14px; background: var(--c); color: var(--letra); }
+  .col__cabeza h2 { font-size: 18px; margin-right: auto; }
+  .col__cabeza .progreso { color: inherit; font-size: 13px; font-weight: 500; text-align: right; line-height: 1.25; }
+  .col__cuenta { flex-shrink: 0; min-width: 28px; padding: 0 8px; border-radius: 999px; background: #fff; color: #1b2333; font-size: 15px; font-weight: 600; line-height: 28px;
+    text-align: center; font-variant-numeric: tabular-nums; }
+  .col__cuenta:empty { display: none; }
+  /* Llega hasta la última tarjeta y se frena ahí: "contain" evita que el movimiento siga en la columna de al lado o en la página. */
+  .col__cuerpo { position: relative; flex: 1; min-height: 0; display: grid; gap: 10px; align-content: start; padding: 10px; overflow-y: auto; overscroll-behavior-y: contain;
+    scrollbar-width: thin; scrollbar-color: rgb(27 35 51 / 0.3) transparent; }
+  .col__cuerpo > * { min-width: 0; }
+  .col__cuerpo > .ayuda { font-size: 14px; }
+  .turno { grid-template-columns: 52px minmax(0, 1fr); gap: 6px; }
+  .turno__lugares { grid-template-columns: minmax(0, 1fr); }
+  .linea-prenda > div { flex: 1; }
+  .msj > .etiqueta { justify-self: start; }
+  .col__cuerpo > .boton--ancho { padding: 0 8px; font-size: 15px; }
+  .buscar__campo:has(.buscar__borrar[hidden]) input.campo-buscar { padding-right: 8px; }
+  .bloque.elegida .col__cabeza { animation: elegida 900ms var(--ease-out); }
+  @keyframes elegida { 0%, 35% { box-shadow: inset 0 0 0 4px var(--letra); } 100% { box-shadow: inset 0 0 0 4px transparent; } }
+
+  /* Claros con acento: columnas grises, el color solo en una línea y en el número */
+  [data-paleta="claros"] .col__cabeza { background: transparent; color: var(--tinta); box-shadow: inset 0 5px 0 var(--c); padding-top: 10px; }
+  [data-paleta="claros"] .col__cuenta { background: var(--c); color: var(--letra); }
+  [data-paleta="claros"] .bloque.elegida .col__cabeza { animation: none; }
+  [data-paleta="claros"] .bloque.elegida { outline: 3px solid var(--c); outline-offset: -3px; }
+  :root:is([data-paleta="vivos"], [data-paleta="claros"]) .flotante { background: #e1f1ff; border-color: #7eb2dd; border-left-color: #2352c0; }
+  :root:is([data-paleta="vivos"], [data-paleta="claros"]) .flotante--error { background: #ffe3e6; border-color: #e0697a; border-left-color: var(--bordo); }
+
+  /* ══ Buscar, en la barra de arriba: el resultado se abre por encima del tablero ══ */
+  .barra__fila { flex-wrap: wrap; padding-block: 8px; gap: 8px 12px; min-height: 0; }
+  .buscar { order: 3; flex: 1 1 100%; position: relative; border-radius: 8px; }
+  .buscar__fila input { background: var(--blanco); }
+  .buscar .resultado { position: absolute; z-index: 15; top: calc(100% + 6px); left: 0; right: 0; max-height: min(70dvh, 640px); overflow-y: auto; overscroll-behavior: contain;
+    padding: 12px; border-radius: 12px; background: var(--blanco); border: 1px solid var(--linea); box-shadow: 0 16px 40px rgb(17 24 39 / 0.25); }
+  .buscar.plegado .resultado { display: none; }
+
+  /* ══ Tiras: opciones de la prueba y demostración ══ */
+  .tiras { flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; padding: 0 14px; position: relative; z-index: 4; }
+  .tira summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--tinta-suave);
+    text-decoration: underline; text-underline-offset: 3px; list-style: none; }
+  .tira summary::-webkit-details-marker { display: none; }
+  .tira__caja { position: absolute; left: 12px; right: 12px; max-width: 420px; display: grid; gap: 10px; padding: 14px; border-radius: 12px; background: var(--blanco);
+    border: 1px solid var(--linea); box-shadow: 0 16px 40px rgb(17 24 39 / 0.25); font-size: 15px; }
+  .tira__caja fieldset { margin: 0; padding: 0; border: 0; }
+  .tira__caja legend { padding: 0; font-weight: 600; }
+  .tira__caja label { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+  .tira__caja input { width: 20px; height: 20px; margin: 0; accent-color: var(--esmeralda); }
+  .tiras .nota-cerrado { padding: 6px 10px; }
+
+  /* ══ Tarjetas cortas ══ (data-tarjetas="cortas"): lo principal a la vista, el resto detrás de "Más" */
+  .mas-acciones { display: none; }
+  [data-tarjetas="cortas"] .mas-acciones { display: flex; grid-column: 1 / -1; flex-direction: row; gap: 6px; min-height: 44px; background: none; color: var(--tinta-suave); }
+  .mas-acciones::before { width: 16px; height: 16px; }
+  [data-tarjetas="cortas"] .barra-acciones:has(> .mas-acciones) { display: flex; flex-wrap: wrap; }
+  [data-tarjetas="cortas"] .barra-acciones:has(> .mas-acciones) > * { flex: 1 1 76px; }
+  [data-tarjetas="cortas"] .barra-acciones > .mas-acciones { flex-basis: 100%; }
+  .mas-acciones[aria-expanded="true"]::before { display: none; }
+  [data-tarjetas="cortas"] .con-barra:not(.abierta) .accion-extra { display: none; }
+  [data-tarjetas="cortas"] .msj:not(.abierta) .msj__texto { min-height: 0; height: 68px; field-sizing: fixed; resize: none; overflow: hidden; }
+  [data-tarjetas="cortas"] .col__cuerpo > .ayuda { display: none; }
+  [data-tarjetas="cortas"] .turno--pasado:not(:has(.lugar[data-id])) { display: none; }
+
+  @media (min-width: 700px) {
+    .tablero-col > .bloque { flex: 1 0 310px; max-width: 460px; }
+    .tablero-col { scroll-snap-type: none; }
+    .barra__fila { flex-wrap: nowrap; }
+    .barra__titulo { margin-right: 0; }
+    .buscar { order: 0; flex: 1 1 auto; max-width: 560px; margin-inline: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) { .bloque.elegida .col__cabeza { animation: none; } }
+}
