@@ -15,12 +15,12 @@
 <!-- Tablero de columnas (30/12/2026): una por sección, elegido por Ale tras probarlo en paralelo. css/tablero.css y js/tablero.js. -->
 <!-- Pantalla "Hoy" (etapa 4), conectada a Supabase desde el 11/12/2026: pide iniciar sesión (entrar.html).
      El recorrido completo está en mapa.html. -->
-<link rel="stylesheet" href="css/backoffice.css?v=20261230-2">
+<link rel="stylesheet" href="css/backoffice.css?v=20261230-3">
 <!-- Color de cada sección. -->
-<link rel="stylesheet" href="css/backoffice-colores.css?v=20261230-2">
+<link rel="stylesheet" href="css/backoffice-colores.css?v=20261230-3">
 <!-- Barra de acciones rápidas al pie de cada tarjeta e íconos en los botones: elegida el 20/12/2026 (opción 2 de 8). -->
-<link rel="stylesheet" href="css/barra-acciones.css?v=20261230-2">
-<link rel="stylesheet" href="css/tablero.css?v=20261230-2">
+<link rel="stylesheet" href="css/barra-acciones.css?v=20261230-3">
+<link rel="stylesheet" href="css/tablero.css?v=20261230-3">
 </head>
 <body>
 
@@ -184,6 +184,7 @@
             <label class="regalo__check"><input type="checkbox" id="al-nueva-generico"> Accesorio genérico</label>
             <p class="ayuda ayuda--chica">Un código para un tipo de accesorio (corbatas, collares, zapatos) sin etiquetar cada pieza. Se entrega y se devuelve con el alquiler como cualquier prenda; lo único que no se controla es el stock: puede estar en varios alquileres a la vez.</p>
           </div>
+          <div class="detalles" id="al-nueva-detalles" data-detalles></div>
           <div class="campo">
             <p class="campo__titulo" id="al-nueva-foto-titulo">Foto <span class="opcional">(no es obligatoria: se puede sacar después, desde Inventario)</span></p>
             <div class="foto-elegir" id="al-nueva-foto" data-foto-elegir role="group" aria-labelledby="al-nueva-foto-titulo"></div>
@@ -277,13 +278,13 @@
 <div class="flotante" id="flotante" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js"></script>
-<script src="js/codigo.js?v=20261230-2"></script>
-<script src="js/datos-prueba.js?v=20261230-2"></script>
-<script src="js/base.js?v=20261230-2"></script>
-<script src="js/comun.js?v=20261230-2"></script>
-<script src="js/impresora.js?v=20261230-2"></script>
-<script src="js/hoy.js?v=20261230-2"></script>
-<script src="js/barra-acciones.js?v=20261230-2"></script>
-<script src="js/tablero.js?v=20261230-2"></script>
+<script src="js/codigo.js?v=20261230-3"></script>
+<script src="js/datos-prueba.js?v=20261230-3"></script>
+<script src="js/base.js?v=20261230-3"></script>
+<script src="js/comun.js?v=20261230-3"></script>
+<script src="js/impresora.js?v=20261230-3"></script>
+<script src="js/hoy.js?v=20261230-3"></script>
+<script src="js/barra-acciones.js?v=20261230-3"></script>
+<script src="js/tablero.js?v=20261230-3"></script>
 </body>
 </html>

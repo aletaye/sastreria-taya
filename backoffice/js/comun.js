@@ -255,16 +255,22 @@
   }
   // Selector de foto de un formulario (<div data-foto-elegir>): vista previa, los dos botones y "Quitar".
   const fotos = new WeakMap();
+  const fotosActuales = new WeakMap(); // al editar una prenda (30/12/2026): la foto que ya tiene, { vista, actual: true }
   function pintarSelectorFoto(el) {
     const f = fotos.get(el);
     el.innerHTML = (f ? `<img class="foto-elegir__vista" src="${f.vista}" alt="Foto elegida">` : "")
-      + `<div class="foto-elegir__botones">${f ? botonesFoto("Cambiar foto") + '<button type="button" class="boton boton--texto boton--chico" data-quitar-foto>Quitar</button>' : botonesFoto()}</div>`
+      + `<div class="foto-elegir__botones">${f && f.actual ? botonesFoto("Cambiar foto") : f ? botonesFoto("Cambiar foto") + '<button type="button" class="boton boton--texto boton--chico" data-quitar-foto>Quitar</button>' : botonesFoto()}</div>`
       + (f && f.aviso ? `<p class="foto-elegir__aviso" role="status">${f.aviso}</p>`
         : f ? "" : '<p class="ayuda ayuda--chica foto-elegir__consejo">Vertical, con la prenda entera y fondo liso: así se verá bien en el catálogo de la web.</p>');
   }
   // La foto elegida en un formulario: { vista, grande, mini, aviso } o null. Se sube al guardar.
   const fotoDe = (el) => fotos.get(el) || null;
-  const limpiarFoto = (el) => { fotos.delete(el); pintarSelectorFoto(el); };
+  // Con "url" (la prenda que se edita) queda a la vista su foto; "Quitar" descarta solo la recién elegida y vuelve a esa.
+  const limpiarFoto = (el, url) => {
+    if (url) { fotosActuales.set(el, { vista: url, actual: true }); fotos.set(el, fotosActuales.get(el)); }
+    else { fotosActuales.delete(el); fotos.delete(el); }
+    pintarSelectorFoto(el);
+  };
   document.querySelectorAll("[data-foto-elegir]").forEach(pintarSelectorFoto);
   document.addEventListener("change", (e) => {
     const el = e.target.closest("[data-foto-elegir]");
@@ -275,7 +281,7 @@
   });
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-quitar-foto]");
-    if (b) { const el = b.closest("[data-foto-elegir]"); limpiarFoto(el); el.querySelector("input").focus(); }
+    if (b) { const el = b.closest("[data-foto-elegir]"); limpiarFoto(el, (fotosActuales.get(el) || {}).vista); el.querySelector("input").focus(); }
   });
   // Agregar o cambiar la foto de una prenda ya dada de alta (<div data-foto-prenda="id"> con botonesFoto dentro):
   // se sube a Storage y se guarda en prendas.foto_url.
@@ -292,6 +298,60 @@
       if (ok) alTerminar(prenda(p.id));
     });
   }
+
+  // ══════════════ Talle, largo y color de una prenda (30/12/2026, supabase/018) ══════════════
+  // Opcionales. Los valores son los mismos que acepta la base; los puntos de color están en css/backoffice.css (.punto--…).
+  const DETALLES = {
+    talle: ["Talle", [["nino", "Niño/a"], ["chico", "Chico"], ["medio", "Medio"], ["grande", "Grande"]]],
+    largo: ["Largo", [["corto", "Corto"], ["midi", "Midi"], ["largo", "Largo"]]],
+    color: ["Color", [
+      ["negro", "Negro"], ["azul", "Azul"], ["plateado", "Plateado"], ["verde", "Verde"], ["marron", "Marrón"], ["rojo", "Rojo"],
+      ["dorado", "Dorado"], ["rosa", "Rosa"], ["bordo", "Bordó"], ["celeste", "Celeste"], ["crudo", "Crudo"], ["beige", "Beige"],
+      ["gris", "Gris"], ["amarillo", "Amarillo"], ["violeta", "Violeta"], ["lila", "Lila"], ["fucsia", "Fucsia"], ["naranja", "Naranja"],
+      ["coral", "Coral"], ["multi", "Multi"], ["blanco", "Blanco"], ["animal_print", "Animal print"], ["mostaza", "Mostaza"], ["terracota", "Terracota"],
+      ["bronce", "Bronce"]]],
+  };
+  const punto = (v) => `<span class="punto punto--${v}" aria-hidden="true"></span>`;
+  const nombreDetalle = (que, v) => (DETALLES[que][1].find(([x]) => x === v) || [])[1] || "";
+  // Selector de un formulario (<div data-detalles>): tocar elige; tocar de nuevo lo elegido lo quita.
+  // Con "valores" (la prenda que se edita) aparece ya elegido lo que tiene cargado.
+  function limpiarDetalles(el, valores) {
+    const opciones = (que) => DETALLES[que][1].map(([v, t]) =>
+      `<button type="button" class="opcion" data-detalle="${que}" data-valor="${v}" aria-pressed="false">${que === "color" ? punto(v) : ""}<span>${t}</span></button>`).join("");
+    el.innerHTML = ["talle", "largo"].map((que) => `<div class="campo"><p class="campo__titulo">${DETALLES[que][0]} <span class="opcional">(opcional)</span></p>
+        <div class="opciones" role="group" aria-label="${DETALLES[que][0]}">${opciones(que)}</div></div>`).join("")
+      + `<div class="campo"><p class="campo__titulo">Color <span class="opcional">(opcional)</span></p>
+        <details class="colores"><summary><span data-color-elegido>Elegir color</span></summary>
+          <div class="opciones opciones--color" role="group" aria-label="Color">${opciones("color")}</div></details></div>`;
+    for (const que of Object.keys(DETALLES)) {
+      const b = valores && valores[que] && el.querySelector(`[data-detalle="${que}"][data-valor="${valores[que]}"]`);
+      if (b) b.setAttribute("aria-pressed", "true");
+    }
+    mostrarColor(el);
+  }
+  function mostrarColor(el) {
+    const v = detallesDe(el).color;
+    el.querySelector("[data-color-elegido]").innerHTML = v ? punto(v) + nombreDetalle("color", v) : "Elegir color";
+  }
+  const detallesDe = (el) => Object.fromEntries(Object.keys(DETALLES).map((que) =>
+    [que, (el.querySelector(`[data-detalle="${que}"][aria-pressed="true"]`) || { dataset: {} }).dataset.valor || null]));
+  // En la tarjeta: «Medio · Largo · ● Negro» (el "Largo" con su palabra, para que no se confunda con el talle).
+  function detallesHtml(p) {
+    const t = nombreDetalle("talle", p.talle), l = nombreDetalle("largo", p.largo), co = nombreDetalle("color", p.color);
+    const partes = [t && "Talle " + t.toLowerCase(), l && (p.largo === "largo" ? "Largo" : "Largo " + l.toLowerCase()), co && `<span class="prenda-color">${punto(p.color)}${co}</span>`].filter(Boolean);
+    return partes.length ? `<p class="prenda-detalles">${partes.join(" · ")}</p>` : "";
+  }
+  document.querySelectorAll("[data-detalles]").forEach(limpiarDetalles);
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-detalle]");
+    if (!b) return;
+    const poner = b.getAttribute("aria-pressed") !== "true";
+    b.parentElement.querySelectorAll("[data-detalle]").forEach((x) => x.setAttribute("aria-pressed", String(x === b && poner)));
+    if (b.dataset.detalle !== "color") return;
+    const caja = b.closest(".colores");
+    mostrarColor(b.closest("[data-detalles]"));
+    if (poner) { caja.open = false; caja.querySelector("summary").focus(); }
+  });
 
   // ══════════════ Grifa reemplazada (19/12/2026, supabase/009_cambiar_grifa.sql) ══════════════
   // Si la grifa se pierde o se deteriora, se le cose otra: el código actual queda como "anterior" y no se vuelve a usar.
@@ -883,7 +943,7 @@
   window.TayaDatos = {
     ahora, DIA, HOY, notaCerrado, esHoyReal: T.mismaFecha(DIA, ahora), PROXIMO: T.siguienteDiaAbierto(DIA), DIAS_TINTORERIA,
     datos, listo, accion, pantalla, guardarTextos, base: B, fecha, clienta, prenda, prendaPorCodigo, nombreCompleto, compromisos, enAlquileres, chocaFechas, regalosDe, cambiarEstado,
-    tintoreriaAtrasada, textoTintoreria, apartadaPara, fueraDelLocal, NOMBRE_ESTADO, avisar, avisarError, fotoHtml, botonesFoto, fotoDe, revisarFoto, limpiarFoto, fotoDePrendaEn, verCumple, avisoCumple, llenarCumple, leerCumple,
+    tintoreriaAtrasada, textoTintoreria, apartadaPara, fueraDelLocal, NOMBRE_ESTADO, avisar, avisarError, fotoHtml, botonesFoto, fotoDe, revisarFoto, limpiarFoto, limpiarDetalles, detallesDe, detallesHtml, fotoDePrendaEn, verCumple, avisoCumple, llenarCumple, leerCumple,
     debeAlquiler, debeClienta, verDebe, avisoDebe, marcaDemo, nombreEnAlquiler, get LUGARES_POR_TURNO() { return config().probadores; }, pruebasDelDia, turnosDelDia, textoBloqueo, abrirAnotar, abrirCrearCliente, vinoCon,
     prendaPorCodigoAnterior, problemaCodigoAnterior, anterioresHtml, avisoReemplazadaHtml, botonCambiarGrifa, mostrarEtiqueta, etiquetaImpresa,
     marcarEtiquetaImpresa,

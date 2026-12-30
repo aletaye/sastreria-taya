@@ -342,6 +342,7 @@ window.TayaDatos.listo.then(function () {
     $("al-nueva-abrir").setAttribute("aria-expanded", "false");
     $("al-regalo-detalle").hidden = true;
     mostrarGenerico("al-nueva");
+    D.limpiarDetalles($("al-nueva-detalles"));
     const antes = regalosDe(b.clienta, b.alquiler && b.alquiler.id);
     $("al-regalos-antes").textContent = antes.length ? "Ya recibió antes: " + antes.join("; ") + "." : "";
     if (nuevo) {
@@ -488,11 +489,12 @@ window.TayaDatos.listo.then(function () {
     const area = $("al-nueva-area").value;
     borrador.items.push({
       nueva: { codigo: r.codigo, nombre, area, archivo: D.fotoDe($("al-nueva-foto")), vista: (D.fotoDe($("al-nueva-foto")) || {}).vista || null,
-        generico: area === "accesorio" && $("al-nueva-generico").checked },
+        generico: area === "accesorio" && $("al-nueva-generico").checked, ...D.detallesDe($("al-nueva-detalles")) },
       arreglos: "", comentario: "",
     });
     for (const id of ["al-nueva-codigo", "al-nueva-nombre"]) $(id).value = "";
     D.limpiarFoto($("al-nueva-foto"));
+    D.limpiarDetalles($("al-nueva-detalles"));
     $("al-nueva-generico").checked = false;
     $("al-nueva").hidden = true; $("al-nueva-abrir").setAttribute("aria-expanded", "false");
     err.textContent = "";
@@ -525,7 +527,8 @@ window.TayaDatos.listo.then(function () {
       if (it.nueva) {
         const n = it.nueva;
         const foto_url = n.archivo ? await B.subirFoto(n.codigo, n.archivo) : null;
-        lista.push({ nueva: { codigo: n.codigo, nombre: n.nombre, area: n.area, foto_url, generico: !!n.generico }, arreglos: it.arreglos.trim(), comentario: (it.comentario || "").trim() });
+        lista.push({ nueva: { codigo: n.codigo, nombre: n.nombre, area: n.area, foto_url, generico: !!n.generico,
+          talle: n.talle, largo: n.largo, color: n.color }, arreglos: it.arreglos.trim(), comentario: (it.comentario || "").trim() });
       } else lista.push({ prenda_id: it.prenda, arreglos: it.arreglos.trim(), comentario: (it.comentario || "").trim() });
     }
     return lista;
@@ -1016,6 +1019,7 @@ window.TayaDatos.listo.then(function () {
         <p class="ficha__codigo"><span class="codigo">${T.verCodigo(p.codigo)}</span>${p.codigoViejo ? ` <span class="ficha__viejo">antes ${esc(p.codigoViejo)}</span>` : ""}</p>
         ${anterioresHtml(p)}
         <p class="ficha__nombre">${esc(p.nombre)}</p>
+        ${D.detallesHtml(p)}
         <p class="ficha__datos"><span class="estado estado--${p.estado}">${NOMBRE_ESTADO[p.estado]}</span> ${T.NOMBRE_AREA[p.area]}${marcaDemo(p)}</p>
         ${situaciones.map((s) => `<p class="ficha__situacion">${s}</p>`).join("")}
         ${lineaSeisMeses(recientes((a) => a.items.some((i) => i.prenda === p.id)))}

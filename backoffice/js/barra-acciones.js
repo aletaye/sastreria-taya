@@ -30,6 +30,7 @@
     salir: '<path d="M10 4.5H5.5A1.5 1.5 0 0 0 4 6v12a1.5 1.5 0 0 0 1.5 1.5H10"/><path d="M15 8l4 4-4 4M19 12H9"/>',
     ajustes: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
     contacto: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',
+    lapiz: '<path d="M4 20l1-4.5L16 4.5a1.8 1.8 0 0 1 2.5 0l1 1a1.8 1.8 0 0 1 0 2.5L8.5 19z"/><path d="M14 6.5l3.5 3.5"/>',
     web: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.3 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.3-3.5-8.5s1.1-6.1 3.5-8.5z"/>',
   };
   const urlIcono = (trazo) => 'url("data:image/svg+xml,' + encodeURIComponent(
@@ -49,7 +50,7 @@
     ['[data-entregar="cobrar"], [data-pago-deuda]', "plata"], ['[data-entregar="sin"]', "bolsa"], ["[data-adelantar]", "flecha"],
     ["[data-volver-fecha]", "calendario"], ['[data-recibir="tintoreria"]', "gota"], ['[data-recibir="disponible"]', "percha"],
     ["[data-volvio]", "check"], ["[data-anotar], #alta-abrir, #al-agregar, #al-nueva-agregar", "mas"],
-    ['#form-buscar [type="submit"]', "lupa"], ["[data-cambiar-grifa], #grifa-guardar", "grifa"],
+    ['#form-buscar [type="submit"]', "lupa"], ["[data-cambiar-grifa], #grifa-guardar", "grifa"], ["[data-editar-prenda]", "lapiz"],
     [".foto-boton--camara", "camara"], [".foto-boton", "imagen"], ["[data-quitar-foto]", "cruz"],
     ['#al-guardar, #form-prueba [type="submit"], #form-cliente [type="submit"], #form-alta [type="submit"], #form-pago [type="submit"]', "check"],
   ];
@@ -146,6 +147,8 @@
     if (fotos) { fotos.classList.add("barra-acciones__grupo"); fotos.querySelectorAll(".foto-boton").forEach((l) => l.classList.add("barra-acciones__boton")); barra.append(fotos); }
     const web = card.querySelector(".inv-web");
     if (web) { web.classList.add("barra-acciones__boton", "barra-acciones__casilla"); barra.append(web); }
+    const editar = card.querySelector("[data-editar-prenda]"); // solo en Inventario (30/12/2026)
+    if (editar) { rotular({ el: editar }); editar.className = "barra-acciones__boton"; barra.prepend(editar); }
     const grifa = card.querySelector("[data-cambiar-grifa]");
     if (grifa) { rotular({ el: grifa }); grifa.className = "barra-acciones__boton"; barra.append(grifa); }
     if (barra.children.length) (card.querySelector(".inv-prenda__texto, .ficha__texto") || card).append(barra);

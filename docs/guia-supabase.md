@@ -392,3 +392,11 @@ En una reserva web de varias personas, todas quedan a nombre de quien reservó. 
    - Tocá **Vino** en un acompañante: aparecen "Eligió prenda" y "Crear como cliente".
    - **Adulto:** "Crear como cliente" → celular → guardar. La tarjeta pasa a mostrar su celular y "Vino con …". Después, "Eligió prenda": en Retiros sale a su nombre.
    - **Menor:** directamente "Eligió prenda". El campo "Lo usa otra persona" ya tiene su nombre, y en Retiros sale el adulto con "Lo usa: …".
+
+## 21. Talle, largo y color de una prenda (30/12/2026)
+**Estado: ejecutado con éxito (30/12/2026).**
+
+El alta de una prenda ahora permite elegir talle, largo y color (opcionales). La base necesita dónde guardarlos.
+1. **SQL Editor** → **New query**. Pegá `supabase/018_talle_largo_color.sql` y tocá **Run**. Abajo tiene que decir `listo`. No cambia ningún dato y se puede correr más de una vez.
+2. Después se publica la pantalla (`git push`). En ese orden: la pantalla actual sigue andando con el script ya corrido, pero la pantalla nueva no puede dar de alta prendas sin él.
+3. **Probar** en Inventario → "Dar de alta una prenda": elegí talle, largo y color, y guardá. Los tres se ven en la tarjeta, debajo del nombre. Con **Editar**, en la misma tarjeta, se completan o corrigen después.

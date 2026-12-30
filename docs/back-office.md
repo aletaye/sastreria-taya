@@ -357,3 +357,10 @@ Resumen de lo publicado esos días; cada punto tiene su detalle en CLAUDE.md ("D
 - **No deja:** si no está marcado "Vino", si ya tiene un alquiler o si el celular es el de quien reservó.
 - **Menores:** sin ficha. "Eligió prenda" abre la hoja con "Lo usa otra persona" ya completo.
 - **Probado** con la pantalla real contra una copia local de la base (001 a 017), a 390 × 844: grupo de 4 (quien reservó, una adulta nueva, una que ya era clienta y un menor) hasta Retiros.
+
+## Talle, largo y color de la prenda (30/12/2026) — `supabase/018_talle_largo_color.sql`
+- **Dónde:** en las dos altas: Inventario → "Dar de alta una prenda" y Hoy → "Eligió prenda" → "Es una prenda nueva". Son opcionales.
+- **Valores:** talle (niño/a, chico, medio, grande), largo (corto, midi, largo) y 25 colores. La base rechaza cualquier otro.
+- **Se ve** en la tarjeta de Inventario y en la ficha del buscador de Hoy: «Talle medio · Largo midi · ● Negro».
+- **Editar:** botón en cada tarjeta de Inventario (solo ahí). Reutiliza la hoja del alta con los datos que ya tiene la prenda, para completar lo que faltó al crearla durante una prueba. El código queda fijo (se cambia con "Cambiar grifa"). Manda a la base solo lo que cambió. No necesita otro script: usa lo del 018.
+- **Pendiente de decidir:** filtrar por estos datos.

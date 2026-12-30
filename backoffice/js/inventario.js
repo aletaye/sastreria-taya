@@ -79,10 +79,12 @@ window.TayaDatos.listo.then(function () {
           <p class="codigo">${T.verCodigo(p.codigo)}</p>
           ${anterioresHtml(p)}
           <p class="inv-prenda__nombre">${esc(p.nombre)}</p>
+          ${D.detallesHtml(p)}
           <p><span class="estado estado--${p.estado}">${NOMBRE_ESTADO[p.estado]}</span>${p.generico ? ' <span class="marca">Genérico</span>' : ""}${marcaDemo(p)}</p>
           ${sit ? `<p class="inv-prenda__sit${tintoreriaAtrasada(p) ? " cuando--atrasado" : ""}">${esc(sit)}</p>` : ""}
           <label class="inv-web"><input type="checkbox" data-web="${p.id}"${p.web ? " checked" : ""}${p.foto ? "" : " disabled"}> En la web${p.foto ? "" : ' <span class="opcional">(necesita foto)</span>'}</label>
           <div class="foto-elegir__botones" data-foto-prenda="${p.id}">${p.foto ? D.botonesFoto("Cambiar foto") : D.botonesFoto()}</div>
+          <button type="button" class="boton boton--texto" data-editar-prenda="${p.id}" aria-label="Editar ${esc(p.nombre)}">Editar</button>
           ${botonCambiarGrifa(p)}
         </div>
       </li>`;
@@ -112,26 +114,66 @@ window.TayaDatos.listo.then(function () {
     $("filtro-area").querySelector(`[data-area="${area}"]`).focus();
   });
 
-  // ── Alta de prenda con el código de la grifa ──
+  // ── Alta de prenda con el código de la grifa, y "Editar" con la misma hoja (30/12/2026) ──
+  // Editar completa lo que no se cargó en el momento (por ejemplo, al darla de alta durante una prueba): nombre, para quién,
+  // talle, largo, color, foto y "En la web". El código no se toca acá: para eso está "Cambiar grifa".
   const dlg = $("dlg-alta");
-  $("alta-abrir").addEventListener("click", () => {
+  let editando = null; // la prenda como estaba al abrir la hoja, o null si es un alta
+  function abrirPrenda(p) {
+    editando = p ? { ...p } : null;
     $("form-alta").reset();
-    D.limpiarFoto($("alta-foto"));
+    $("dlg-alta-titulo").textContent = p ? "Editar prenda" : "Dar de alta una prenda";
+    $("alta-guardar").textContent = p ? "Guardar cambios" : "Dar de alta";
+    $("alta-ayuda").hidden = !!p;
+    $("alta-codigo-ayuda").hidden = !p;
+    $("alta-codigo").readOnly = !!p;
+    $("alta-area").disabled = !!(p && p.generico); // un genérico siempre es accesorio
     $("alta-error").textContent = "";
-    if (area) $("alta-area").value = area;
+    D.limpiarFoto($("alta-foto"), p && p.foto);
+    D.limpiarDetalles($("alta-detalles"), p);
+    if (p) {
+      $("alta-codigo").value = T.verCodigo(p.codigo);
+      $("alta-nombre").value = p.nombre;
+      $("alta-area").value = p.area;
+      $("alta-web").checked = p.web;
+    } else if (area) $("alta-area").value = area;
     mostrarGenerico();
     dlg.showModal();
-    $("alta-codigo").focus();
+    // Al editar, el foco va al título: en el celular no abre el teclado, porque casi siempre se viene a elegir talle, color o foto.
+    $(p ? "dlg-alta-titulo" : "alta-codigo").focus();
+  }
+  $("alta-abrir").addEventListener("click", () => abrirPrenda(null));
+  $("lista-prendas").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-editar-prenda]");
+    if (b) abrirPrenda(D.prenda(b.dataset.editarPrenda));
   });
+  function guardarCambios(nombre) {
+    const antes = editando;
+    const f = D.fotoDe($("alta-foto"));
+    const nueva = f && !f.actual ? f : null;
+    // Solo se manda lo que cambió, para no pisar algo que la otra haya cambiado mientras tanto.
+    const cambios = {};
+    const valores = { nombre, area: $("alta-area").value, ...D.detallesDe($("alta-detalles")) };
+    for (const [k, v] of Object.entries(valores)) if ((v || null) !== (antes[k] || null)) cambios[k] = v || null;
+    if ($("alta-web").checked !== antes.web) cambios.publicacion = $("alta-web").checked ? "publicada" : "sin_publicar";
+    if (!nueva && !Object.keys(cambios).length) { dlg.close(); return avisar("No cambiaste nada."); }
+    accion(async () => {
+      if (nueva) cambios.foto_url = await B.subirFoto(antes.codigo, nueva);
+      await B.actualizar("prendas", antes.id, cambios);
+    }, () => { dlg.close(); return "Cambios guardados: " + T.verCodigo(antes.codigo) + " · " + nombre + "."; },
+    (msg) => { $("alta-error").textContent = msg; })
+      .then(() => { if (!dlg.open) document.querySelector(`[data-editar-prenda="${antes.id}"]`)?.focus({ preventScroll: true }); });
+  }
   // La primera cifra propone el área (se puede cambiar: a veces se usa una grifa de otra bolsa).
   $("alta-codigo").addEventListener("input", (e) => {
+    if (editando) return;
     const a = T.areaDeCodigo(e.target.value.replace(/\D/g, ""));
     if (a) $("alta-area").value = a;
     mostrarGenerico();
   });
   // La casilla "genérico" solo tiene sentido para accesorios.
   function mostrarGenerico() {
-    const es = $("alta-area").value === "accesorio";
+    const es = $("alta-area").value === "accesorio" && !editando;
     $("alta-generico-campo").hidden = !es;
     if (!es) $("alta-generico").checked = false;
   }
@@ -139,6 +181,13 @@ window.TayaDatos.listo.then(function () {
   $("form-alta").addEventListener("submit", (e) => {
     e.preventDefault();
     const mal = (msg, foco) => { $("alta-error").textContent = msg; $(foco).focus(); };
+    const webSinFoto = () => $("alta-web").checked && !D.fotoDe($("alta-foto"));
+    if (editando) {
+      const nombre = $("alta-nombre").value.trim();
+      if (!nombre) return mal("Escribí el nombre de la prenda.", "alta-nombre");
+      if (webSinFoto()) return mal("Para mostrarla en la web necesita foto: sacala o desmarcá la casilla.", "alta-web");
+      return guardarCambios(nombre);
+    }
     const r = T.revisarCodigo($("alta-codigo").value);
     if (!r.ok) return mal(T.problemaCodigo(r), "alta-codigo");
     const existe = prendaPorCodigo(r.codigo);
@@ -146,14 +195,16 @@ window.TayaDatos.listo.then(function () {
     if (problemaCodigoAnterior(r.codigo)) return mal(problemaCodigoAnterior(r.codigo), "alta-codigo");
     const nombre = $("alta-nombre").value.trim();
     if (!nombre) return mal("Escribí el nombre de la prenda.", "alta-nombre");
-    if ($("alta-web").checked && !D.fotoDe($("alta-foto"))) return mal("Para mostrarla en la web necesita foto: sacala o desmarcá la casilla.", "alta-web");
+    if (webSinFoto()) return mal("Para mostrarla en la web necesita foto: sacala o desmarcá la casilla.", "alta-web");
     const areaAlta = $("alta-area").value;
     const foto = D.fotoDe($("alta-foto"));
     const web = $("alta-web").checked;
+    const { talle, largo, color } = D.detallesDe($("alta-detalles"));
     accion(async () => {
       const foto_url = foto ? await B.subirFoto(r.codigo, foto) : null;
       const id = await B.rpc("alta_prenda", { p_codigo: r.codigo, p_nombre: nombre, p_area: areaAlta, p_foto_url: foto_url,
-        p_estado: "disponible", p_generico: areaAlta === "accesorio" && $("alta-generico").checked });
+        p_estado: "disponible", p_generico: areaAlta === "accesorio" && $("alta-generico").checked,
+        p_talle: talle, p_largo: largo, p_color: color });
       if (web) await B.actualizar("prendas", id, { publicacion: "publicada" });
     }, () => {
       dlg.close();

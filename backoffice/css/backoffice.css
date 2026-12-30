@@ -444,6 +444,54 @@ html.ocupado, html.ocupado * { cursor: progress; }
 .inv-prenda .foto-elegir__botones { gap: 6px; }
 .inv-prenda .foto-boton { flex: 1 1 100%; padding-inline: 8px; font-size: 14px; }
 
+/* ── Talle, largo y color de la prenda (30/12/2026) ── */
+.campo input[readonly] { background: var(--crema); border-color: var(--linea); }
+#dlg-alta-titulo:focus { outline: none; }
+.detalles { display: grid; gap: 16px; min-width: 0; }
+.opciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.opcion { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 48px; padding: 0 14px; border: 1px solid var(--tinta-suave);
+  border-radius: 10px; background: var(--blanco); color: var(--tinta); font: 500 15px/1.2 var(--texto); cursor: pointer; }
+.opcion[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--crema-claro); }
+.opciones--color { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); padding: 10px; border: 1px solid var(--linea); border-radius: 12px;
+  background: var(--blanco); margin-top: 8px; }
+.opciones--color .opcion { justify-content: flex-start; gap: 6px; padding: 0 6px 0 8px; border-color: var(--linea); font-size: 14px; text-align: left; }
+.opciones--color .opcion[aria-pressed="true"] { border-color: var(--tinta); }
+.colores summary { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px; border: 1px solid var(--tinta-suave); border-radius: 999px;
+  background: var(--blanco); font: 500 16px var(--texto); cursor: pointer; list-style: none; }
+.colores summary::-webkit-details-marker { display: none; }
+.colores summary::after { content: ""; width: 8px; height: 8px; border-right: 2px solid; border-bottom: 2px solid; transform: translateY(-2px) rotate(45deg); }
+.colores[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+[data-color-elegido], .prenda-color { display: inline-flex; align-items: center; gap: 8px; }
+.prenda-color { gap: 4px; white-space: nowrap; }
+.prenda-detalles { font-size: 14px; color: var(--tinta-suave); line-height: 1.35; }
+.punto { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgb(27 35 51 / 0.25); }
+.prenda-detalles .punto { width: 14px; height: 14px; }
+.punto--negro { background: #111111; }
+.punto--azul { background: #23408e; }
+.punto--plateado { background: linear-gradient(135deg, #e8e8e8, #a8a8a8); }
+.punto--verde { background: #2f6b45; }
+.punto--marron { background: #6a442f; }
+.punto--rojo { background: #c5161d; }
+.punto--dorado { background: linear-gradient(135deg, #ecd595, #b98f3c); }
+.punto--rosa { background: #f2a7bc; }
+.punto--bordo { background: #6d1a2c; }
+.punto--celeste { background: #9cc9e8; }
+.punto--crudo { background: #f0e9d9; }
+.punto--beige { background: #dcc7a8; }
+.punto--gris { background: #9b9b9b; }
+.punto--amarillo { background: #f2d04b; }
+.punto--violeta { background: #6b3fa0; }
+.punto--lila { background: #c3a6de; }
+.punto--fucsia { background: #d7247f; }
+.punto--naranja { background: #ed7d2b; }
+.punto--coral { background: #f47c6c; }
+.punto--multi { background: conic-gradient(#e0483e, #f2c53d, #4caf6a, #3d7fd0, #9a55b5, #e0483e); }
+.punto--blanco { background: #ffffff; }
+.punto--animal_print { background: repeating-radial-gradient(circle at 35% 35%, #5c3a17 0 3px, #d9a55c 3px 6px); }
+.punto--mostaza { background: #cf9b25; }
+.punto--terracota { background: #b5573b; }
+.punto--bronce { background: #9b6b3b; }
+
 /* ── Foto de la prenda: "Sacar foto" (cámara) o "Elegir archivo" ── */
 .campo__titulo { margin: 0; font-weight: 500; font-size: 15px; }
 .foto-elegir { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }

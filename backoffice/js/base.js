@@ -126,7 +126,7 @@
       cumpleDia: c.cumple_dia, cumpleMes: c.cumple_mes }));
     datos.prendas = prendas.map((p) => ({ id: p.id, demo: !!p.es_demo, codigo: p.codigo, nombre: p.nombre, area: p.area, codigoViejo: p.codigo_viejo,
       foto: miniDe(p.foto_url), fotoGrande: p.foto_url, generico: p.generico, estado: p.estado, disponibleDesde: p.disponible_desde,
-      web: p.publicacion === "publicada", tipo: p.tipo, talle: p.talle, color: p.color, descripcion: p.descripcion,
+      web: p.publicacion === "publicada", tipo: p.tipo, talle: p.talle, largo: p.largo, color: p.color, descripcion: p.descripcion,
       volvioHoy: p.volvio_en && enUruguay(p.volvio_en).fecha === hoy && p.estado !== "tintoreria" ? enUruguay(p.volvio_en).hora : null,
       // Códigos de grifa que tuvo antes (009), del más viejo al más nuevo.
       anteriores: anteriores.filter((x) => x.prenda_id === p.id).sort((x, y) => x.reemplazado_en.localeCompare(y.reemplazado_en))

@@ -13,10 +13,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=DM+Serif+Display&display=swap">
 <!-- Pantalla "Inventario" (etapa 4), conectada a Supabase desde el 11/12/2026: pide iniciar sesión (entrar.html). -->
-<link rel="stylesheet" href="css/backoffice.css?v=20261230-2">
+<link rel="stylesheet" href="css/backoffice.css?v=20261230-3">
 <!-- Barra de acciones rápidas al pie de cada tarjeta e íconos en los botones: elegida el 20/12/2026 (opción 2 de 8). -->
-<link rel="stylesheet" href="css/backoffice-colores.css?v=20261230-2">
-<link rel="stylesheet" href="css/barra-acciones.css?v=20261230-2">
+<link rel="stylesheet" href="css/backoffice-colores.css?v=20261230-3">
+<link rel="stylesheet" href="css/barra-acciones.css?v=20261230-3">
 </head>
 <body>
 
@@ -88,14 +88,15 @@
 <dialog class="hoja" id="dlg-alta" aria-labelledby="dlg-alta-titulo">
   <form id="form-alta" novalidate>
     <div class="hoja__cabeza">
-      <h2 id="dlg-alta-titulo">Dar de alta una prenda</h2>
+      <h2 id="dlg-alta-titulo" tabindex="-1">Dar de alta una prenda</h2>
       <button type="button" class="cerrar" data-cerrar aria-label="Cerrar">&times;</button>
     </div>
     <div class="hoja__cuerpo">
-      <p class="ayuda">Sacá una grifa de la bolsa del área, escribí su número y cosela en la prenda.</p>
+      <p class="ayuda" id="alta-ayuda">Sacá una grifa de la bolsa del área, escribí su número y cosela en la prenda.</p>
       <div class="campo">
         <label for="alta-codigo">Código de la grifa</label>
-        <input id="alta-codigo" type="text" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="1 000 001" class="campo-codigo inv-codigo">
+        <input id="alta-codigo" type="text" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="1 000 001" class="campo-codigo inv-codigo" aria-describedby="alta-codigo-ayuda">
+        <p class="ayuda ayuda--chica" id="alta-codigo-ayuda" hidden>El código no se cambia acá: si le cosiste otra grifa, usá «Cambiar grifa» en la tarjeta.</p>
       </div>
       <div class="campo">
         <label for="alta-nombre">Nombre de la prenda</label>
@@ -112,6 +113,7 @@
         <label class="regalo__check"><input type="checkbox" id="alta-generico"> Accesorio genérico</label>
         <p class="ayuda ayuda--chica">Un código para un tipo de accesorio (corbatas, collares, zapatos) sin etiquetar cada pieza. Se entrega y se devuelve con el alquiler como cualquier prenda; lo único que no se controla es el stock: puede estar en varios alquileres a la vez.</p>
       </div>
+      <div class="detalles" id="alta-detalles" data-detalles></div>
       <div class="campo">
         <p class="campo__titulo" id="alta-foto-titulo">Foto <span class="opcional">(no es obligatoria: se puede sacar después)</span></p>
         <div class="foto-elegir" id="alta-foto" data-foto-elegir role="group" aria-labelledby="alta-foto-titulo"></div>
@@ -123,7 +125,7 @@
       <p class="hoja__error" id="alta-error" role="alert"></p>
     </div>
     <div class="hoja__pie">
-      <button type="submit" class="boton boton--oscuro boton--ancho">Dar de alta</button>
+      <button type="submit" class="boton boton--oscuro boton--ancho"><span id="alta-guardar">Dar de alta</span></button>
     </div>
   </form>
 </dialog>
@@ -165,12 +167,12 @@
 <div class="flotante" id="flotante" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js"></script>
-<script src="js/codigo.js?v=20261230-2"></script>
-<script src="js/datos-prueba.js?v=20261230-2"></script>
-<script src="js/base.js?v=20261230-2"></script>
-<script src="js/comun.js?v=20261230-2"></script>
-<script src="js/impresora.js?v=20261230-2"></script>
-<script src="js/inventario.js?v=20261230-2"></script>
-<script src="js/barra-acciones.js?v=20261230-2"></script>
+<script src="js/codigo.js?v=20261230-3"></script>
+<script src="js/datos-prueba.js?v=20261230-3"></script>
+<script src="js/base.js?v=20261230-3"></script>
+<script src="js/comun.js?v=20261230-3"></script>
+<script src="js/impresora.js?v=20261230-3"></script>
+<script src="js/inventario.js?v=20261230-3"></script>
+<script src="js/barra-acciones.js?v=20261230-3"></script>
 </body>
 </html>
