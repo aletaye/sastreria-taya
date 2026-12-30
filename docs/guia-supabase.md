@@ -323,7 +323,7 @@ Mientras no esté la cuenta de Cloudflare se usan las claves de **prueba** que p
 2. Nombre: `reservar` (exacto, en minúsculas).
 3. Borrá el ejemplo y pegá todo `supabase/functions/reservar/index.ts`. **Deploy function**.
 4. En la función → **Details**: **apagá "Verify JWT"**. Guardá. (La página no tiene sesión; la protege Turnstile.)
-5. Solo acepta pedidos que vienen de `https://aletaye.github.io` (y de `localhost:8000` para probar en la computadora). Si algún día la web pasa a otra dirección, se agrega un secreto `ORIGENES_EXTRA` con esa dirección (varias, separadas por coma).
+5. Solo acepta pedidos que vienen de `https://aletaye.github.io` (y de `localhost:8000` para probar en la computadora). Si la web pasa a otra dirección, se agrega un secreto `ORIGENES_EXTRA` con esa dirección (varias, separadas por coma). Para el dominio `sastreriataya.com.uy` (contratado, sin conectar al 30/12/2026): `https://www.sastreriataya.com.uy,https://sastreriataya.com.uy` (pasos en `docs/dominio.md`).
 
 ### 17.4. Probar
 **Estado: pruebas hechas por Ale (30/12/2026); la consulta sobre los acompañantes se resolvió con el 017 (sección 20). Sigue: apagar Cal.com (17.6).**
@@ -342,7 +342,7 @@ Mientras no esté la cuenta de Cloudflare se usan las claves de **prueba** que p
 
 ### 17.5. Antes de difundir: claves reales de Turnstile
 1. Crear una cuenta gratuita en https://dash.cloudflare.com (con el Gmail del local).
-2. **Turnstile** → **Add widget**: nombre "Reserva Taya", dominio `aletaye.github.io` (y el dominio propio, si algún día hay), modo **Managed**.
+2. **Turnstile** → **Add widget**: nombre "Reserva Taya", dominios `aletaye.github.io` y `sastreriataya.com.uy`, modo **Managed**.
 3. Cloudflare da dos claves: la **Site Key** (pública) va en `js/reservar.js`, constante `TURNSTILE_SITIO` (me la pasás y la cambio); la **Secret Key** la guardás vos en Supabase, en el secreto `TURNSTILE_SECRET` (reemplaza el de prueba). **La Secret Key no me la mandes ni la pegues en el código.**
 
 ### 17.6. Los botones del sitio y Cal.com
