@@ -14,7 +14,7 @@
 <link rel="preload" as="image" href="img/portada-color/fucsia.webp" type="image/webp">
 <!-- Propuesta 1 "A todo color" (30/12/2026): la portada toma el color del vestido y cambia al tocarlo.
      No usa la paleta "El perchero de Taya". Estilos y comportamiento propios. -->
-<link rel="stylesheet" href="css/propuesta-1.css?v=20261231-1">
+<link rel="stylesheet" href="css/propuesta-1.css?v=20261231-2">
 </head>
 <body>
 <a class="saltar" href="#prendas">Ir a las prendas</a>
@@ -29,16 +29,17 @@
       </nav>
     </header>
 
-    <!-- Los vestidos: siempre están todos; js/propuesta-1.js les dice cuál va en el centro, cuál espera y cuál se va.
+    <!-- Los vestidos y el saco (data-que="Saco"): siempre están todos; js/propuesta-1.js les dice cuál va en el centro, cuál espera y cuál se va.
          data-color = fondo. Si el fondo es claro: data-letra="oscura" y data-fuerte = el mismo tono, oscuro, para los botones de más abajo. -->
     <div class="escenario" aria-hidden="true">
       <div class="vestido" data-lugar="centro" data-color="#c2187a" data-nombre="fucsia"><img src="img/portada-color/fucsia.webp" width="480" height="1290" alt="" fetchpriority="high" draggable="false"></div>
       <div class="vestido" data-lugar="espera" data-color="#ecc53c" data-fuerte="#7a5600" data-letra="oscura" data-nombre="amarillo con drapeado"><img src="img/portada-color/amarillo-drapeado.webp" width="480" height="1290" alt="" fetchpriority="low" draggable="false"></div>
-      <div class="vestido" data-lugar="lejos" data-color="#1b41bd" data-nombre="azul"><img src="img/portada-color/azul.webp" width="480" height="1290" alt="" fetchpriority="low" draggable="false"></div>
+      <div class="vestido vestido--saco" id="saco" data-lugar="lejos" data-color="#2c62a3" data-que="Saco" data-nombre="azul"><img src="img/portada-color/saco-azul.webp" width="840" height="1203" alt="" fetchpriority="low" draggable="false"></div>
       <div class="vestido" data-lugar="lejos" data-color="#b3122a" data-nombre="rojo con strass"><img src="img/portada-color/rojo-strass.webp" width="480" height="1290" alt="" fetchpriority="low" draggable="false"></div>
       <div class="vestido" data-lugar="lejos" data-color="#0b6b49" data-nombre="verde esmeralda"><img src="img/portada-color/verde.webp" width="480" height="1290" alt="" fetchpriority="low" draggable="false"></div>
       <div class="vestido" data-lugar="lejos" data-color="#6a30b4" data-nombre="violeta"><img src="img/portada-color/violeta.webp" width="480" height="1290" alt="" fetchpriority="low" draggable="false"></div>
       <div class="vestido" data-lugar="lejos" data-color="#cda55f" data-fuerte="#76521a" data-letra="oscura" data-nombre="champagne con flores"><img src="img/portada-color/champagne-flores.webp" width="480" height="1290" alt="" fetchpriority="low" draggable="false"></div>
+      <div class="vestido" data-lugar="lejos" data-color="#1b41bd" data-nombre="azul"><img src="img/portada-color/azul.webp" width="480" height="1290" alt="" fetchpriority="low" draggable="false"></div>
       <div class="vestido" data-lugar="lejos" data-color="#bd1029" data-nombre="rojo"><img src="img/portada-color/rojo.webp" width="480" height="1290" alt="" fetchpriority="low" draggable="false"></div>
       <div class="vestido" data-lugar="fuera" data-color="#0d6e50" data-nombre="verde de lentejuelas"><img src="img/portada-color/verde-lentejuelas.webp" width="480" height="1290" alt="" fetchpriority="low" draggable="false"></div>
     </div>
@@ -49,12 +50,12 @@
       <a class="boton" href="reservar.html" data-reservar>Reservá tu prueba</a>
     </div>
 
-    <button type="button" class="tocar" id="tocar" aria-label="Ver el vestido siguiente"></button>
-    <button type="button" class="proximo" id="proximo" aria-label="Traer el vestido que espera"></button>
-    <button type="button" class="flecha flecha--antes" id="antes" aria-label="Vestido anterior">
+    <button type="button" class="tocar" id="tocar" aria-label="Ver la prenda siguiente"></button>
+    <button type="button" class="proximo" id="proximo" aria-label="Traer la prenda que espera"></button>
+    <button type="button" class="flecha flecha--antes" id="antes" aria-label="Prenda anterior">
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
-    <button type="button" class="flecha flecha--despues" id="despues" aria-label="Vestido siguiente">
+    <button type="button" class="flecha flecha--despues" id="despues" aria-label="Prenda siguiente">
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
     <p class="pista" id="pista">Tocá el vestido</p>
@@ -83,20 +84,20 @@
 
   <section class="visitanos" id="visitanos" aria-labelledby="visitanos-titulo">
     <h2 id="visitanos-titulo">Visitanos</h2>
-    <p class="visitanos__calle">Rivera 430</p>
+    <p class="visitanos__calle">Rivera 340</p>
     <p class="visitanos__ciudad">Santa Lucía, Canelones</p>
     <dl>
       <div><dt>Lunes a sábado</dt><dd>10:00 a 12:00<br>16:00 a 19:30</dd></div>
       <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/sastreria_taya/" target="_blank" rel="noopener">@sastreria_taya<span class="solo-lector"> (se abre en una pestaña nueva)</span></a></dd></div>
     </dl>
     <div class="visitanos__acciones">
-      <a class="boton" href="https://www.google.com/maps/search/?api=1&amp;query=Rivera+430+Santa+Luc%C3%ADa+Canelones+Uruguay" target="_blank" rel="noopener">Cómo llegar<span class="solo-lector"> (se abre en una pestaña nueva)</span></a>
+      <a class="boton" href="https://www.google.com/maps/search/?api=1&amp;query=Rivera+340+Santa+Luc%C3%ADa+Canelones+Uruguay" target="_blank" rel="noopener">Cómo llegar<span class="solo-lector"> (se abre en una pestaña nueva)</span></a>
       <a class="boton boton--linea" href="reservar.html" data-reservar>Reservá tu prueba</a>
     </div>
     <p class="visitanos__lema">Si es Taya, no falla.</p>
   </section>
 </main>
 
-<script src="js/propuesta-1.js?v=20261231-1"></script>
+<script src="js/propuesta-1.js?v=20261231-2"></script>
 </body>
 </html>

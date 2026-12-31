@@ -75,6 +75,8 @@ h1 { font-size: clamp(2.03rem, 9.67vw, 3.12rem); line-height: 1.05; }
 .vestido { position: absolute; left: 50%; top: var(--cy); height: var(--alto); aspect-ratio: 480 / 1290; translate: -50% -50%; will-change: transform, opacity;
   transition: transform .95s var(--salida), opacity .6s ease-out, filter .6s ease-out; }
 .vestido img { position: relative; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+/* el saco es más ancho y más corto que un vestido */
+.vestido--saco { height: calc(var(--alto) * .7); aspect-ratio: 840 / 1203; }
 /* la sombra en el piso: el vestido flota */
 .vestido::before { content: ""; position: absolute; left: 0; right: 0; bottom: -7%; height: 6%; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / .5), transparent); }
 .vestido[data-lugar="centro"] { transform: none; opacity: 1; z-index: 2; }

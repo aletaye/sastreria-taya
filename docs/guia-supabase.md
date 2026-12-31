@@ -373,8 +373,8 @@ Hasta ahora **"Cargar demostración para hoy" borraba todo** (clientas, prendas,
 6. **Lo que no cambia:** solo administración puede cargar la demostración y solo con el modo demostración prendido. Mientras esté prendido, WhatsApp se abre sin número.
 7. **Tené en cuenta:** las pruebas de la demostración ocupan lugares en la agenda, así que la página de reserva también los ve ocupados.
 
-## 19. Dirección correcta en los mensajes: Rivera 430 (29/12/2026)
-**Estado: ejecutado con éxito (30/12/2026).**
+## 19. Dirección en los mensajes (29/12/2026)
+**Estado: ejecutado con éxito (30/12/2026). Reemplazado por la sección 23: la dirección correcta es Rivera 340, no 430.**
 
 Los mensajes de recordatorio y de confirmación de prueba decían «en calle Rivera». La dirección correcta es **Rivera 430**. En las páginas ya está corregida; en los mensajes, el texto vive en la base (tabla `plantillas`), así que hay que correr un script.
 1. **SQL Editor** → **New query**. Pegá `supabase/016_direccion.sql` y tocá **Run**. Se puede correr más de una vez.
@@ -408,3 +408,12 @@ El alta de una prenda ahora permite elegir talle, largo y color (opcionales). La
 1. **SQL Editor** → **New query**. Pegá `supabase/019_foto_mejorada.sql` y tocá **Run**. Abajo tiene que decir `listo`. No cambia ningún dato y se puede correr más de una vez.
 2. Se puede correr antes o después de publicar la pantalla: sin el script, el botón "Mejorar foto" no aparece y todo lo demás funciona igual.
 3. **Probar** en Inventario: recargá la página, tocá **Mejorar foto** en una prenda con foto, compará y elegí **Usar la mejorada**. Después, **Volver a la original**. Las dos fotos quedan en Storage → `prendas` → la carpeta con el código.
+
+## 23. Dirección correcta: Rivera 340 (31/12/2026)
+**Estado: ejecutado con éxito (31/12/2026).**
+
+El 016 había dejado «Rivera 430» en los mensajes, y la dirección es **Rivera 340**. En las páginas ya está corregida; en los mensajes, el texto vive en la base (tabla `plantillas`).
+1. **SQL Editor** → **New query**. Pegá `supabase/020_direccion_340.sql` y tocá **Run**. Se puede correr más de una vez, antes o después de publicar.
+2. Abajo aparecen las plantillas que nombran la calle: tienen que decir «en Rivera 340».
+3. Los textos editados en un celular (guardados en ese navegador) no cambian solos: si alguno dice «430», se corrige a mano en la pantalla del mensaje.
+4. En Cal.com, mientras siga prendido, la dirección del evento se cambia a mano (`docs/guia-cal-com.md`).

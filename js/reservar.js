@@ -104,16 +104,18 @@
       return;
     }
     // Agrupados por mes, para que se lea "enero" una sola vez.
+    // Un día se puede tocar solo si entra todo el grupo (lo calcula la base con elegido.personas). No se dice cuántos
+    // horarios quedan ni si está cerrado o completo, para que no se pueda estimar la concurrencia (Ale, 31/12/2026).
+    const paraQuien = elegido.personas === 1 ? "para vos" : `para ${elegido.personas} personas juntas`;
     let mes = "";
-    $("r-dias").innerHTML = datos.dias.map((d) => {
+    $("r-dias").innerHTML = `<p class="paso__ayuda dias__ayuda">Podés elegir los días con lugar ${paraQuien}. Los de línea punteada no están disponibles.</p>` + datos.dias.map((d) => {
       const m = fmtMes.format(fecha(d.fecha));
       const titulo = m !== mes ? `<p class="dias__mes">${m.charAt(0).toUpperCase() + m.slice(1)}</p>` : "";
       mes = m;
       const sin = !d.horas.length;
-      const estado = !d.abierto ? "Cerrado" : sin ? "Completo" : d.horas.length === 1 ? "1 horario" : d.horas.length + " horarios";
       return `${titulo}<button type="button" class="dia${sin ? " dia--sin" : ""}" data-fecha="${d.fecha}" aria-pressed="${elegido.fecha === d.fecha}"${sin ? " disabled" : ""}
-        aria-label="${esc(largo(d.fecha))}: ${estado}">
-        <span class="dia__fecha">${esc(fmtDia.format(fecha(d.fecha)).replace(".", ""))}</span><span class="dia__estado">${estado}</span>
+        aria-label="${esc(largo(d.fecha))}${sin ? ": no disponible" : ""}">
+        <span class="dia__fecha">${esc(fmtDia.format(fecha(d.fecha)).replace(".", ""))}</span>
       </button>`;
     }).join("");
   }
@@ -289,7 +291,7 @@
     const varios = turnos() > 1;
     $("r-listo-que").innerHTML = `${esc(nombre)}, tu prueba es el <strong>${esc(largo(elegido.fecha).toLowerCase())}</strong>, `
       + (varios ? `de ${elegido.hora} a ${hasta(elegido.hora)}` : `a las ${elegido.hora}`)
-      + (elegido.personas > 1 ? `, para ${elegido.personas} personas` : "") + ", en Rivera 430, Santa Lucía.";
+      + (elegido.personas > 1 ? `, para ${elegido.personas} personas` : "") + ", en Rivera 340, Santa Lucía.";
     for (const id of ["paso-personas", "paso-dia", "paso-hora", "paso-datos"]) mostrar(id, false);
     document.querySelector(".reserva__intro").hidden = true;
     problema("");

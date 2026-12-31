@@ -8,6 +8,17 @@
   const $ = (id) => document.getElementById(id);
   let actual = 0;
 
+  // La página de reserva abre con el color y la prenda del centro (reservar.html lo lee). Si lo que se está mirando o
+  // eligiendo es de hombre, abre con el saco, sin importar qué vestido haya quedado en el centro.
+  let publico = null; // "hombre", "mujer" o null (no se sabe). Lo avisa la lista de prendas.
+  function guardar() {
+    const centro = vestidos[actual], saco = $("saco");
+    const v = publico === "hombre" ? saco : publico === "mujer" && centro === saco ? vestidos[0] : centro;
+    const { color, letra, fuerte } = v.dataset;
+    try { sessionStorage.setItem("taya-color", JSON.stringify({ color, fuerte: fuerte || color, letra: letra || "clara", vestido: v.querySelector("img").getAttribute("src") })); } catch (e) { /* sin memoria: abre en fucsia */ }
+  }
+  document.addEventListener("taya:publico", (e) => { publico = e.detail; guardar(); });
+
   function mostrar(i) {
     const n = vestidos.length;
     actual = (i + n) % n;
@@ -15,15 +26,14 @@
       const d = (k - actual + n) % n; // 0 = centro, 1 = el que espera, último = el que se fue
       v.dataset.lugar = d === 0 ? "centro" : d === 1 ? "espera" : d === n - 1 ? "fuera" : "lejos";
     });
-    const { color, nombre, letra, fuerte } = vestidos[actual].dataset;
+    const { color, nombre, letra, fuerte, que } = vestidos[actual].dataset;
     const raiz = document.documentElement;
     raiz.style.setProperty("--c", color);
     raiz.style.setProperty("--fuerte", fuerte || color);
     raiz.dataset.letra = letra || "clara"; // la letra cambia para que siempre contraste con el fondo
     document.querySelector('meta[name="theme-color"]').content = color;
-    // La página de reserva abre con este mismo color y vestido (reservar.html lo lee).
-    try { sessionStorage.setItem("taya-color", JSON.stringify({ color, fuerte: fuerte || color, letra: letra || "clara", vestido: vestidos[actual].querySelector("img").getAttribute("src") })); } catch (e) { /* sin memoria: abre en fucsia */ }
-    $("cual").textContent = `Vestido ${nombre}, ${actual + 1} de ${n}`;
+    guardar();
+    $("cual").textContent = `${que || "Vestido"} ${nombre}, ${actual + 1} de ${n}`;
     $("pista").classList.add("pista--vista"); // ya entendió: la pista se va
   }
 
@@ -48,6 +58,7 @@
     if (e.key === "ArrowRight") mostrar(actual + 1);
     if (e.key === "ArrowLeft") mostrar(actual - 1);
   });
+  guardar();
 })();
 
 // ── 2. Prendas: una sola lista con filtro. Sumar una prenda = sumar una línea. ──
@@ -90,7 +101,16 @@
     return { li, tipo: p.tipo };
   });
 
+  // ¿Para quién es? Mandan las prendas elegidas; si no hay ninguna, el filtro. Mezcladas o "Todas": no se sabe.
+  let filtro = "todas";
+  function avisarPublico() {
+    const tipos = new Set(elegidas.size ? PRENDAS.filter((p) => elegidas.has(p.codigo)).map((p) => p.tipo) : [filtro]);
+    const de = (a, b) => [...tipos].every((t) => t === a || t === b);
+    document.dispatchEvent(new CustomEvent("taya:publico", { detail: de("hombre", "ninos") ? "hombre" : de("mujer", "ninas") ? "mujer" : null }));
+  }
+
   function resumir() {
+    avisarPublico();
     const n = elegidas.size;
     $("resumen").textContent = n === 0 ? "Tocá las prendas que te gusten." : n === 1 ? "1 prenda para probarte" : `${n} prendas para probarte`;
     // La elección viaja en el enlace y reservar.js la escribe en la nota de la reserva.
@@ -101,7 +121,8 @@
   $("filtros").addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
-    const tipo = b.dataset.tipo;
+    const tipo = filtro = b.dataset.tipo;
+    avisarPublico();
     $("filtros").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     let hay = 0;
     tarjetas.forEach((t) => { t.li.hidden = tipo !== "todas" && t.tipo !== tipo; if (!t.li.hidden) hay++; });

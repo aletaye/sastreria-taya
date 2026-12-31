@@ -15,9 +15,9 @@
 <!-- Reserva de pruebas propia (28/12/2026, etapa 2; reemplaza a Cal.com cuando esté probada). Los horarios salen de
      la base (disponibilidad, supabase/014) según lo que se carga en el back-office → Configuración. La reserva pasa por
      la Edge Function "reservar", que controla que no sea un robot (Cloudflare Turnstile) y la guarda.
-     Diseño (31/12/2026): el de la propuesta 1, "A todo color". Abre con el color y el vestido que quedaron en la portada. -->
-<link rel="stylesheet" href="css/propuesta-1.css?v=20261231-1">
-<link rel="stylesheet" href="css/reservar.css?v=20261231-1">
+     Diseño (31/12/2026): el de la propuesta 1, "A todo color". Abre con el color y la prenda que quedaron en la portada (un saco si estaba mirando o eligiendo ropa de hombre). -->
+<link rel="stylesheet" href="css/propuesta-1.css?v=20261231-2">
+<link rel="stylesheet" href="css/reservar.css?v=20261231-2">
 <script>
   // Antes de dibujar, para que no aparezca primero en otro color. Solo se aceptan colores y vestidos con la forma esperada.
   (() => {
@@ -49,7 +49,11 @@
       <p>Venís al local, te probás lo que quieras y María o Nazarena te asesoran. Cada persona tiene su lugar de 30 minutos con un probador.</p>
     </div>
     <img class="tapa__vestido" id="r-vestido" src="img/portada-color/fucsia.webp" width="480" height="1290" alt="">
-    <script>if (window.tayaVestido) document.getElementById("r-vestido").src = window.tayaVestido;</script>
+    <script>if (window.tayaVestido) {
+      const v = document.getElementById("r-vestido");
+      if (window.tayaVestido.includes("/saco-")) { v.width = 840; v.height = 1203; v.classList.add("tapa__vestido--saco"); }
+      v.src = window.tayaVestido;
+    }</script>
   </div>
 </div>
 
@@ -134,10 +138,10 @@
 
 <footer class="pie">
   <p class="pie__lema">Si es Taya, no falla.</p>
-  <p>Rivera 430, Santa Lucía, Canelones</p>
+  <p>Rivera 340, Santa Lucía, Canelones</p>
 </footer>
 
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-<script src="js/reservar.js?v=20261231-1"></script>
+<script src="js/reservar.js?v=20261231-2"></script>
 </body>
 </html>
