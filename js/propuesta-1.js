@@ -15,8 +15,11 @@
       const d = (k - actual + n) % n; // 0 = centro, 1 = el que espera, último = el que se fue
       v.dataset.lugar = d === 0 ? "centro" : d === 1 ? "espera" : d === n - 1 ? "fuera" : "lejos";
     });
-    const { color, nombre } = vestidos[actual].dataset;
-    document.documentElement.style.setProperty("--c", color);
+    const { color, nombre, letra, fuerte } = vestidos[actual].dataset;
+    const raiz = document.documentElement;
+    raiz.style.setProperty("--c", color);
+    raiz.style.setProperty("--fuerte", fuerte || color);
+    raiz.dataset.letra = letra || "clara"; // la letra cambia para que siempre contraste con el fondo
     document.querySelector('meta[name="theme-color"]').content = color;
     $("cual").textContent = `Vestido ${nombre}, ${actual + 1} de ${n}`;
     $("pista").classList.add("pista--vista"); // ya entendió: la pista se va
@@ -47,7 +50,12 @@
 
 // ── 2. Prendas: una sola lista con filtro. Sumar una prenda = sumar una línea. ──
 (() => {
+  // Los códigos de 7 números son de prendas reales (los de la grifa); VM y VH, imágenes ilustrativas.
   const PRENDAS = [
+    { codigo: "1000022", nombre: "Rojo con strass", tipo: "mujer", alt: "Vestido largo rojo de terciopelo con strass en la cintura y breteles finos" },
+    { codigo: "1000124", nombre: "Verde de lentejuelas", tipo: "mujer", alt: "Vestido largo verde de lentejuelas con hombros caídos y tajo" },
+    { codigo: "1000186", nombre: "Amarillo con drapeado", tipo: "mujer", alt: "Vestido largo amarillo claro drapeado, de un solo hombro" },
+    { codigo: "1000026", nombre: "Champagne con flores", tipo: "mujer", alt: "Vestido largo color champagne con flores en relieve" },
     { codigo: "VM-02", nombre: "Esmeralda de lentejuelas", tipo: "mujer", alt: "Vestido largo verde esmeralda de lentejuelas con tajo" },
     { codigo: "VH-01", nombre: "Saco bordó", tipo: "hombre", alt: "Saco de traje bordó con camisa blanca" },
     { codigo: "VM-01", nombre: "Negro de encaje", tipo: "mujer", alt: "Vestido largo negro de encaje con breteles" },
