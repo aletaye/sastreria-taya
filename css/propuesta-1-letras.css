@@ -1,0 +1,41 @@
+/* Sastrería Taya — demo de letras sobre la propuesta 1 (31/12/2026). Se carga después de css/propuesta-1.css, que no cambia.
+   Cada combinación es un bloque: letra del título, letra de los textos y sus medidas. La elige js/propuesta-1-letras.js
+   (data-tipo-letra en <html>). Sin data-tipo-letra se ve la letra actual, Urbanist. */
+:root { --selector: 3.75rem; }
+[data-tipo-letra="playfair"]  { --titulo: "Playfair Display", Georgia, serif;   --texto: "Plus Jakarta Sans", system-ui, sans-serif; --peso-t: 700; --talle-t: .92; --aire-t: -.02em; --cuerpo: 1rem; }
+[data-tipo-letra="cormorant"] { --titulo: "Cormorant Garamond", Georgia, serif; --texto: "Montserrat", system-ui, sans-serif;        --peso-t: 700; --talle-t: 1.08; --aire-t: -.02em; --cuerpo: .975rem; }
+[data-tipo-letra="cinzel"]    { --titulo: "Cinzel", Georgia, serif;             --texto: "Inter", system-ui, sans-serif;             --peso-t: 600; --talle-t: .78; --aire-t: -.02em; --cuerpo: 1rem; }
+[data-tipo-letra="bodoni"]    { --titulo: "Bodoni Moda", Georgia, serif;        --texto: "DM Sans", system-ui, sans-serif;           --peso-t: 700; --talle-t: .92; --aire-t: -.02em; --cuerpo: 1.0625rem; }
+
+[data-tipo-letra] body { font-family: var(--texto); font-size: var(--cuerpo); }
+[data-tipo-letra] :is(h1, h2, .visitanos__calle, .visitanos__lema) { font-family: var(--titulo); font-weight: var(--peso-t); letter-spacing: var(--aire-t); font-variant-numeric: lining-nums; }
+[data-tipo-letra] h1 { font-size: calc(clamp(2.6rem, 12.4vw, 4rem) * var(--talle-t)); line-height: 1.05; }
+[data-tipo-letra] h2 { font-size: calc(clamp(2.25rem, 6vw, 4.25rem) * var(--talle-t)); line-height: 1.1; }
+[data-tipo-letra] .visitanos h2 { font-size: calc(2rem * var(--talle-t)); }
+[data-tipo-letra] .visitanos__calle { font-size: calc(clamp(3.75rem, 17vw, 13rem) * var(--talle-t)); line-height: 1; }
+[data-tipo-letra] .visitanos__lema { font-size: calc(1.75rem * var(--talle-t)); }
+/* Textos y botones: peso medio, como dice la recomendación; un poco más de cuerpo donde la letra es chica sobre color. */
+[data-tipo-letra] :is(.portada__texto p, .visitanos__ciudad, .prenda__nombre, .eleccion p) { font-weight: 500; }
+[data-tipo-letra] :is(.boton, .barra nav a, .filtros button, .visitanos dt, .pista) { font-weight: 600; }
+[data-tipo-letra] .portada__texto p { font-size: clamp(.9375rem, 4.2vw, 1.125rem); }
+[data-tipo-letra] .prenda__nombre { font-size: 1rem; line-height: 1.3; }
+@media (min-width: 800px) {
+  [data-tipo-letra] h1 { font-size: calc(clamp(3.5rem, 7.4vw, 6rem) * var(--talle-t)); }
+  [data-tipo-letra] .portada__texto p { font-size: 1.25rem; }
+}
+@media (min-width: 800px) and (max-height: 37.9rem) { [data-tipo-letra] h1 { font-size: calc(3rem * var(--talle-t)); } }
+
+/* ── El selector: solo para comparar, no es parte del diseño ── */
+.selector { position: sticky; top: 0; z-index: 30; height: var(--selector); display: flex; align-items: center; gap: .375rem; padding: 0 .75rem; overflow-x: auto; background: #17131a; color: #fff; font: 600 .9375rem/1.1 system-ui, sans-serif; }
+.selector button { flex: 1 0 auto; min-height: 3rem; padding: 0 .875rem; border: 0; border-radius: .625rem; background: transparent; color: #fff; font: inherit; white-space: nowrap; }
+.selector button[aria-pressed="true"] { background: #fff; color: #17131a; }
+.selector button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+.selector button[aria-pressed="true"]:focus-visible { outline-color: #17131a; }
+@media (max-width: 599px) { /* en el celular, el número arriba del nombre: entran las cinco */
+  .selector { gap: 0; padding: 0 .25rem; font-size: .8125rem; }
+  .selector button { flex: 1 1 0; min-width: min-content; padding: 0 .25rem; white-space: normal; }
+}
+.portada { --h: max(100svh - var(--selector), 36rem); }
+@media (min-width: 800px) { .portada { --h: max(100svh - var(--selector), 38rem); } }
+@media (min-width: 800px) and (max-height: 37.9rem) { .portada { --h: max(100svh - var(--selector), 21rem); } }
+#prendas, #visitanos { scroll-margin-top: var(--selector); }
