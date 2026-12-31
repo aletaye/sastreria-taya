@@ -509,6 +509,19 @@ html.ocupado, html.ocupado * { cursor: progress; }
 .mejorar img, .mejorar__despues { display: block; width: 100%; aspect-ratio: 3 / 4; height: auto; object-fit: contain; border-radius: 6px; background: #f3ede2; }
 .mejorar__despues { display: grid; place-items: center; overflow: hidden; }
 .mejorar__falta { color: var(--tinta-suave); font-size: 15px; }
+.mejorar__despues canvas { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.mejorar__herramientas, .retoque__fila { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.mejorar__herramientas[hidden], .hoja__cuerpo[hidden], .hoja__pie[hidden], .mejorar__herramientas .opcion[hidden] { display: none; }
+/* Retocar con el dedo: la mesa ocupa el lugar que queda; el navegador no la usa para desplazar ni para su propio zoom */
+.retoque { grid-template-rows: auto minmax(260px, 1fr) auto; align-content: stretch; gap: 10px; }
+.retoque__mesa { position: relative; min-height: 0; overflow: hidden; border: 1px solid var(--linea); border-radius: 6px; }
+.retoque__mesa canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; -webkit-user-select: none; user-select: none; }
+.retoque__pincel { min-width: 48px; }
+.retoque__pincel span { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.retoque__pincel[data-pincel="26"] span { width: 13px; height: 13px; }
+.retoque__pincel[data-pincel="54"] span { width: 21px; height: 21px; }
+.retoque__zoom { position: absolute; right: 8px; bottom: 8px; display: grid; gap: 8px; }
+.retoque__zoom button { width: 48px; height: 48px; border: 1px solid var(--linea); border-radius: 50%; background: var(--blanco); color: var(--tinta); font: 600 24px/1 var(--texto); cursor: pointer; }
 .mejorar__espera { width: 36px; height: 36px; border: 3px solid var(--linea); border-top-color: var(--tinta); border-radius: 50%; animation: mejorar-gira 0.9s linear infinite; }
 @keyframes mejorar-gira { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .mejorar__espera { animation: none; } }

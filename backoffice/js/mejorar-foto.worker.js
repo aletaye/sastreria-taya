@@ -4,13 +4,11 @@
    · Modelo U²-Net "p" (4,6 MB, Apache 2.0, https://github.com/xuebinqin/U-2-Net): dice, punto por punto, qué es la
      prenda y qué es el fondo. Está en este repositorio: backoffice/modelos/u2netp.onnx.
    Pasos: ubicar la prenda → recortar más fino en esa zona → afinar el borde con la foto → sacar restos sueltos →
-   ajuste suave de luz → componer 3:4 sobre el crema de la marca → WebP y miniatura. */
+   ajuste suave de luz → buscar la percha. Devuelve los colores y dos recortes (con y sin percha): la composición 3:4,
+   el retoque con el dedo y los archivos se hacen en mejorar-foto.js, que es donde se elige. */
 "use strict";
 const ORT = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
 const MODELO = new URL("../modelos/u2netp.onnx", self.location.href).href;
-const CREMA = "#F3EDE2";
-const ANCHO = 1200, ALTO = 1600;   // 3:4, lado largo 1600
-const MARGEN = 0.06;               // aire alrededor de la prenda
 const N = 320;                     // el modelo mira siempre 320 × 320 puntos
 
 let sesion = null;
@@ -156,6 +154,85 @@ function sacarPared(alfa, d, w, h, b) {
   for (let i = 0; i < w * h; i++) if (borde[i] > 0) alfa[i] *= 1 - borde[i];
 }
 
+// Borra las partes sueltas de m más chicas que una parte de la mayor (parte = 1 deja solo la mayor).
+function dejarGrandes(m, w, h, parte) {
+  const marca = new Int32Array(w * h), tam = [0], pila = [];
+  for (let i = 0; i < w * h; i++) {
+    if (!m[i] || marca[i]) continue;
+    const id = tam.length; let n = 0;
+    marca[i] = id; pila.push(i);
+    while (pila.length) {
+      const p = pila.pop(), x = p % w; n++;
+      for (const q of [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, p - w, p + w]) if (q >= 0 && q < w * h && m[q] && !marca[q]) { marca[q] = id; pila.push(q); }
+    }
+    tam.push(n);
+  }
+  let mayor = 0; for (const t of tam) if (t > mayor) mayor = t;
+  for (let i = 0; i < w * h; i++) if (m[i] && tam[marca[i]] < mayor * parte) m[i] = 0;
+}
+// La percha: partes finas que asoman arriba, de un color que casi no está en la tela. Un bretel también es fino, pero es del
+// color de la tela, y por eso queda. Si la percha y la tela son del mismo color, no se toca nada: para eso está el retoque.
+function quitarPercha(alfa, d, w, h, b) {
+  const n = w * h, hasta = b.y + Math.round(b.h * 0.3), M = new Float32Array(n);
+  for (let i = 0; i < n; i++) M[i] = alfa[i] > 0.5 ? 1 : 0;
+  // El cuerpo de la prenda: lo que queda al borrar todo lo fino.
+  const r = Math.max(5, Math.round(b.h * 0.012)), lleno = promedio(M, w, h, r), E = new Float32Array(n);
+  for (let i = 0; i < n; i++) E[i] = lleno[i] > 0.999 ? 1 : 0;
+  const abierto = promedio(E, w, h, r + 1), cuerpo = new Uint8Array(n);
+  for (let i = 0; i < n; i++) cuerpo[i] = M[i] && abierto[i] > 1e-6 ? 1 : 0;
+  dejarGrandes(cuerpo, w, h, 1);
+  // Color parejo (promedio con los vecinos): una lentejuela suelta no cuenta.
+  const peso = promedio(M, w, h, 2), color = [0, 1, 2].map((k) => {
+    const t = new Float32Array(n);
+    for (let i = 0; i < n; i++) t[i] = d[i * 4 + k] * M[i];
+    return promedio(t, w, h, 2);
+  });
+  const L = 18, casa = (i, k) => Math.min(L - 1, Math.floor(color[k][i] / Math.max(peso[i], 1e-3) / 15));
+  const tela = new Float32Array(L * L * L), fino = new Float32Array(L * L * L); let nt = 0, nf = 0;
+  const sumar = (t, i) => {
+    const c = [casa(i, 0), casa(i, 1), casa(i, 2)];
+    for (let x = Math.max(0, c[0] - 1); x <= Math.min(L - 1, c[0] + 1); x++) for (let y = Math.max(0, c[1] - 1); y <= Math.min(L - 1, c[1] + 1); y++)
+      for (let z = Math.max(0, c[2] - 1); z <= Math.min(L - 1, c[2] + 1); z++) t[(x * L + y) * L + z]++;
+  };
+  for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) {
+    const i = y * w + x;
+    if (cuerpo[i]) { if (y > hasta && lleno[i] > 0.999 && (x + y) % 3 === 0) { sumar(tela, i); nt++; } } else if (M[i] && y < hasta) { sumar(fino, i); nf++; }
+  }
+  if (!nt || !nf) return null;
+  // El color de la percha: el que más se repite en lo fino sin ser de la tela. Un strass o una camisa clara no llegan a tanto.
+  let mayor = 0;
+  for (let k = 0; k < fino.length; k++) if (fino[k] / nf > (tela[k] / nt) * 5 && fino[k] > mayor) mayor = fino[k];
+  const ajeno = (i) => { const k = (casa(i, 0) * L + casa(i, 1)) * L + casa(i, 2); return fino[k] > nf * 0.04 && fino[k] >= mayor * 0.3 && fino[k] / nf > (tela[k] / nt) * 5; };
+  // Hacia adentro de la prenda se entra poco: lo justo para la percha que apoya sobre la tela.
+  const F = new Float32Array(n);
+  for (let i = 0; i < n; i++) F[i] = M[i] && !cuerpo[i] ? 1 : 0;
+  const orilla = promedio(F, w, h, r * 2);
+  // Se empieza por lo que asoma y se sigue hacia adentro solo por lo que está unido y es del mismo color.
+  const sacar = new Float32Array(n), es = new Uint8Array(n), pila = [];
+  for (let y = b.y; y < hasta; y++) for (let x = b.x; x < b.x + b.w; x++) { const i = y * w + x; if (M[i] && orilla[i] > 1e-6 && ajeno(i)) { es[i] = 1; if (!cuerpo[i]) { sacar[i] = 1; pila.push(i); } } }
+  while (pila.length) { const p = pila.pop(); for (const q of [p - 1, p + 1, p - w, p + w]) if (q >= 0 && q < n && es[q] && !sacar[q]) { sacar[q] = 1; pila.push(q); } }
+  dejarGrandes(sacar, w, h, 0.02);
+  let cuanto = 0, todo = 0;
+  for (let i = 0; i < n; i++) { cuanto += sacar[i]; todo += M[i]; }
+  if (cuanto < todo * 0.0015 || cuanto > todo * 0.2) return null;
+  // El borde de la percha (mezclado con la pared) también se va; el de la tela, no.
+  const cerca = promedio(sacar, w, h, 3), sin = Float32Array.from(alfa);
+  for (let i = 0; i < n; i++) {
+    if (sacar[i]) sin[i] = 0;
+    else if (cerca[i] > 0 && (!cuerpo[i] || alfa[i] < 0.9)) {
+      const k = (casa(i, 0) * L + casa(i, 1)) * L + casa(i, 2);
+      if (alfa[i] < 0.9 || tela[k] / nt < 0.02) sin[i] = 0;
+    }
+  }
+  // Lo que quedó en el aire al sacar la percha.
+  const V = new Float32Array(n);
+  for (let i = 0; i < n; i++) V[i] = sin[i] > 0.3 ? 1 : 0;
+  dejarGrandes(V, w, h, 0.01);
+  const queda = promedio(V, w, h, 2);
+  for (let y = 0; y < hasta; y++) for (let x = 0; x < w; x++) if (queda[y * w + x] < 1e-6) sin[y * w + x] = 0;
+  return sin;
+}
+
 async function mejorar(foto) {
   const s = await cargar();
   self.postMessage({ listo: true }); // desde acá cuenta el tiempo del recorte
@@ -181,6 +258,7 @@ async function mejorar(foto) {
   const b0 = caja(alfa, w, h, 0.3);
   if (!b0) throw new Error("sin prenda");
   sacarPared(alfa, d, w, h, b0);
+  const original = d.slice(); // los colores sin corregir: con esos se busca la percha
   // 4. El borde toma el color de adentro de la prenda, así no queda una línea del color de la pared.
   const dentro = new Float32Array(n);
   for (let i = 0; i < n; i++) dentro[i] = alfa[i] > 0.97 ? 1 : 0;
@@ -203,29 +281,18 @@ async function mejorar(foto) {
       if (a < 0.97 && a > 0 && peso[i] > 0.02) v = v * a + (color[k][i] / peso[i]) * (1 - a);
       d[p + k] = tono[Math.round(Math.min(255, v))];
     }
-    d[p + 3] = a * 255;
+    d[p + 3] = 255;
   }
-  g.putImageData(imagen, 0, 0);
-  // 6. Composición: la prenda entera, centrada, con margen, sobre el crema.
-  const b = caja(alfa, w, h, 0.3);
-  if (!b) throw new Error("sin prenda");
-  const e = Math.min(ANCHO * (1 - 2 * MARGEN) / b.w, ALTO * (1 - 2 * MARGEN) / b.h, 2);
-  const [sal, f] = lienzo(ANCHO, ALTO);
-  f.fillStyle = CREMA; f.fillRect(0, 0, ANCHO, ALTO);
-  f.imageSmoothingQuality = "high";
-  f.drawImage(g.canvas, b.x, b.y, b.w, b.h, (ANCHO - b.w * e) / 2, (ALTO - b.h * e) / 2, b.w * e, b.h * e);
-  const [chico, q] = lienzo(450, 600);
-  q.imageSmoothingQuality = "high";
-  q.drawImage(sal, 0, 0, 450, 600);
-  // Safari no sabe guardar WebP (devuelve PNG, muy pesado): ahí se guarda JPEG.
-  const guardar = async (l, calidad) => {
-    const x = await l.convertToBlob({ type: "image/webp", quality: calidad });
-    return x.type === "image/webp" ? x : l.convertToBlob({ type: "image/jpeg", quality: 0.86 });
-  };
-  return { grande: await guardar(sal, 0.82), mini: await guardar(chico, 0.8) };
+  // 6. El mismo recorte, sin la percha (null si no se encontró). Lo aplica el botón "Quitar percha".
+  const octeto = (m) => { const o = new Uint8ClampedArray(n); for (let i = 0; i < n; i++) o[i] = m[i] * 255; return o; };
+  const sin = quitarPercha(alfa, original, w, h, b0);
+  return { w, h, color: d, base: octeto(alfa), sin: sin && octeto(sin) };
 }
 
 self.onmessage = async (e) => {
-  try { self.postMessage({ ok: true, ...(await mejorar(e.data)) }); }
+  try {
+    const r = await mejorar(e.data);
+    self.postMessage({ ok: true, ...r }, [r.color.buffer, r.base.buffer, ...(r.sin ? [r.sin.buffer] : [])]);
+  }
   catch (err) { self.postMessage({ ok: false, motivo: String(err && err.message || err) }); }
 };

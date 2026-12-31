@@ -384,4 +384,9 @@ Resumen de lo publicado esos días; cada punto tiene su detalle en CLAUDE.md ("D
 
 **Tiempos:** 4 a 6 s en la PC de Ale, unos 8 la primera vez. Celular: 25 s con el procesador frenado 4 veces y 41 s frenado 6 veces. Es una estimación; falta medirlo en un celular real.
 
-**Limitaciones:** la percha queda en la foto. Si alguien sostiene la prenda, pueden quedar restos del brazo o de los pies (se ve en la 1 000 026): conviene colgarla sola, entera y sobre una pared lisa. No endereza la prenda.
+**Quitar percha y retocar con el dedo** (30/12/2026):
+- **Quitar percha:** busca, en el 30 % de arriba, las partes finas que asoman de la prenda. Compara su color con el de la tela y borra solo las que no lo tienen; hacia adentro de la prenda entra poco. Tocar de nuevo la devuelve. Si no distingue una percha, el botón no aparece.
+- **Retocar con el dedo:** Borrar, Recuperar (muestra apenas lo borrado, para saber por dónde pasar) y Mover; pincel fino, medio o grueso, que con zoom trabaja más fino; Deshacer hasta 12 pasos. Un dedo retoca, dos dedos acercan y mueven. "Listo", Escape o "atrás" vuelven a "Antes / Después" sin perder lo hecho.
+- Probado con 6 fotos: en el rojo, el de flores y el negro de encaje sale la percha y quedan los breteles; en el amarillo y el verde queda un resto; en el saco no sale la parte del cuello y falta un poco de camisa.
+
+**Limitaciones:** lo que la percha tapa no se reconstruye. "Recuperar" devuelve lo que se borró, no lo que el recorte automático dejó afuera. Si alguien sostiene la prenda, los restos del brazo o de los pies (se ve en la 1 000 026) se borran con el dedo: conviene colgarla sola, entera, sobre una pared lisa y en una percha de otro color. No endereza la prenda.
