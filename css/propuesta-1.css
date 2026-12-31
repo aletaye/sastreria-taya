@@ -1,6 +1,8 @@
 /* Sastrería Taya — Propuesta 1 "A todo color" (30/12/2026).
    Un solo color manda en toda la página: --c, el del vestido que está en el centro. Lo cambia js/propuesta-1.js.
-   Los demás tonos salen de ese, mezclado con blanco o con negro. */
+   Los demás tonos salen de ese, mezclado con blanco o con negro.
+   Letras (31/12/2026, elegidas por Ale entre cuatro): Cinzel en los títulos (no tiene minúsculas) e Inter en lo demás.
+   La página de reserva (css/reservar.css) usa esta misma hoja. */
 
 /* Registrar los colores permite que el fondo pase de uno a otro de a poco (si no, cambiaría de golpe). */
 @property --c { syntax: "<color>"; inherits: true; initial-value: #c2187a; }
@@ -25,7 +27,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--papel); color: var(--tinta); font: 500 1.0625rem/1.5 "Urbanist", system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: var(--papel); color: var(--tinta); font: 500 1rem/1.5 "Inter", system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
 h1, h2, p, dl, dd, ul { margin: 0; padding: 0; }
 ul { list-style: none; }
 img { display: block; max-width: 100%; }
@@ -37,7 +39,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .saltar { position: absolute; z-index: 20; top: .5rem; left: .5rem; padding: .75rem 1rem; background: #fff; color: #111; border-radius: .5rem; transform: translateY(-200%); }
 .saltar:focus { transform: none; }
 
-.boton { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: .5rem 1.75rem; border-radius: 99px; background: var(--letra); color: var(--boton-letra, color-mix(in oklab, var(--fuerte) 80%, #000)); font-weight: 700; font-size: 1.125rem; text-decoration: none; transition: transform .25s var(--salida); }
+.boton { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: .5rem 1.75rem; border-radius: 99px; background: var(--letra); color: var(--boton-letra, color-mix(in oklab, var(--fuerte) 80%, #000)); font-weight: 600; font-size: 1.125rem; text-decoration: none; transition: transform .25s var(--salida); }
 .boton:active { transform: scale(.97); }
 .boton--color { background: var(--fuerte); color: #fff; }
 .boton--color:focus-visible { outline-color: var(--tinta); }
@@ -59,13 +61,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .barra { position: relative; z-index: 4; display: flex; align-items: center; justify-content: space-between; padding: .75rem var(--margen); }
 .barra__logo img { width: 3.25rem; height: 3.25rem; border-radius: 50%; }
 .barra nav { display: flex; gap: 1.5rem; }
-.barra nav a { display: inline-flex; align-items: center; min-height: 3rem; font-weight: 700; text-decoration: none; }
+.barra nav a { display: inline-flex; align-items: center; min-height: 3rem; font-weight: 600; text-decoration: none; }
 .barra nav a:hover { text-decoration: underline; }
 
 .portada__texto { position: relative; z-index: 3; padding: 0 var(--margen); pointer-events: none; }
 .portada__texto a { pointer-events: auto; }
-h1 { font-weight: 800; font-size: clamp(2.6rem, 12.4vw, 4rem); line-height: .95; letter-spacing: -.035em; }
-.portada__texto p { margin-top: .5rem; font-size: clamp(1rem, 4.9vw, 1.1875rem); font-weight: 700; line-height: 1.25; }
+h1, h2, .visitanos__calle, .visitanos__lema { font-family: "Cinzel", Georgia, serif; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: lining-nums; }
+h1 { font-size: clamp(2.03rem, 9.67vw, 3.12rem); line-height: 1.05; }
+.portada__texto p { margin-top: .5rem; font-size: clamp(.9375rem, 4.2vw, 1.125rem); line-height: 1.25; }
 .portada__texto .boton { position: absolute; left: var(--margen); top: calc(var(--h) - 9.5rem); }
 
 .escenario { position: absolute; inset: 0; z-index: 1; container-type: size; pointer-events: none; }
@@ -85,9 +88,11 @@ h1 { font-weight: 800; font-size: clamp(2.6rem, 12.4vw, 4rem); line-height: .95;
 .flecha { top: var(--cy); display: grid; place-items: center; width: 3rem; height: 3rem; margin-top: -1.5rem; border-radius: 50%; background: var(--flecha, color-mix(in oklab, var(--c) 70%, #000)); }
 .flecha--antes { left: calc(var(--margen) - .5rem); }
 .flecha--despues { right: calc(var(--margen) - .5rem); }
-.pista { position: absolute; z-index: 2; left: 50%; translate: -50% 0; top: calc(var(--cy) - var(--alto) / 2 - 2.5rem); white-space: nowrap; padding: .25rem 1rem; border-radius: 99px; background: var(--flecha, color-mix(in oklab, var(--c) 70%, #000)); font-weight: 700; pointer-events: none; transition: opacity .4s; }
+.pista { position: absolute; z-index: 2; left: 50%; translate: -50% 0; top: calc(var(--cy) - var(--alto) / 2 - 2.5rem); white-space: nowrap; padding: .25rem 1rem; border-radius: 99px; background: var(--flecha, color-mix(in oklab, var(--c) 70%, #000)); font-weight: 600; pointer-events: none; transition: opacity .4s; }
 .pista--vista { opacity: 0; }
 
+/* celular muy angosto: el botón no pisa el vestido que espera */
+@media (max-width: 359px) { .portada__texto .boton { padding-inline: 1rem; } .proximo { right: .5rem; width: 5rem; } }
 @media (min-width: 800px) {
   .portada { --h: max(100svh, 38rem); --alto: min(var(--h) * .8, 56rem); --cy: calc(var(--h) * .52); --chico: .26;
     background:
@@ -95,8 +100,8 @@ h1 { font-weight: 800; font-size: clamp(2.6rem, 12.4vw, 4rem); line-height: .95;
       radial-gradient(ellipse 95% 110% at 50% 50%, var(--c) 35%, var(--sombra) 100%),
       var(--c); }
   .portada__texto { position: absolute; left: 0; top: 50%; translate: 0 -50%; max-width: calc(50% - var(--alto) * .3); padding-right: 0; }
-  h1 { font-size: clamp(3.5rem, 7.4vw, 6rem); }
-  .portada__texto p { margin-top: 1.25rem; font-size: 1.375rem; }
+  h1 { font-size: clamp(2.73rem, 5.77vw, 4.68rem); }
+  .portada__texto p { margin-top: 1.25rem; font-size: 1.25rem; }
   .portada__texto .boton { position: relative; left: auto; top: auto; margin-top: 2rem; }
   .vestido[data-lugar="espera"] { transform: translate(calc(50cqw - var(--margen) - 4rem), calc(100cqh - var(--cy) - var(--alto) * var(--chico) / 2 - 2.5rem)) scale(var(--chico)); }
   .proximo { right: calc(var(--margen) + .5rem); bottom: 1.5rem; width: 7rem; height: calc(var(--alto) * var(--chico) + 2rem); }
@@ -107,7 +112,7 @@ h1 { font-weight: 800; font-size: clamp(2.6rem, 12.4vw, 4rem); line-height: .95;
 /* celular acostado o ventana muy baja: todo entra en la pantalla */
 @media (min-width: 800px) and (max-height: 37.9rem) {
   .portada { --h: max(100svh, 21rem); --alto: calc(var(--h) * .86); --cy: calc(var(--h) * .5); }
-  h1 { font-size: 3rem; }
+  h1 { font-size: 2.34rem; }
   .portada__texto p { margin-top: .5rem; font-size: 1.125rem; }
   .portada__texto .boton { margin-top: 1rem; }
   .portada__texto { top: 56%; }
@@ -115,9 +120,9 @@ h1 { font-weight: 800; font-size: clamp(2.6rem, 12.4vw, 4rem); line-height: .95;
 
 /* ── Prendas ── */
 .prendas { padding: clamp(4rem, 10vw, 8rem) var(--margen) 0; max-width: 96rem; margin-inline: auto; }
-h2 { font-weight: 800; font-size: clamp(2.25rem, 6vw, 4.25rem); line-height: 1; letter-spacing: -.03em; text-wrap: balance; }
+h2 { font-size: clamp(1.755rem, 4.68vw, 3.315rem); line-height: 1.1; text-wrap: balance; }
 .filtros { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.75rem; }
-.filtros button { min-height: 3rem; padding: 0 1.25rem; border: 2px solid color-mix(in oklab, var(--fuerte) 45%, #fff); border-radius: 99px; background: transparent; font-weight: 700; transition: background-color .2s; }
+.filtros button { min-height: 3rem; padding: 0 1.25rem; border: 2px solid color-mix(in oklab, var(--fuerte) 45%, #fff); border-radius: 99px; background: transparent; font-weight: 600; transition: background-color .2s; }
 .filtros button[aria-pressed="true"] { background: var(--fuerte); border-color: var(--fuerte); color: #fff; }
 .filtros button:focus-visible { outline-color: var(--tinta); }
 @media (hover: hover) { .filtros button[aria-pressed="false"]:hover { background: color-mix(in oklab, var(--c) 14%, #fff); } }
@@ -130,25 +135,24 @@ h2 { font-weight: 800; font-size: clamp(2.25rem, 6vw, 4.25rem); line-height: 1; 
 .prenda__marca { position: absolute; right: .625rem; top: .625rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #fff; color: #111; transition: background-color .2s, color .2s; }
 .prenda[aria-pressed="true"] .prenda__foto { box-shadow: 0 0 0 4px var(--papel), 0 0 0 8px var(--fuerte); }
 .prenda[aria-pressed="true"] .prenda__marca { background: var(--fuerte); color: #fff; }
-.prenda__nombre { display: block; margin-top: .75rem; font-weight: 700; font-size: 1.125rem; line-height: 1.2; }
+.prenda__nombre { display: block; margin-top: .75rem; font-size: 1rem; line-height: 1.3; }
 .vacio { margin-top: 2.5rem; max-width: 34rem; font-size: 1.375rem; line-height: 1.4; color: var(--tinta-suave); }
 .eleccion { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; margin: 2.5rem calc(var(--margen) * -1) 0; padding: .875rem var(--margen) max(.875rem, env(safe-area-inset-bottom)); background: var(--papel); }
-.eleccion p { font-weight: 700; }
 @media (max-width: 599px) { .eleccion .boton { width: 100%; } }
 @media (min-width: 800px) { .grilla { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem 1.5rem; } }
 @media (min-width: 1200px) { .grilla { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* ── Visitanos ── */
 .visitanos { position: relative; padding: clamp(4rem, 10vw, 8rem) var(--margen) 2rem; color: var(--letra); background: radial-gradient(ellipse 100% 120% at 50% 0%, var(--c) 40%, var(--sombra) 100%); }
-.visitanos h2 { font-size: 1.75rem; letter-spacing: -.01em; }
-.visitanos__calle { margin-top: 1rem; font-weight: 800; font-size: clamp(3.75rem, 17vw, 13rem); line-height: .9; letter-spacing: -.04em; }
-.visitanos__ciudad { margin-top: 1rem; font-weight: 700; font-size: clamp(1.375rem, 3vw, 2.25rem); }
+.visitanos h2 { font-size: 1.56rem; }
+.visitanos__calle { margin-top: 1rem; font-size: clamp(2.925rem, 13.26vw, 10.14rem); line-height: 1; }
+.visitanos__ciudad { margin-top: 1rem; font-size: clamp(1.375rem, 3vw, 2.25rem); }
 .visitanos dl { display: flex; flex-wrap: wrap; gap: 1.5rem 4rem; margin-top: 2.5rem; font-size: 1.1875rem; }
-.visitanos dt { font-weight: 800; }
+.visitanos dt { font-weight: 600; }
 .visitanos dd { font-variant-numeric: tabular-nums; }
 .visitanos dd a { display: inline-flex; align-items: center; min-height: 3rem; margin-top: -.6rem; position: relative; }
 .visitanos__acciones { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2.5rem; }
-.visitanos__lema { margin-top: clamp(3rem, 8vw, 6rem); font-weight: 700; }
+.visitanos__lema { margin-top: clamp(3rem, 8vw, 6rem); font-size: 1.365rem; }
 
 /* Quien pidió menos movimiento: el vestido cambia por fundido, sin volar. */
 @media (prefers-reduced-motion: reduce) {

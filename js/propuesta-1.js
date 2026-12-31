@@ -21,6 +21,8 @@
     raiz.style.setProperty("--fuerte", fuerte || color);
     raiz.dataset.letra = letra || "clara"; // la letra cambia para que siempre contraste con el fondo
     document.querySelector('meta[name="theme-color"]').content = color;
+    // La página de reserva abre con este mismo color y vestido (reservar.html lo lee).
+    try { sessionStorage.setItem("taya-color", JSON.stringify({ color, fuerte: fuerte || color, letra: letra || "clara", vestido: vestidos[actual].querySelector("img").getAttribute("src") })); } catch (e) { /* sin memoria: abre en fucsia */ }
     $("cual").textContent = `Vestido ${nombre}, ${actual + 1} de ${n}`;
     $("pista").classList.add("pista--vista"); // ya entendió: la pista se va
   }

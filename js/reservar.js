@@ -47,7 +47,7 @@
   }
   const enlaceEscribinos = (texto) => WHATSAPP
     ? `<a href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hola, quiero reservar una prueba para más de 4 personas.")}" target="_blank" rel="noopener">${texto}</a>`
-    : `<a href="propuesta-3.html#visitanos">${texto}</a>`;
+    : `<a href="propuesta-1.html#visitanos">${texto}</a>`;
 
   // ── La base ──
   async function pedirDisponibilidad(personas) {
@@ -137,7 +137,7 @@
     const grupos = [["Mañana", dia.horas.filter((h) => h < "13:00")], ["Tarde", dia.horas.filter((h) => h >= "13:00")]].filter((g) => g[1].length);
     const varios = turnos() > 1;
     $("r-horas").innerHTML = `<p class="paso__ayuda">${esc(largo(elegido.fecha))}.${varios ? " Son turnos seguidos: el horario es de llegada y salida." : ""}</p>`
-      + grupos.map(([nombre, horas]) => `<p class="horas__grupo">${nombre}</p><div class="horas" role="group" aria-label="${nombre}">
+      + grupos.map(([nombre, horas]) => `<p class="horas__grupo">${nombre}</p><div class="horas${varios ? " horas--largas" : ""}" role="group" aria-label="${nombre}">
         ${horas.map((h) => `<button type="button" class="hora" data-hora="${h}" aria-pressed="${elegido.hora === h}">${varios ? h + " a " + hasta(h) : h}</button>`).join("")}
       </div>`).join("");
   }

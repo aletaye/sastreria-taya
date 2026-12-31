@@ -6,37 +6,54 @@
 <title>Reservá tu prueba · Sastrería Taya</title>
 <meta name="description" content="Reservá tu prueba de vestuario en Sastrería Taya, Santa Lucía. Elegí cuántas personas vienen, el día y el horario.">
 <!-- Demo: pide a los buscadores que no muestren el sitio. Borrar al publicar de verdad. -->
+<meta name="theme-color" content="#c2187a">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="img/marca/logo-taya.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600&family=DM+Serif+Display&family=Pinyon+Script&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Inter:wght@500;600&display=swap">
 <!-- Reserva de pruebas propia (28/12/2026, etapa 2; reemplaza a Cal.com cuando esté probada). Los horarios salen de
      la base (disponibilidad, supabase/014) según lo que se carga en el back-office → Configuración. La reserva pasa por
      la Edge Function "reservar", que controla que no sea un robot (Cloudflare Turnstile) y la guarda.
-     Diseño provisorio: el definitivo va con el "look and feel" de la web. -->
-<link rel="stylesheet" href="css/styles.css?v=20261230-6">
-<link rel="stylesheet" href="css/propuesta-3.css?v=20261230-6">
-<link rel="stylesheet" href="css/reservar.css?v=20261230-6">
+     Diseño (31/12/2026): el de la propuesta 1, "A todo color". Abre con el color y el vestido que quedaron en la portada. -->
+<link rel="stylesheet" href="css/propuesta-1.css?v=20261231-1">
+<link rel="stylesheet" href="css/reservar.css?v=20261231-1">
+<script>
+  // Antes de dibujar, para que no aparezca primero en otro color. Solo se aceptan colores y vestidos con la forma esperada.
+  (() => {
+    try {
+      const t = JSON.parse(sessionStorage.getItem("taya-color")), hex = /^#[0-9a-f]{6}$/i, raiz = document.documentElement;
+      if (!t || !hex.test(t.color) || !hex.test(t.fuerte)) return;
+      raiz.style.setProperty("--c", t.color);
+      raiz.style.setProperty("--fuerte", t.fuerte);
+      raiz.dataset.letra = t.letra === "oscura" ? "oscura" : "clara";
+      document.querySelector('meta[name="theme-color"]').content = t.color;
+      if (/^img\/portada-color\/[a-z-]+\.webp$/.test(t.vestido)) window.tayaVestido = t.vestido;
+    } catch (e) { /* queda el fucsia */ }
+  })();
+</script>
 </head>
 <body>
 
-<header class="cabecera">
-  <div class="envoltura cabecera__fila">
-    <a class="marca" href="propuesta-3.html">
-      <img class="marca__logo" src="img/marca/logo-taya.png" width="98" height="98" alt="">
-      <span class="marca__nombre">Sastrería Taya</span>
-      <span class="marca__lema">Alquiler de vestidos y trajes en <span class="sin-corte">Santa Lucía-Canelones</span></span>
-    </a>
-  </div>
-</header>
-
-<main class="reserva envoltura" id="reserva">
+<div class="tapa">
+  <header class="barra">
+    <a class="barra__logo" href="propuesta-1.html" aria-label="Sastrería Taya, inicio"><img src="img/marca/logo-taya.png" width="98" height="98" alt=""></a>
+    <nav aria-label="Secciones">
+      <a href="propuesta-1.html#prendas">Prendas</a>
+      <a href="propuesta-1.html#visitanos">Visitanos</a>
+    </nav>
+  </header>
   <div class="reserva__intro">
-    <h1>Reservá tu prueba</h1>
-    <p>Venís al local, te probás lo que quieras y María o Nazarena te asesoran. Cada persona tiene su lugar de 30 minutos con un probador.</p>
+    <div>
+      <h1>Reservá tu prueba</h1>
+      <p>Venís al local, te probás lo que quieras y María o Nazarena te asesoran. Cada persona tiene su lugar de 30 minutos con un probador.</p>
+    </div>
+    <img class="tapa__vestido" id="r-vestido" src="img/portada-color/fucsia.webp" width="480" height="1290" alt="">
+    <script>if (window.tayaVestido) document.getElementById("r-vestido").src = window.tayaVestido;</script>
   </div>
+</div>
 
+<main class="reserva" id="reserva">
   <p class="reserva__problema" id="r-problema" role="alert" hidden></p>
 
   <!-- Paso 1 -->
@@ -101,7 +118,7 @@
       <div class="resumen" id="r-resumen" aria-live="polite"></div>
       <div class="robot" id="r-robot"></div>
       <p class="reserva__error" id="r-error" role="alert"></p>
-      <button type="submit" class="btn btn--principal reserva__boton" id="r-reservar">Reservar</button>
+      <button type="submit" class="boton boton--color reserva__boton" id="r-reservar">Reservar</button>
     </form>
   </section>
 
@@ -111,21 +128,16 @@
     <p class="listo__que" id="r-listo-que"></p>
     <p>Tu reserva se está procesando: <strong>vas a recibir la confirmación en tu celular</strong>, por WhatsApp.</p>
     <p class="paso__ayuda">Si no podés venir o querés cambiar el horario, escribinos y lo arreglamos.</p>
-    <p><a class="btn btn--secundario" href="propuesta-3.html">Volver al sitio</a></p>
+    <p><a class="boton boton--color" href="propuesta-1.html">Volver al sitio</a></p>
   </section>
 </main>
 
 <footer class="pie">
-  <div class="envoltura pie__fila">
-    <img class="pie__logo" src="img/marca/logo-taya.png" width="98" height="98" alt="Logo de Sastrería Taya">
-    <div>
-      <p class="pie__lema">Si es Taya, no falla.</p>
-      <p class="pie__nota">Sastrería Taya · Rivera 430, Santa Lucía, Canelones</p>
-    </div>
-  </div>
+  <p class="pie__lema">Si es Taya, no falla.</p>
+  <p>Rivera 430, Santa Lucía, Canelones</p>
 </footer>
 
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-<script src="js/reservar.js?v=20261230-6"></script>
+<script src="js/reservar.js?v=20261231-1"></script>
 </body>
 </html>
