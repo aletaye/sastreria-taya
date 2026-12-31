@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sastrería Taya</title>
+<meta name="description" content="Alquiler de vestimenta para fiestas en Santa Lucía, Canelones. Reservá tu prueba.">
+<meta name="theme-color" content="#c2187a">
+<!-- Demo: pide a los buscadores que no muestren el sitio. Borrar al publicar de verdad. -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;700;800&display=swap">
+<link rel="preload" as="image" href="img/portada-color/fucsia.webp" type="image/webp">
+<!-- Propuesta 1 "A todo color" (30/12/2026): la portada toma el color del vestido y cambia al tocarlo.
+     No usa la paleta "El perchero de Taya". Estilos y comportamiento propios. -->
+<link rel="stylesheet" href="css/propuesta-1.css">
+</head>
+<body>
+<a class="saltar" href="#prendas">Ir a las prendas</a>
+
+<main>
+  <section class="portada" id="inicio" aria-labelledby="portada-titulo">
+    <header class="barra">
+      <a class="barra__logo" href="#inicio" aria-label="Sastrería Taya, inicio"><img src="img/marca/logo-taya.png" width="98" height="98" alt=""></a>
+      <nav aria-label="Secciones">
+        <a href="#prendas">Prendas</a>
+        <a href="#visitanos">Visitanos</a>
+      </nav>
+    </header>
+
+    <!-- Los vestidos: siempre están los cinco; js/propuesta-1.js les dice cuál va en el centro, cuál espera y cuál se va. -->
+    <div class="escenario" aria-hidden="true">
+      <div class="vestido" data-lugar="centro" data-color="#c2187a" data-nombre="fucsia"><img src="img/portada-color/fucsia.webp" width="480" height="1290" alt="" fetchpriority="high" draggable="false"></div>
+      <div class="vestido" data-lugar="espera" data-color="#1b41bd" data-nombre="azul"><img src="img/portada-color/azul.webp" width="480" height="1290" alt="" draggable="false"></div>
+      <div class="vestido" data-lugar="lejos" data-color="#bd1029" data-nombre="rojo"><img src="img/portada-color/rojo.webp" width="480" height="1290" alt="" draggable="false"></div>
+      <div class="vestido" data-lugar="lejos" data-color="#0b6b49" data-nombre="verde"><img src="img/portada-color/verde.webp" width="480" height="1290" alt="" draggable="false"></div>
+      <div class="vestido" data-lugar="fuera" data-color="#6a30b4" data-nombre="violeta"><img src="img/portada-color/violeta.webp" width="480" height="1290" alt="" draggable="false"></div>
+    </div>
+
+    <div class="portada__texto">
+      <h1 id="portada-titulo">Sastrería Taya</h1>
+      <p>Alquiler de vestimenta para fiestas</p>
+      <a class="boton" href="reservar.html" data-reservar>Reservá tu prueba</a>
+    </div>
+
+    <button type="button" class="tocar" id="tocar" aria-label="Ver el vestido siguiente"></button>
+    <button type="button" class="proximo" id="proximo" aria-label="Traer el vestido que espera"></button>
+    <button type="button" class="flecha flecha--antes" id="antes" aria-label="Vestido anterior">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button type="button" class="flecha flecha--despues" id="despues" aria-label="Vestido siguiente">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <p class="pista" id="pista">Tocá el vestido</p>
+    <p class="solo-lector" id="cual" aria-live="polite"></p>
+  </section>
+
+  <section class="prendas" id="prendas" aria-labelledby="prendas-titulo">
+    <div class="prendas__cabeza">
+      <h2 id="prendas-titulo">Elegí lo que te quieras probar</h2>
+      <div class="filtros" id="filtros" role="group" aria-label="Filtrar prendas">
+        <button type="button" aria-pressed="true" data-tipo="todas">Todas</button>
+        <button type="button" aria-pressed="false" data-tipo="mujer">Mujer</button>
+        <button type="button" aria-pressed="false" data-tipo="hombre">Hombre</button>
+        <button type="button" aria-pressed="false" data-tipo="ninas">Niñas</button>
+        <button type="button" aria-pressed="false" data-tipo="ninos">Niños</button>
+        <button type="button" aria-pressed="false" data-tipo="accesorios">Accesorios</button>
+      </div>
+    </div>
+    <ul class="grilla" id="grilla" aria-label="Prendas"></ul>
+    <p class="vacio" id="vacio" hidden></p>
+    <div class="eleccion">
+      <p id="resumen" aria-live="polite">Tocá las prendas que te gusten.</p>
+      <a class="boton boton--color" href="reservar.html" data-reservar>Reservá tu prueba</a>
+    </div>
+  </section>
+
+  <section class="visitanos" id="visitanos" aria-labelledby="visitanos-titulo">
+    <h2 id="visitanos-titulo">Visitanos</h2>
+    <p class="visitanos__calle">Rivera 430</p>
+    <p class="visitanos__ciudad">Santa Lucía, Canelones</p>
+    <dl>
+      <div><dt>Lunes a sábado</dt><dd>10:00 a 12:00<br>16:00 a 19:30</dd></div>
+      <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/sastreria_taya/" target="_blank" rel="noopener">@sastreria_taya<span class="solo-lector"> (se abre en una pestaña nueva)</span></a></dd></div>
+    </dl>
+    <div class="visitanos__acciones">
+      <a class="boton" href="https://www.google.com/maps/search/?api=1&amp;query=Rivera+430+Santa+Luc%C3%ADa+Canelones+Uruguay" target="_blank" rel="noopener">Cómo llegar<span class="solo-lector"> (se abre en una pestaña nueva)</span></a>
+      <a class="boton boton--linea" href="reservar.html" data-reservar>Reservá tu prueba</a>
+    </div>
+    <p class="visitanos__lema">Si es Taya, no falla.</p>
+  </section>
+</main>
+
+<script src="js/propuesta-1.js"></script>
+</body>
+</html>

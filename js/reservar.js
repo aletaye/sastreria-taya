@@ -27,6 +27,9 @@
   const aHora = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
 
   const elegido = { personas: 0, fecha: null, hora: null };
+  // Prendas elegidas en la portada (propuesta-1.html): vienen en el enlace y quedan escritas en la nota, que se puede editar.
+  const prendas = (new URLSearchParams(location.search).get("prendas") || "").trim();
+  if (prendas) $("r-notas").value = ("Quiere probarse: " + prendas).slice(0, 300);
   let datos = null;       // la última respuesta de disponibilidad (para elegido.personas)
   let ficha = null;       // la ficha de Turnstile (se usa una sola vez)
   let robot = null;       // el widget de Turnstile

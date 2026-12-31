@@ -14,6 +14,7 @@ Todavía no se difunde: el sitio y el back-office tienen `noindex` hasta que Mar
 ```
 propuesta-3.html        web pública: modelo elegido (el que lleva a la reserva)
 reservar.html           reserva de la prueba, sobre nuestra base
+propuesta-1.html        "A todo color": portada que toma el color del vestido (en evaluación)
 index.html              primera portada; propuesta-2 a propuesta-12: alternativas de diseño para comparar
 css/, js/, img/         estilos, comportamiento e imágenes de la web pública
 backoffice/             back-office: entrar.html (inicio de sesión), hoy.html, agenda.html, inventario.html, configuracion.html, mapa.html

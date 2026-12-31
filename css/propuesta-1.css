@@ -1,0 +1,151 @@
+/* Sastrería Taya — Propuesta 1 "A todo color" (30/12/2026).
+   Un solo color manda en toda la página: --c, el del vestido que está en el centro. Lo cambia js/propuesta-1.js.
+   Los demás tonos salen de ese, mezclado con blanco o con negro. */
+
+/* Registrar los colores permite que el fondo pase de uno a otro de a poco (si no, cambiaría de golpe). */
+@property --c { syntax: "<color>"; inherits: true; initial-value: #c2187a; }
+
+:root {
+  --c: #c2187a;
+  --tinta: color-mix(in oklab, var(--c) 22%, #110b12);
+  --tinta-suave: color-mix(in oklab, var(--c) 30%, #4a444c);
+  --papel: color-mix(in oklab, var(--c) 5%, #fff);
+  --salida: cubic-bezier(.16, 1, .3, 1);
+  --margen: clamp(1.25rem, 5vw, 5rem);
+  transition: --c .9s var(--salida);
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--papel); color: var(--tinta); font: 500 1.0625rem/1.5 "Urbanist", system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+h1, h2, p, dl, dd, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+img { display: block; max-width: 100%; }
+a { color: inherit; text-underline-offset: .2em; }
+button { font: inherit; color: inherit; cursor: pointer; }
+::selection { background: var(--c); color: #fff; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.saltar { position: absolute; z-index: 20; top: .5rem; left: .5rem; padding: .75rem 1rem; background: #fff; color: #111; border-radius: .5rem; transform: translateY(-200%); }
+.saltar:focus { transform: none; }
+
+.boton { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: .5rem 1.75rem; border-radius: 99px; background: #fff; color: color-mix(in oklab, var(--c) 80%, #000); font-weight: 700; font-size: 1.125rem; text-decoration: none; transition: transform .25s var(--salida); }
+.boton:active { transform: scale(.97); }
+.boton--color { background: var(--c); color: #fff; }
+.boton--color:focus-visible { outline-color: var(--tinta); }
+.boton--linea { background: transparent; color: #fff; box-shadow: inset 0 0 0 2px #fff; }
+@media (hover: hover) { .boton:hover { transform: translateY(-2px); } }
+
+/* ── Portada ── */
+.portada {
+  --h: max(100svh, 36rem);               /* alto de la portada */
+  --alto: min(var(--h) * .56, var(--h) - 18.5rem, 34rem);            /* alto del vestido */
+  --cy: calc(var(--h) - 7rem - var(--alto) / 2); /* centro del vestido, desde arriba */
+  --chico: .24;                          /* tamaño del que espera */
+  position: relative; overflow: hidden; height: var(--h); color: #fff; touch-action: pan-y;
+  background:
+    radial-gradient(ellipse 62% 40% at 50% var(--cy), color-mix(in oklab, var(--c) 42%, #fff) 0%, color-mix(in oklab, var(--c) 62%, #fff) 30%, color-mix(in oklab, var(--c) 88%, #fff) 65%, color-mix(in oklab, var(--c), transparent) 85%, transparent 100%),
+    radial-gradient(ellipse 120% 95% at 50% 55%, var(--c) 35%, color-mix(in oklab, var(--c) 68%, #000) 100%),
+    var(--c);
+}
+.barra { position: relative; z-index: 4; display: flex; align-items: center; justify-content: space-between; padding: .75rem var(--margen); }
+.barra__logo img { width: 3.25rem; height: 3.25rem; border-radius: 50%; }
+.barra nav { display: flex; gap: 1.5rem; }
+.barra nav a { display: inline-flex; align-items: center; min-height: 3rem; font-weight: 700; text-decoration: none; }
+.barra nav a:hover { text-decoration: underline; }
+
+.portada__texto { position: relative; z-index: 3; padding: 0 var(--margen); pointer-events: none; }
+.portada__texto a { pointer-events: auto; }
+h1 { font-weight: 800; font-size: clamp(2.6rem, 12.4vw, 4rem); line-height: .95; letter-spacing: -.035em; }
+.portada__texto p { margin-top: .5rem; font-size: clamp(1rem, 4.9vw, 1.1875rem); font-weight: 700; line-height: 1.25; }
+.portada__texto .boton { position: absolute; left: var(--margen); top: calc(var(--h) - 9.5rem); }
+
+.escenario { position: absolute; inset: 0; z-index: 1; container-type: size; pointer-events: none; }
+.vestido { position: absolute; left: 50%; top: var(--cy); height: var(--alto); aspect-ratio: 480 / 1290; translate: -50% -50%; will-change: transform, opacity;
+  transition: transform .95s var(--salida), opacity .6s ease-out, filter .6s ease-out; }
+.vestido img { position: relative; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+/* la sombra en el piso: el vestido flota */
+.vestido::before { content: ""; position: absolute; left: 0; right: 0; bottom: -7%; height: 6%; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / .5), transparent); }
+.vestido[data-lugar="centro"] { transform: none; opacity: 1; z-index: 2; }
+.vestido[data-lugar="espera"] { transform: translate(calc(50cqw - 3.75rem), calc(100cqh - var(--cy) - var(--alto) * var(--chico) / 2 - 1.75rem)) scale(var(--chico)); opacity: 1; z-index: 1; }
+.vestido[data-lugar="fuera"] { transform: translate(-48cqw, -40cqh) scale(.55); opacity: 0; filter: blur(10px); z-index: 3; }
+.vestido[data-lugar="lejos"] { transform: translate(calc(50cqw + 4rem), calc(100cqh - var(--cy))) scale(.1); opacity: 0; }
+
+.tocar, .proximo, .flecha { position: absolute; z-index: 3; padding: 0; border: 0; background: none; color: #fff; }
+.tocar { left: 50%; top: var(--cy); width: calc(var(--alto) * .37); height: var(--alto); translate: -50% -50%; border-radius: 2rem; }
+.proximo { right: 1rem; bottom: 1rem; width: 5.5rem; height: calc(var(--alto) * var(--chico) + 1.5rem); border-radius: 1.25rem; }
+.flecha { top: var(--cy); display: grid; place-items: center; width: 3rem; height: 3rem; margin-top: -1.5rem; border-radius: 50%; background: color-mix(in oklab, var(--c) 70%, #000); transition: background-color .2s; }
+.flecha--antes { left: calc(var(--margen) - .5rem); }
+.flecha--despues { right: calc(var(--margen) - .5rem); }
+.pista { position: absolute; z-index: 2; left: 50%; translate: -50% 0; top: calc(var(--cy) - var(--alto) / 2 - 2.5rem); white-space: nowrap; padding: .25rem 1rem; border-radius: 99px; background: color-mix(in oklab, var(--c) 70%, #000); font-weight: 700; pointer-events: none; transition: opacity .4s; }
+.pista--vista { opacity: 0; }
+
+@media (min-width: 800px) {
+  .portada { --h: max(100svh, 38rem); --alto: min(var(--h) * .8, 56rem); --cy: calc(var(--h) * .52); --chico: .26;
+    background:
+      radial-gradient(ellipse calc(var(--alto) * .45) 60% at 50% var(--cy), color-mix(in oklab, var(--c) 40%, #fff) 0%, color-mix(in oklab, var(--c) 60%, #fff) 30%, color-mix(in oklab, var(--c) 88%, #fff) 65%, color-mix(in oklab, var(--c), transparent) 85%, transparent 100%),
+      radial-gradient(ellipse 95% 110% at 50% 50%, var(--c) 35%, color-mix(in oklab, var(--c) 62%, #000) 100%),
+      var(--c); }
+  .portada__texto { position: absolute; left: 0; top: 50%; translate: 0 -50%; max-width: calc(50% - var(--alto) * .3); padding-right: 0; }
+  h1 { font-size: clamp(3.5rem, 7.4vw, 6rem); }
+  .portada__texto p { margin-top: 1.25rem; font-size: 1.375rem; }
+  .portada__texto .boton { position: relative; left: auto; top: auto; margin-top: 2rem; }
+  .vestido[data-lugar="espera"] { transform: translate(calc(50cqw - var(--margen) - 4rem), calc(100cqh - var(--cy) - var(--alto) * var(--chico) / 2 - 2.5rem)) scale(var(--chico)); }
+  .proximo { right: calc(var(--margen) + .5rem); bottom: 1.5rem; width: 7rem; height: calc(var(--alto) * var(--chico) + 2rem); }
+  .flecha--antes { left: calc(50% + var(--alto) * .25); }
+  .flecha--despues { right: auto; left: calc(50% + var(--alto) * .25 + 3.75rem); }
+  .pista { left: calc(50% + var(--alto) * .25); translate: none; top: calc(var(--cy) + 2.25rem); }
+}
+/* celular acostado o ventana muy baja: todo entra en la pantalla */
+@media (min-width: 800px) and (max-height: 37.9rem) {
+  .portada { --h: max(100svh, 21rem); --alto: calc(var(--h) * .86); --cy: calc(var(--h) * .5); }
+  h1 { font-size: 3rem; }
+  .portada__texto p { margin-top: .5rem; font-size: 1.125rem; }
+  .portada__texto .boton { margin-top: 1rem; }
+  .portada__texto { top: 56%; }
+}
+
+/* ── Prendas ── */
+.prendas { padding: clamp(4rem, 10vw, 8rem) var(--margen) 0; max-width: 96rem; margin-inline: auto; }
+h2 { font-weight: 800; font-size: clamp(2.25rem, 6vw, 4.25rem); line-height: 1; letter-spacing: -.03em; text-wrap: balance; }
+.filtros { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.75rem; }
+.filtros button { min-height: 3rem; padding: 0 1.25rem; border: 2px solid color-mix(in oklab, var(--c) 45%, #fff); border-radius: 99px; background: transparent; font-weight: 700; transition: background-color .2s; }
+.filtros button[aria-pressed="true"] { background: var(--c); border-color: var(--c); color: #fff; }
+.filtros button:focus-visible { outline-color: var(--tinta); }
+@media (hover: hover) { .filtros button[aria-pressed="false"]:hover { background: color-mix(in oklab, var(--c) 14%, #fff); } }
+
+.grilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem .75rem; margin-top: 2.5rem; }
+.prenda { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; border-radius: 1.25rem; }
+.prenda__foto { position: relative; display: block; overflow: hidden; border-radius: 1.25rem; aspect-ratio: 3 / 4; }
+.prenda__foto img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s var(--salida); }
+@media (hover: hover) { .prenda:hover img { transform: scale(1.04); } }
+.prenda__marca { position: absolute; right: .625rem; top: .625rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #fff; color: #111; transition: background-color .2s, color .2s; }
+.prenda[aria-pressed="true"] .prenda__foto { box-shadow: 0 0 0 4px var(--papel), 0 0 0 8px var(--c); }
+.prenda[aria-pressed="true"] .prenda__marca { background: var(--c); color: #fff; }
+.prenda__nombre { display: block; margin-top: .75rem; font-weight: 700; font-size: 1.125rem; line-height: 1.2; }
+.vacio { margin-top: 2.5rem; max-width: 34rem; font-size: 1.375rem; line-height: 1.4; color: var(--tinta-suave); }
+.eleccion { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; margin: 2.5rem calc(var(--margen) * -1) 0; padding: .875rem var(--margen) max(.875rem, env(safe-area-inset-bottom)); background: var(--papel); }
+.eleccion p { font-weight: 700; }
+@media (max-width: 599px) { .eleccion .boton { width: 100%; } }
+@media (min-width: 800px) { .grilla { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem 1.5rem; } }
+@media (min-width: 1200px) { .grilla { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ── Visitanos ── */
+.visitanos { position: relative; padding: clamp(4rem, 10vw, 8rem) var(--margen) 2rem; color: #fff; background: radial-gradient(ellipse 100% 120% at 50% 0%, var(--c) 40%, color-mix(in oklab, var(--c) 62%, #000) 100%); }
+.visitanos h2 { font-size: 1.75rem; letter-spacing: -.01em; }
+.visitanos__calle { margin-top: 1rem; font-weight: 800; font-size: clamp(3.75rem, 17vw, 13rem); line-height: .9; letter-spacing: -.04em; }
+.visitanos__ciudad { margin-top: 1rem; font-weight: 700; font-size: clamp(1.375rem, 3vw, 2.25rem); }
+.visitanos dl { display: flex; flex-wrap: wrap; gap: 1.5rem 4rem; margin-top: 2.5rem; font-size: 1.1875rem; }
+.visitanos dt { font-weight: 800; }
+.visitanos dd { font-variant-numeric: tabular-nums; }
+.visitanos dd a { display: inline-flex; align-items: center; min-height: 3rem; margin-top: -.6rem; position: relative; }
+.visitanos__acciones { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2.5rem; }
+.visitanos__lema { margin-top: clamp(3rem, 8vw, 6rem); font-weight: 700; }
+
+/* Quien pidió menos movimiento: el vestido cambia por fundido, sin volar. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .vestido { transition: opacity .3s; }
+  .vestido[data-lugar="fuera"], .vestido[data-lugar="lejos"] { filter: none; }
+  .boton, .prenda__foto img { transition: none; }
+}
