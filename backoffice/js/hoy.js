@@ -526,8 +526,8 @@ window.TayaDatos.listo.then(function () {
     for (const it of borrador.items) {
       if (it.nueva) {
         const n = it.nueva;
-        const foto_url = n.archivo ? await B.subirFoto(n.codigo, n.archivo) : null;
-        lista.push({ nueva: { codigo: n.codigo, nombre: n.nombre, area: n.area, foto_url, generico: !!n.generico,
+        const { foto_url = null, foto_original_url = null } = n.archivo ? await B.guardarFoto(n.codigo, n.archivo) : {};
+        lista.push({ nueva: { codigo: n.codigo, nombre: n.nombre, area: n.area, foto_url, foto_original_url, generico: !!n.generico,
           talle: n.talle, largo: n.largo, color: n.color }, arreglos: it.arreglos.trim(), comentario: (it.comentario || "").trim() });
       } else lista.push({ prenda_id: it.prenda, arreglos: it.arreglos.trim(), comentario: (it.comentario || "").trim() });
     }

@@ -18,7 +18,7 @@ propuesta-1.html        "A todo color": portada que toma el color del vestido (e
 index.html              primera portada; propuesta-2 a propuesta-12: alternativas de diseño para comparar
 css/, js/, img/         estilos, comportamiento e imágenes de la web pública
 backoffice/             back-office: entrar.html (inicio de sesión), hoy.html, agenda.html, inventario.html, configuracion.html, mapa.html
-supabase/               base de datos: 001 a 018 se ejecutan en orden en el SQL Editor de Supabase
+supabase/               base de datos: 001 a 019 se ejecutan en orden en el SQL Editor de Supabase
 supabase/functions/     reservar: reserva desde la web; cal-webhook: reservas de Cal.com (se va a apagar)
 docs/                   diseño del back-office, guías de Supabase, dominio, impresora y Cal.com, manual de marca
 assets/banners/         pruebas de publicaciones para Instagram

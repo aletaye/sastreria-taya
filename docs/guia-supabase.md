@@ -400,3 +400,11 @@ El alta de una prenda ahora permite elegir talle, largo y color (opcionales). La
 1. **SQL Editor** → **New query**. Pegá `supabase/018_talle_largo_color.sql` y tocá **Run**. Abajo tiene que decir `listo`. No cambia ningún dato y se puede correr más de una vez.
 2. Después se publica la pantalla (`git push`). En ese orden: la pantalla actual sigue andando con el script ya corrido, pero la pantalla nueva no puede dar de alta prendas sin él.
 3. **Probar** en Inventario → "Dar de alta una prenda": elegí talle, largo y color, y guardá. Los tres se ven en la tarjeta, debajo del nombre. Con **Editar**, en la misma tarjeta, se completan o corrigen después.
+
+## 22. Mejorar foto: guardar también la original (30/12/2026)
+**Estado: pendiente de ejecutar.**
+
+"Mejorar foto" guarda la foto mejorada como otro archivo. La base necesita dónde anotar cuál era la original, para poder volver.
+1. **SQL Editor** → **New query**. Pegá `supabase/019_foto_mejorada.sql` y tocá **Run**. Abajo tiene que decir `listo`. No cambia ningún dato y se puede correr más de una vez.
+2. Se puede correr antes o después de publicar la pantalla: sin el script, el botón "Mejorar foto" no aparece y todo lo demás funciona igual.
+3. **Probar** en Inventario: recargá la página, tocá **Mejorar foto** en una prenda con foto, compará y elegí **Usar la mejorada**. Después, **Volver a la original**. Las dos fotos quedan en Storage → `prendas` → la carpeta con el código.

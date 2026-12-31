@@ -258,8 +258,12 @@
   const fotosActuales = new WeakMap(); // al editar una prenda (30/12/2026): la foto que ya tiene, { vista, actual: true }
   function pintarSelectorFoto(el) {
     const f = fotos.get(el);
-    el.innerHTML = (f ? `<img class="foto-elegir__vista" src="${f.vista}" alt="Foto elegida">` : "")
-      + `<div class="foto-elegir__botones">${f && f.actual ? botonesFoto("Cambiar foto") : f ? botonesFoto("Cambiar foto") + '<button type="button" class="boton boton--texto boton--chico" data-quitar-foto>Quitar</button>' : botonesFoto()}</div>`
+    // "Mejorar foto" (019) vale para la recién elegida; la que la prenda ya tenía se mejora desde su tarjeta de Inventario.
+    const mejorar = !f || f.actual || !datos.conMejorada ? "" : f.original
+      ? '<button type="button" class="boton boton--texto boton--chico" data-foto-original>Volver a la original</button>'
+      : '<button type="button" class="boton boton--borde boton--chico" data-foto-mejorar>Mejorar foto</button>';
+    el.innerHTML = (f ? `<img class="foto-elegir__vista" src="${f.vista}" alt="${f.original ? "Foto mejorada" : "Foto elegida"}">` : "")
+      + `<div class="foto-elegir__botones">${mejorar}${f && f.actual ? botonesFoto("Cambiar foto") : f ? botonesFoto("Cambiar foto") + '<button type="button" class="boton boton--texto boton--chico" data-quitar-foto>Quitar</button>' : botonesFoto()}</div>`
       + (f && f.aviso ? `<p class="foto-elegir__aviso" role="status">${f.aviso}</p>`
         : f ? "" : '<p class="ayuda ayuda--chica foto-elegir__consejo">Vertical, con la prenda entera y fondo liso: así se verá bien en el catálogo de la web.</p>');
   }
@@ -283,6 +287,21 @@
     const b = e.target.closest("[data-quitar-foto]");
     if (b) { const el = b.closest("[data-foto-elegir]"); limpiarFoto(el, (fotosActuales.get(el) || {}).vista); el.querySelector("input").focus(); }
   });
+  // Mejorar la foto recién elegida, antes de guardar la prenda: queda la mejorada con su original adentro.
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-foto-mejorar], [data-foto-original]");
+    if (!b) return;
+    const el = b.closest("[data-foto-elegir]");
+    const f = fotos.get(el);
+    if ("fotoOriginal" in b.dataset) fotos.set(el, f.original);
+    else {
+      const m = await window.TayaMejorar.abrir(f.grande);
+      if (!m || fotos.get(el) !== f) return el.querySelector("[data-foto-mejorar]")?.focus();
+      fotos.set(el, { ...m, mejorada: true, original: f, aviso: "" });
+    }
+    pintarSelectorFoto(el);
+    el.querySelector("[data-foto-original], [data-foto-mejorar]").focus();
+  });
   // Agregar o cambiar la foto de una prenda ya dada de alta (<div data-foto-prenda="id"> con botonesFoto dentro):
   // se sube a Storage y se guarda en prendas.foto_url.
   function fotoDePrendaEn(contenedor, alTerminar) {
@@ -293,7 +312,7 @@
       let f;
       try { f = await leerFoto(e.target.files[0]); } catch (err) { return avisarError("No se pudo leer esa foto. Probá con otra."); }
       avisar("Subiendo la foto…");
-      const ok = await accion(async () => B.actualizar("prendas", p.id, { foto_url: await B.subirFoto(p.codigo, f) }),
+      const ok = await accion(async () => B.actualizar("prendas", p.id, await B.guardarFoto(p.codigo, f)),
         "Foto guardada: " + T.verCodigo(p.codigo) + " · " + p.nombre + "." + (f.aviso ? " " + f.aviso : ""));
       if (ok) alTerminar(prenda(p.id));
     });

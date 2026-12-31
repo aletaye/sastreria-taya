@@ -364,3 +364,24 @@ Resumen de lo publicado esos días; cada punto tiene su detalle en CLAUDE.md ("D
 - **Se ve** en la tarjeta de Inventario y en la ficha del buscador de Hoy: «Talle medio · Largo midi · ● Negro».
 - **Editar:** botón en cada tarjeta de Inventario (solo ahí). Reutiliza la hoja del alta con los datos que ya tiene la prenda, para completar lo que faltó al crearla durante una prueba. El código queda fijo (se cambia con "Cambiar grifa"). Manda a la base solo lo que cambió. No necesita otro script: usa lo del 018.
 - **Pendiente de decidir:** filtrar por estos datos.
+
+## Mejorar foto (30/12/2026, etapa 8, primera parte) — `supabase/019_foto_mejorada.sql`, `js/mejorar-foto.js`, `js/mejorar-foto.worker.js`
+- **Dónde:** en cada tarjeta de Inventario con foto, y en las dos altas con la foto recién elegida. En la hoja se ven "Antes" y "Después"; se elige "Usar la mejorada" o "Dejar la original". Cerrar la hoja es dejar la original.
+- **Pasos:** ubica la prenda → vuelve a mirar solo esa zona, más fino → acomoda el borde a lo que se ve en la foto → borra restos sueltos (un gancho en la pared) y la pared que asoma entre la percha y el escote → ajuste suave de luz → 1200 × 1600 sobre `#F3EDE2` → WebP 0,82 y miniatura de 450 × 600. Pesa entre 40 y 90 KB. En Safari, que no sabe guardar WebP, sale JPEG.
+- **Guardado:** `foto_url` es siempre la que se muestra. `foto_original_url` tiene la original solo cuando la que se muestra es la mejorada; "Volver a la original" la devuelve. Poner una foto nueva la vacía. No se borra ningún archivo. Queda en la auditoría quién y cuándo. Si la otra persona cambió la foto mientras tanto, avisa y no la pisa.
+- **Si algo falla:** no se distingue la prenda, sin conexión, navegador viejo, o más de 60 segundos (se cuentan aparte la descarga y el recorte): lo dice en lenguaje simple y la foto queda como estaba.
+
+**Qué se comparó** (4 fotos reales del local y un vestido negro de encaje, ilustrativo):
+
+| Opción | Licencia | Peso del modelo | Resultado |
+|---|---|---|---|
+| `@imgly/background-removal` 1.7.0 | AGPL-3.0 | 44 a 88 MB (sin medir) | descartada por licencia y peso |
+| ISNet | Apache 2.0 | 176 MB (46 achicado) | bordes muy buenos; achicado deja manchas; unas 8 veces más lento |
+| BiRefNet lite | MIT | 114 MB | no terminó las 5 fotos en 100 segundos |
+| ormbg | Apache 2.0 | 44 MB | vuelve transparente la falda del 1 000 186 |
+| silueta | sin confirmar | 44 MB | bien, pero pierde la percha del 1 000 026 |
+| **U²-Net "p"** | **Apache 2.0** | **4,6 MB** | **bien; la pared del escote se corrige aparte. Elegida** |
+
+**Tiempos:** 4 a 6 s en la PC de Ale, unos 8 la primera vez. Celular: 25 s con el procesador frenado 4 veces y 41 s frenado 6 veces. Es una estimación; falta medirlo en un celular real.
+
+**Limitaciones:** la percha queda en la foto. Si alguien sostiene la prenda, pueden quedar restos del brazo o de los pies (se ve en la 1 000 026): conviene colgarla sola, entera y sobre una pared lisa. No endereza la prenda.

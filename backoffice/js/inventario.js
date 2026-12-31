@@ -85,6 +85,9 @@ window.TayaDatos.listo.then(function () {
           <label class="inv-web"><input type="checkbox" data-web="${p.id}"${p.web ? " checked" : ""}${p.foto ? "" : " disabled"}> En la web${p.foto ? "" : ' <span class="opcional">(necesita foto)</span>'}</label>
           <div class="foto-elegir__botones" data-foto-prenda="${p.id}">${p.foto ? D.botonesFoto("Cambiar foto") : D.botonesFoto()}</div>
           <button type="button" class="boton boton--texto" data-editar-prenda="${p.id}" aria-label="Editar ${esc(p.nombre)}">Editar</button>
+          ${!datos.conMejorada || !p.foto ? "" : p.fotoOriginal
+            ? `<button type="button" class="boton boton--texto" data-volver-original="${p.id}" aria-label="Volver a la foto original de ${esc(p.nombre)}">Volver a la original</button>`
+            : `<button type="button" class="boton boton--texto" data-mejorar-prenda="${p.id}" aria-label="Mejorar la foto de ${esc(p.nombre)}">Mejorar foto</button>`}
           ${botonCambiarGrifa(p)}
         </div>
       </li>`;
@@ -94,6 +97,36 @@ window.TayaDatos.listo.then(function () {
     $("n-prendas").textContent = datos.prendas.length;
   }
   D.fotoDePrendaEn($("lista-prendas"), pintarPrendas);
+  // ── "Mejorar foto" y "Volver a la original" (30/12/2026, supabase/019; la hoja está en mejorar-foto.js) ──
+  // La mejorada se sube como otro archivo y pasa a ser la foto de la prenda; la original queda en foto_original_url.
+  const enTarjeta = (id) => document.querySelector(`[data-mejorar-prenda="${id}"], [data-volver-original="${id}"]`)?.focus({ preventScroll: true });
+  $("lista-prendas").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-mejorar-prenda], [data-volver-original]");
+    if (!b) return;
+    const id = b.dataset.mejorarPrenda || b.dataset.volverOriginal;
+    const p = { ...D.prenda(id) };
+    const que = T.verCodigo(p.codigo) + " · " + p.nombre + ".";
+    // Antes de guardar se mira la base: si la otra persona cambió la foto mientras tanto, no se pisa.
+    const sigueIgual = async () => {
+      await B.recargar();
+      const hoy = D.prenda(id);
+      if (!hoy || hoy.fotoGrande !== p.fotoGrande || hoy.fotoOriginal !== p.fotoOriginal)
+        throw new Error("La foto de esta prenda cambió mientras tanto. Fijate cómo quedó y probá de nuevo.");
+    };
+    if (b.dataset.volverOriginal) {
+      await accion(async () => { await sigueIgual(); await B.actualizar("prendas", id, { foto_url: p.fotoOriginal, foto_original_url: null }); },
+        "Volvió la foto original: " + que);
+      return enTarjeta(id);
+    }
+    const m = await window.TayaMejorar.abrir(p.fotoGrande);
+    if (!m) return enTarjeta(id);
+    avisar("Subiendo la foto mejorada…");
+    await accion(async () => {
+      await sigueIgual();
+      await B.actualizar("prendas", id, { foto_url: await B.subirFoto(p.codigo, { ...m, mejorada: true }), foto_original_url: p.fotoGrande });
+    }, "Foto mejorada guardada: " + que);
+    enTarjeta(id);
+  });
   // "Mostrar en la web de clientes" (10/12/2026): solo con foto (en la base, prendas.publicacion = 'publicada').
   $("lista-prendas").addEventListener("change", (e) => {
     const c = e.target.closest("[data-web]");
@@ -158,7 +191,7 @@ window.TayaDatos.listo.then(function () {
     if ($("alta-web").checked !== antes.web) cambios.publicacion = $("alta-web").checked ? "publicada" : "sin_publicar";
     if (!nueva && !Object.keys(cambios).length) { dlg.close(); return avisar("No cambiaste nada."); }
     accion(async () => {
-      if (nueva) cambios.foto_url = await B.subirFoto(antes.codigo, nueva);
+      if (nueva) Object.assign(cambios, await B.guardarFoto(antes.codigo, nueva));
       await B.actualizar("prendas", antes.id, cambios);
     }, () => { dlg.close(); return "Cambios guardados: " + T.verCodigo(antes.codigo) + " · " + nombre + "."; },
     (msg) => { $("alta-error").textContent = msg; })
@@ -201,11 +234,12 @@ window.TayaDatos.listo.then(function () {
     const web = $("alta-web").checked;
     const { talle, largo, color } = D.detallesDe($("alta-detalles"));
     accion(async () => {
-      const foto_url = foto ? await B.subirFoto(r.codigo, foto) : null;
+      const { foto_url = null, foto_original_url = null } = foto ? await B.guardarFoto(r.codigo, foto) : {};
       const id = await B.rpc("alta_prenda", { p_codigo: r.codigo, p_nombre: nombre, p_area: areaAlta, p_foto_url: foto_url,
         p_estado: "disponible", p_generico: areaAlta === "accesorio" && $("alta-generico").checked,
         p_talle: talle, p_largo: largo, p_color: color });
-      if (web) await B.actualizar("prendas", id, { publicacion: "publicada" });
+      const despues = { ...(web && { publicacion: "publicada" }), ...(foto_original_url && { foto_original_url }) };
+      if (Object.keys(despues).length) await B.actualizar("prendas", id, despues);
     }, () => {
       dlg.close();
       // Después del alta se ve el catálogo completo (antes se buscaba solo la prenda nueva y parecía que faltaban las demás).

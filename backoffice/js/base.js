@@ -58,15 +58,25 @@
   }
 
   // ── Fotos: dos tamaños en Storage. foto_url guarda la grande; la miniatura tiene el mismo nombre con "-mini". ──
+  // La mejorada (019) es otro archivo, con "-mejorada" (WebP; JPEG si el navegador no sabe hacer WebP): nada se pisa ni se borra.
   async function subirFoto(codigo, foto) {
-    const base = codigo + "/" + Date.now().toString(36);
-    for (const [nombre, blob] of [[base + ".jpg", foto.grande], [base + "-mini.jpg", foto.mini]]) {
-      const { error } = await sb.storage.from(CARPETA_FOTOS).upload(nombre, blob, { contentType: "image/jpeg", upsert: false });
+    const base = codigo + "/" + Date.now().toString(36) + (foto.mejorada ? "-mejorada" : "");
+    const ext = foto.grande.type === "image/webp" ? ".webp" : ".jpg";
+    for (const [nombre, blob] of [[base + ext, foto.grande], [base + "-mini" + ext, foto.mini]]) {
+      const { error } = await sb.storage.from(CARPETA_FOTOS).upload(nombre, blob, { contentType: blob.type || "image/jpeg", upsert: false });
       if (error) throw fallo(error);
     }
-    return sb.storage.from(CARPETA_FOTOS).getPublicUrl(base + ".jpg").data.publicUrl;
+    return sb.storage.from(CARPETA_FOTOS).getPublicUrl(base + ext).data.publicUrl;
   }
-  const miniDe = (url) => (url && /\/storage\/v1\/object\/public\/prendas\/.+\.jpg$/.test(url) ? url.replace(/\.jpg$/, "-mini.jpg") : url);
+  // Lo que se guarda en la prenda para una foto nueva. Si se mejoró antes de guardar, suben las dos: la original y la mejorada.
+  // Sin el 019 la columna no existe: no se manda (y la pantalla no ofrece "Mejorar foto").
+  async function guardarFoto(codigo, foto) {
+    const original = foto.original ? await subirFoto(codigo, foto.original) : null;
+    const cambios = { foto_url: await subirFoto(codigo, foto) };
+    if (datos.conMejorada) cambios.foto_original_url = original;
+    return cambios;
+  }
+  const miniDe = (url) => (url && /\/storage\/v1\/object\/public\/prendas\/.+\.(jpg|webp)$/.test(url) ? url.replace(/\.(jpg|webp)$/, "-mini.$1") : url);
 
   // ── Configuración de la agenda (supabase/013, pantalla "Configuración") ──
   // Si el 013 todavía no se corrió, horario_semana no existe: se arma con "horario" y "dias_abiertos" de siempre.
@@ -124,8 +134,9 @@
 
     datos.clientas = clientas.map((c) => ({ id: c.id, demo: !!c.es_demo, nombre: c.nombre, apellido: c.apellido, celular: c.celular, correo: c.correo,
       cumpleDia: c.cumple_dia, cumpleMes: c.cumple_mes }));
+    datos.conMejorada = prendas.length > 0 && "foto_original_url" in prendas[0]; // 019: "Mejorar foto"
     datos.prendas = prendas.map((p) => ({ id: p.id, demo: !!p.es_demo, codigo: p.codigo, nombre: p.nombre, area: p.area, codigoViejo: p.codigo_viejo,
-      foto: miniDe(p.foto_url), fotoGrande: p.foto_url, generico: p.generico, estado: p.estado, disponibleDesde: p.disponible_desde,
+      foto: miniDe(p.foto_url), fotoGrande: p.foto_url, fotoOriginal: p.foto_original_url || null, generico: p.generico, estado: p.estado, disponibleDesde: p.disponible_desde,
       web: p.publicacion === "publicada", tipo: p.tipo, talle: p.talle, largo: p.largo, color: p.color, descripcion: p.descripcion,
       volvioHoy: p.volvio_en && enUruguay(p.volvio_en).fecha === hoy && p.estado !== "tintoreria" ? enUruguay(p.volvio_en).hora : null,
       // Códigos de grifa que tuvo antes (009), del más viejo al más nuevo.
@@ -198,5 +209,5 @@
     };
   }
 
-  window.TayaBase = { sb, datos, listo: iniciar(), recargar, rpc, actualizar, subirFoto, salir, aDemo, enUruguay, hoyReal, momento };
+  window.TayaBase = { sb, datos, listo: iniciar(), recargar, rpc, actualizar, subirFoto, guardarFoto, salir, aDemo, enUruguay, hoyReal, momento };
 })();

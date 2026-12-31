@@ -502,6 +502,22 @@ html.ocupado, html.ocupado * { cursor: progress; }
 .foto-elegir__consejo { flex: 1 1 100%; margin: 0; }
 .foto-elegir__aviso { flex: 1 1 100%; margin: 0; padding: 8px 10px; border-radius: 6px; background: var(--mostaza); font-size: 14px; line-height: 1.35; }
 .foto-boton:focus-within { outline: 2px solid var(--esmeralda); outline-offset: 2px; }
+/* ── Mejorar foto (js/mejorar-foto.js): antes y después, lado a lado también en el celular ── */
+.mejorar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.mejorar figure { margin: 0; display: grid; gap: 6px; min-width: 0; }
+.mejorar figcaption { font-weight: 600; font-size: 15px; }
+.mejorar img, .mejorar__despues { display: block; width: 100%; aspect-ratio: 3 / 4; height: auto; object-fit: contain; border-radius: 6px; background: #f3ede2; }
+.mejorar__despues { display: grid; place-items: center; overflow: hidden; }
+.mejorar__falta { color: var(--tinta-suave); font-size: 15px; }
+.mejorar__espera { width: 36px; height: 36px; border: 3px solid var(--linea); border-top-color: var(--tinta); border-radius: 50%; animation: mejorar-gira 0.9s linear infinite; }
+@keyframes mejorar-gira { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .mejorar__espera { animation: none; } }
+.mejorar__estado { margin: 0; font-size: 15px; line-height: 1.4; }
+.mejorar__estado--error { padding: 10px 12px; border-left: 4px solid var(--bordo); border-radius: 6px; background: var(--blanco); }
+.mejorar__pie { display: flex; flex-wrap: wrap; gap: 8px; }
+.mejorar__pie .boton { flex: 1 1 150px; padding-inline: 10px; }
+.mejorar__pie .boton:disabled { opacity: 0.4; cursor: default; }
+.mejorar__pie .boton[hidden] { display: none; }
 /* En una computadora (mouse) no hay cámara que abrir: queda solo "Elegir archivo". */
 @media (hover: hover) and (pointer: fine) { .foto-boton--camara { display: none; } }
 .inv-alquileres { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 14px; color: var(--tinta-suave); }
