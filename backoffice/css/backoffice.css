@@ -608,7 +608,7 @@ html.ocupado, html.ocupado * { cursor: progress; }
 /* ── Entrar (inicio de sesión, 11/12/2026) ── */
 .entrar { min-height: 100svh; display: grid; place-items: center; padding-block: 24px; }
 .entrar__form { width: 100%; max-width: 400px; gap: 16px; }
-.entrar__logo { width: 64px; height: 64px; border-radius: 50%; }
+.entrar__logo { width: 144px; height: 144px; border-radius: 50%; }
 .entrar h1 { font: 400 32px/1.1 var(--titulos); }
 
 /* ── Configuración (28/12/2026, supabase/013): misma columna angosta que la Agenda ── */

@@ -9,18 +9,22 @@
 <!-- Back-office: nunca debe aparecer en buscadores. -->
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="../img/marca/logo-taya.png">
+<!-- Aplicación: ícono propio y pantalla sin la barra del navegador (docs/icono-app.md). -->
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="app/icono-180.png">
+<meta name="apple-mobile-web-app-title" content="Taya">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=DM+Serif+Display&display=swap">
 <!-- Inicio de sesión del equipo (11/12/2026). Las usuarias se crean en Supabase → Authentication (ver docs/guia-supabase.md).
      El registro de cuentas nuevas está apagado: solo entra quien dio de alta Ale. -->
-<link rel="stylesheet" href="css/backoffice.css?v=20261231-2">
+<link rel="stylesheet" href="css/backoffice.css?v=20261231-3">
 </head>
 <body>
 
 <main class="caja entrar">
   <form class="bloque entrar__form" id="form-entrar" novalidate>
-    <img class="entrar__logo" src="../img/marca/logo-taya.png" width="98" height="98" alt="Sastrería Taya">
+    <img class="entrar__logo" src="../img/marca/logo-taya-completo.png" width="512" height="512" alt="Sastrería Taya, alquiler de trajes y vestidos">
     <h1>Back-office</h1>
     <p class="ayuda">Entrá con tu correo y tu contraseña.</p>
     <div class="campo">
@@ -38,6 +42,6 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js"></script>
-<script src="js/entrar.js?v=20261231-2"></script>
+<script src="js/entrar.js?v=20261231-3"></script>
 </body>
 </html>

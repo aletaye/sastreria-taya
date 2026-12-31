@@ -108,8 +108,8 @@
 
 | Variante | Archivo | Uso |
 |---------|------|----------|
-| Logo redondo | img/marca/logo-taya.png | Cabecera (44px) y pie (64px) |
-| Alta resolución | Pendiente | Impresos, Instagram, etiquetas |
+| Completo, con "Alquiler de trajes y vestidos" | img/marca/logo-taya-completo.png (512px) y .svg | Desde 120px: inicio de sesión, impresos, Instagram |
+| Chico, solo "Sastrería Taya" | img/marca/logo-taya.png (256px) y .svg | Menos de 120px: cabeceras, pie, pestaña e ícono de la aplicación |
 
 ### Clear Space
 
