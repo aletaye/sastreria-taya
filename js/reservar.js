@@ -1,5 +1,5 @@
 /* Sastrería Taya — página "Reservá tu prueba" (28/12/2026, etapa 2 de la reserva propia).
-   Pasos: cuántas personas → día → horario → datos → "tu reserva se está procesando".
+   Pasos: cuántas personas → día → horario → datos → "recibimos tu reserva".
    · Los horarios los pide a la base con disponibilidad(personas) (supabase/014), con la clave publicable (pública a
      propósito: esa función es lo único que puede usar sin sesión y devuelve solo horas, nunca nombres).
    · La reserva va a la Edge Function "reservar" con la ficha de Cloudflare Turnstile (control de robots).
@@ -106,9 +106,8 @@
     // Agrupados por mes, para que se lea "enero" una sola vez.
     // Un día se puede tocar solo si entra todo el grupo (lo calcula la base con elegido.personas). No se dice cuántos
     // horarios quedan ni si está cerrado o completo, para que no se pueda estimar la concurrencia (Ale, 31/12/2026).
-    const paraQuien = elegido.personas === 1 ? "para vos" : `para ${elegido.personas} personas juntas`;
     let mes = "";
-    $("r-dias").innerHTML = `<p class="paso__ayuda dias__ayuda">Podés elegir los días con lugar ${paraQuien}. Los de línea punteada no están disponibles.</p>` + datos.dias.map((d) => {
+    $("r-dias").innerHTML = datos.dias.map((d) => {
       const m = fmtMes.format(fecha(d.fecha));
       const titulo = m !== mes ? `<p class="dias__mes">${m.charAt(0).toUpperCase() + m.slice(1)}</p>` : "";
       mes = m;

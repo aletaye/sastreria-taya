@@ -66,7 +66,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .portada__texto { position: relative; z-index: 3; padding: 0 var(--margen); pointer-events: none; }
 .portada__texto a { pointer-events: auto; }
-h1, h2, .visitanos__calle, .visitanos__lema { font-family: "Cinzel", Georgia, serif; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: lining-nums; }
+h1, h2, .visitanos__calle { font-family: "Cinzel", Georgia, serif; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: lining-nums; }
 h1 { font-size: clamp(2.03rem, 9.67vw, 3.12rem); line-height: 1.05; }
 .portada__texto p { margin-top: .5rem; font-size: clamp(.9375rem, 4.2vw, 1.125rem); line-height: 1.25; }
 .portada__texto .boton { position: absolute; left: var(--margen); top: calc(var(--h) - 9.5rem); }
@@ -154,7 +154,6 @@ h2 { font-size: clamp(1.755rem, 4.68vw, 3.315rem); line-height: 1.1; text-wrap: 
 .visitanos dd { font-variant-numeric: tabular-nums; }
 .visitanos dd a { display: inline-flex; align-items: center; min-height: 3rem; margin-top: -.6rem; position: relative; }
 .visitanos__acciones { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2.5rem; }
-.visitanos__lema { margin-top: clamp(3rem, 8vw, 6rem); font-size: 1.365rem; }
 
 /* Quien pidió menos movimiento: el vestido cambia por fundido, sin volar. */
 @media (prefers-reduced-motion: reduce) {

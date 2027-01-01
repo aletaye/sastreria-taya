@@ -16,8 +16,8 @@
      la base (disponibilidad, supabase/014) según lo que se carga en el back-office → Configuración. La reserva pasa por
      la Edge Function "reservar", que controla que no sea un robot (Cloudflare Turnstile) y la guarda.
      Diseño (31/12/2026): el de la propuesta 1, "A todo color". Abre con el color y la prenda que quedaron en la portada (un saco si estaba mirando o eligiendo ropa de hombre). -->
-<link rel="stylesheet" href="css/propuesta-1.css?v=20261231-3">
-<link rel="stylesheet" href="css/reservar.css?v=20261231-3">
+<link rel="stylesheet" href="css/propuesta-1.css?v=20270101-1">
+<link rel="stylesheet" href="css/reservar.css?v=20270101-1">
 <script>
   // Antes de dibujar, para que no aparezca primero en otro color. Solo se aceptan colores y vestidos con la forma esperada.
   (() => {
@@ -64,7 +64,6 @@
   <section class="paso" id="paso-personas" aria-labelledby="t-personas">
     <h2 id="t-personas" tabindex="-1"><span class="paso__n" aria-hidden="true">1</span> ¿Cuántas personas vienen a probarse?</h2>
     <div class="opciones opciones--personas" id="r-personas" role="group" aria-labelledby="t-personas"></div>
-    <p class="paso__ayuda" id="r-personas-ayuda">Contándote a vos. Si vienen 3 o 4, les reservamos turnos seguidos.</p>
     <p class="paso__ayuda" id="r-mas"></p>
   </section>
 
@@ -130,18 +129,17 @@
   <section class="paso paso--listo" id="paso-listo" aria-labelledby="t-listo" hidden>
     <h2 id="t-listo" tabindex="-1">Recibimos tu reserva</h2>
     <p class="listo__que" id="r-listo-que"></p>
-    <p>Tu reserva se está procesando: <strong>vas a recibir la confirmación en tu celular</strong>, por WhatsApp.</p>
+    <p><strong>Vas a recibir la confirmación en tu celular</strong>, por WhatsApp.</p>
     <p class="paso__ayuda">Si no podés venir o querés cambiar el horario, escribinos y lo arreglamos.</p>
     <p><a class="boton boton--color" href="propuesta-1.html">Volver al sitio</a></p>
   </section>
 </main>
 
 <footer class="pie">
-  <p class="pie__lema">Si es Taya, no falla.</p>
   <p>Rivera 340, Santa Lucía, Canelones</p>
 </footer>
 
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-<script src="js/reservar.js?v=20261231-3"></script>
+<script src="js/reservar.js?v=20270101-1"></script>
 </body>
 </html>
