@@ -33,6 +33,8 @@
     raiz.dataset.letra = letra || "clara"; // la letra cambia para que siempre contraste con el fondo
     document.querySelector('meta[name="theme-color"]').content = color;
     guardar();
+    // La lista de prendas de más abajo queda con el filtro de lo último que se vio acá.
+    document.dispatchEvent(new CustomEvent("taya:visto", { detail: vestidos[actual].dataset.tipo || "mujer" }));
     $("cual").textContent = `${que || "Vestido"} ${nombre}, ${actual + 1} de ${n}`;
     $("pista").classList.add("pista--vista"); // ya entendió: la pista se va
   }
@@ -118,16 +120,17 @@
     document.querySelectorAll("[data-reservar]").forEach((a) => { a.href = n ? "reservar.html?prendas=" + encodeURIComponent(nombres) : "reservar.html"; });
   }
 
-  $("filtros").addEventListener("click", (e) => {
-    const b = e.target.closest("button");
-    if (!b) return;
-    const tipo = filtro = b.dataset.tipo;
+  function filtrar(tipo) {
+    filtro = tipo;
     avisarPublico();
-    $("filtros").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    $("filtros").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.tipo === tipo)));
     let hay = 0;
     tarjetas.forEach((t) => { t.li.hidden = tipo !== "todas" && t.tipo !== tipo; if (!t.li.hidden) hay++; });
     $("grilla").hidden = !hay;
     $("vacio").hidden = hay > 0;
     if (!hay) $("vacio").textContent = `Todavía no subimos ${VACIO[tipo]}. En el local hay: reservá tu prueba y te mostramos.`;
-  });
+  }
+  $("filtros").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) filtrar(b.dataset.tipo); });
+  // Al pasar las prendas de la portada, el filtro acompaña. Si nadie tocó la portada, queda "Todas".
+  document.addEventListener("taya:visto", (e) => filtrar(e.detail));
 })();

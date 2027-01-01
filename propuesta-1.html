@@ -14,7 +14,7 @@
 <link rel="preload" as="image" href="img/portada-color/fucsia.webp" type="image/webp">
 <!-- Propuesta 1 "A todo color" (30/12/2026): la portada toma el color del vestido y cambia al tocarlo.
      No usa la paleta "El perchero de Taya". Estilos y comportamiento propios. -->
-<link rel="stylesheet" href="css/propuesta-1.css?v=20270101-1">
+<link rel="stylesheet" href="css/propuesta-1.css?v=20270101-2">
 </head>
 <body>
 <a class="saltar" href="#prendas">Ir a las prendas</a>
@@ -30,11 +30,12 @@
     </header>
 
     <!-- Los vestidos y el saco (data-que="Saco"): siempre están todos; js/propuesta-1.js les dice cuál va en el centro, cuál espera y cuál se va.
+         data-tipo = el filtro que queda elegido más abajo (mujer si no dice nada; hombre, ninas, ninos o accesorios).
          data-color = fondo. Si el fondo es claro: data-letra="oscura" y data-fuerte = el mismo tono, oscuro, para los botones de más abajo. -->
     <div class="escenario" aria-hidden="true">
       <div class="vestido" data-lugar="centro" data-color="#c2187a" data-nombre="fucsia"><img src="img/portada-color/fucsia.webp" width="480" height="1290" alt="" fetchpriority="high" draggable="false"></div>
       <div class="vestido" data-lugar="espera" data-color="#ecc53c" data-fuerte="#7a5600" data-letra="oscura" data-nombre="amarillo con drapeado"><img src="img/portada-color/amarillo-drapeado.webp" width="480" height="1290" alt="" fetchpriority="low" draggable="false"></div>
-      <div class="vestido vestido--saco" id="saco" data-lugar="lejos" data-color="#2c62a3" data-que="Saco" data-nombre="azul"><img src="img/portada-color/saco-azul.webp" width="840" height="1203" alt="" fetchpriority="low" draggable="false"></div>
+      <div class="vestido vestido--saco" id="saco" data-tipo="hombre" data-lugar="lejos" data-color="#2c62a3" data-que="Saco" data-nombre="azul"><img src="img/portada-color/saco-azul.webp" width="840" height="1203" alt="" fetchpriority="low" draggable="false"></div>
       <div class="vestido" data-lugar="lejos" data-color="#b3122a" data-nombre="rojo con strass"><img src="img/portada-color/rojo-strass.webp" width="480" height="1290" alt="" fetchpriority="low" draggable="false"></div>
       <div class="vestido" data-lugar="lejos" data-color="#0b6b49" data-nombre="verde esmeralda"><img src="img/portada-color/verde.webp" width="480" height="1290" alt="" fetchpriority="low" draggable="false"></div>
       <div class="vestido" data-lugar="lejos" data-color="#6a30b4" data-nombre="violeta"><img src="img/portada-color/violeta.webp" width="480" height="1290" alt="" fetchpriority="low" draggable="false"></div>
@@ -97,6 +98,6 @@
   </section>
 </main>
 
-<script src="js/propuesta-1.js?v=20270101-1"></script>
+<script src="js/propuesta-1.js?v=20270101-2"></script>
 </body>
 </html>
