@@ -123,6 +123,7 @@ h1 { font-size: clamp(2.03rem, 9.67vw, 3.12rem); line-height: 1.05; }
 /* ── Prendas ── */
 .prendas { padding: clamp(4rem, 10vw, 8rem) var(--margen) 0; max-width: 96rem; margin-inline: auto; }
 h2 { font-size: clamp(1.755rem, 4.68vw, 3.315rem); line-height: 1.1; text-wrap: balance; }
+.prendas__aclaracion { max-width: 36rem; margin-top: .875rem; color: var(--tinta-suave); text-wrap: pretty; }
 .filtros { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.75rem; }
 .filtros button { min-height: 3rem; padding: 0 1.25rem; border: 2px solid color-mix(in oklab, var(--fuerte) 45%, #fff); border-radius: 99px; background: transparent; font-weight: 600; transition: background-color .2s; }
 .filtros button[aria-pressed="true"] { background: var(--fuerte); border-color: var(--fuerte); color: #fff; }
