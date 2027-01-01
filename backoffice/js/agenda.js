@@ -1,9 +1,9 @@
 /* Sastrería Taya — pantalla "Agenda" (20/12/2026, pedida por Ale).
    Las pruebas de cualquier día, igual que "Pruebas" en "Hoy": cada turno con sus lugares (Configuración, 013), quién viene
-   y cuántos lugares quedan libres. Las pruebas son las mismas de la base: las reservas de Cal.com (llegan solas por el
-   webhook, supabase/004) y las anotadas en el local. Los turnos salen de comun.js (los mismos que usa "Hoy").
+   y cuántos lugares quedan libres. Las pruebas son las mismas de la base: las reservas de la web (reservar.html,
+   supabase/014) y las anotadas en el local. Los turnos salen de comun.js (los mismos que usa "Hoy").
    En cada lugar libre (de hoy en adelante) se puede "Anotar", con la misma hoja que "Hoy" (comun.js, anotar_prueba).
-   "Vino" / "Eligió prenda" se marcan en "Hoy". Lo anotado queda en la base, no en Cal.com.
+   "Vino" / "Eligió prenda" se marcan en "Hoy". Lo anotado ocupa su lugar también en la web.
    El día elegido queda en la dirección (agenda.html#dia-2026-12-23): al recargar se ve el mismo día. */
 window.TayaDatos.listo.then(function () {
   "use strict";
@@ -132,7 +132,7 @@ window.TayaDatos.listo.then(function () {
   campo.addEventListener("change", () => { if (campo.value) ir(campo.value); });
   window.addEventListener("hashchange", () => { const d = desdeDireccion(); if (d && d !== elegido) { elegido = d; pintar(); } });
 
-  // Al volver a la pestaña (o cada 2 minutos) comun.js lee de nuevo la base y llama a esto: entran las reservas nuevas de Cal.com.
+  // Al volver a la pestaña (o cada 2 minutos) comun.js lee de nuevo la base y llama a esto: entran las reservas nuevas de la web.
   D.pantalla.pintar = pintar;
   pintar();
 });

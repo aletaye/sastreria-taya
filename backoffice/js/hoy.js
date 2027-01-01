@@ -88,7 +88,7 @@ window.TayaDatos.listo.then(function () {
   function detalle(v) {
     const f = fecha(v.fecha);
     if (v.tipo === "recordatorio_prueba") return "Prueba " + T.cuando(f, DIA) + " a las " + v.hora;
-    if (v.tipo === "confirmacion_prueba") return "Reservó por Cal.com sin correo · prueba " + T.cuando(f, DIA) + " a las " + v.hora;
+    if (v.tipo === "confirmacion_prueba") return "Reservó por la web · prueba " + T.cuando(f, DIA) + " a las " + v.hora;
     if (v.tipo === "prenda_lista") return "Retira " + T.cuando(f, DIA) + " · " + v.items.join(", ");
     if (v.tipo === "recordatorio_devolucion") return "Devuelve " + T.cuando(f, DIA) + " · " + v.items.join(", ");
     if (v.tipo === "agradecimiento") return "Devolvió hoy · " + v.items.join(", ");

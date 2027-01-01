@@ -9,11 +9,13 @@
   let actual = 0;
 
   // La página de reserva abre con el color y la prenda del centro (reservar.html lo lee). Si lo que se está mirando o
-  // eligiendo es de hombre, abre con el saco, sin importar qué vestido haya quedado en el centro.
+  // eligiendo es de hombre, abre con un saco (el último que se vio, o el azul), sin importar qué vestido haya quedado en el centro.
   let publico = null; // "hombre", "mujer" o null (no se sabe). Lo avisa la lista de prendas.
+  let ultimoSaco = $("saco");
   function guardar() {
-    const centro = vestidos[actual], saco = $("saco");
-    const v = publico === "hombre" ? saco : publico === "mujer" && centro === saco ? vestidos[0] : centro;
+    const centro = vestidos[actual], esSaco = centro.dataset.tipo === "hombre";
+    if (esSaco) ultimoSaco = centro;
+    const v = publico === "hombre" ? ultimoSaco : publico === "mujer" && esSaco ? vestidos[0] : centro;
     const { color, letra, fuerte } = v.dataset;
     try { sessionStorage.setItem("taya-color", JSON.stringify({ color, fuerte: fuerte || color, letra: letra || "clara", vestido: v.querySelector("img").getAttribute("src") })); } catch (e) { /* sin memoria: abre en fucsia */ }
   }
@@ -76,8 +78,12 @@
     { codigo: "VM-01", nombre: "Negro de encaje", tipo: "mujer", alt: "Vestido largo negro de encaje con breteles" },
     { codigo: "VM-04", nombre: "Negro drapeado", tipo: "mujer", alt: "Vestido largo negro de escote drapeado" },
     { codigo: "VH-02", nombre: "Saco azul", tipo: "hombre", alt: "Saco de traje azul con camisa blanca" },
+    { codigo: "VH-03", nombre: "Saco beige", tipo: "hombre", alt: "Saco de traje beige con camisa blanca" },
+    { codigo: "VH-04", nombre: "Saco negro", tipo: "hombre", alt: "Saco de traje negro con camisa blanca" },
     { codigo: "VM-03", nombre: "Negro con brillo", tipo: "mujer", alt: "Vestido largo negro con brillo y breteles finos" },
     { codigo: "VM-05", nombre: "Negro halter", tipo: "mujer", alt: "Vestido largo negro con cuello halter" },
+    { codigo: "VH-05", nombre: "Saco marrón", tipo: "hombre", alt: "Saco de traje marrón con camisa blanca" },
+    { codigo: "VH-06", nombre: "Saco azul francia", tipo: "hombre", alt: "Saco de traje azul francia con camisa blanca" },
   ];
   const VACIO = { ninas: "la ropa de niñas", ninos: "la ropa de niños", accesorios: "los accesorios" };
   const MAS = '<path d="M12 5v14M5 12h14"/>', TILDE = '<path d="M5 13l4.5 4.5L19 7.5"/>';

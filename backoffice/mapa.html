@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=DM+Serif+Display&display=swap">
-<link rel="stylesheet" href="css/backoffice.css?v=20270101-3">
+<link rel="stylesheet" href="css/backoffice.css?v=20270101-4">
 <style>
   .mapa { display: grid; gap: 40px; padding-block: 24px 64px; max-width: 920px; }
   .mapa h1 { font: 400 clamp(32px, 7vw, 48px)/1.05 var(--titulos); }
@@ -82,9 +82,8 @@
         <h3>Reserva la prueba</h3>
         <div class="paso__caja">
           <dl>
-            <div><dt>Dónde</dt><dd>En la web, con "Reservá tu prueba" (Cal.com) <span class="sello sello--hoy">Funcionando</span>, o la anotan ellas en <b>Hoy › Pruebas › Anotar</b>, con nombre, celular y, si quiere, el cumpleaños (día y mes), aunque el turno esté lleno <span class="sello sello--listo">Prototipo</span></dd></div>
+            <div><dt>Dónde</dt><dd>En la web, con "Reservá tu prueba" <span class="sello sello--hoy">Funcionando</span>, o la anotan ellas en <b>Hoy › Pruebas › Anotar</b>, con nombre, celular y, si quiere, el cumpleaños (día y mes), aunque el turno esté lleno <span class="sello sello--listo">Prototipo</span></dd></div>
             <div><dt>Mensaje</dt><dd><span class="msj-tag etiqueta--recordatorio_prueba" style="border:1px solid var(--esmeralda);color:var(--esmeralda)">Recordatorio de prueba</span> el día hábil anterior</dd></div>
-            <div><dt>Falta</dt><dd>Que las reservas de Cal.com entren solas a la base (webhook) <span class="sello sello--pend">Pendiente</span></dd></div>
           </dl>
         </div>
       </li>
@@ -157,7 +156,7 @@
     <table class="tabla">
       <thead><tr><th>Pantalla</th><th>Para qué</th><th>Etapa</th><th>Estado</th></tr></thead>
       <tbody>
-        <tr><td>Web + Cal.com</td><td data-t="Para qué">Mostrar el local y reservar la prueba</td><td data-t="Etapa">1 y 2</td><td><span class="sello sello--hoy">Funcionando</span></td></tr>
+        <tr><td>Web y reserva de pruebas</td><td data-t="Para qué">Mostrar el local y reservar la prueba</td><td data-t="Etapa">1 y 2</td><td><span class="sello sello--hoy">Funcionando</span></td></tr>
         <tr><td>Hoy</td><td data-t="Para qué">Todo lo del día: mensajes, pruebas, alquiler al terminar la prueba, retiros, devoluciones, trastienda, tintorería y buscar por código</td><td data-t="Etapa">4</td><td><span class="sello sello--listo">Prototipo</span></td></tr>
         <tr><td>Ficha de prenda</td><td data-t="Para qué">Foto, datos, historial de alquileres y arreglos, notas, pasar a reparación o de baja</td><td data-t="Etapa">4</td><td><span class="sello sello--pend">Pendiente</span> (hoy solo el buscador)</td></tr>
         <tr><td><a href="inventario.html">Inventario</a></td><td data-t="Para qué">Prendas con filtros (área, estado), alta con el número de la grifa y lista de clientas con sus alquileres y regalos</td><td data-t="Etapa">4</td><td><span class="sello sello--listo">Prototipo</span></td></tr>
