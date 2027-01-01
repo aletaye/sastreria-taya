@@ -7,11 +7,11 @@
 const WHATSAPP = "";
 const MENSAJE_WHATSAPP = "Hola, quiero consultar por una prenda para una fiesta.";
 
-// Enlace de la página de reservas de pruebas (Cal.com, evento "Prueba de vestuario").
-// "?attendeePhoneNumber=%2B598" precarga el prefijo de Uruguay en el celular (si no, Cal.com propone Brasil).
+// Enlace de la página de reservas de pruebas (reservar.html, guarda en nuestra base).
+// Desde el 01/01/2027 no se usa más Cal.com (apagado).
 // Si queda vacío, "Reservá tu prueba" lleva a la sección Visitanos.
 // Para cambiar de proveedor (Google Calendar u otro) alcanza con cambiar este enlace: el resto no se toca.
-const RESERVA = "https://cal.com/sastreria-taya/pruebadevestuario?attendeePhoneNumber=%2B598";
+const RESERVA = "reservar.html";
 
 const sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -218,13 +218,13 @@ if (RESERVA) {
   document.querySelectorAll("[data-reserva]").forEach((a) => abrirEnAgenda(a, RESERVA));
 
   // Cada prenda del tendedero abre la agenda con la prenda ya escrita en las notas de la reserva
-  // ("notes" es el campo de notas de Cal.com), así María y Nazarena saben qué tener a mano.
+  // ("nota" la lee reservar.js), así María y Nazarena saben qué tener a mano.
   document.querySelectorAll(".tarjeta").forEach((tarjeta) => {
     const codigo = tarjeta.querySelector(".tarjeta__codigo")?.textContent.trim();
     const nombre = tarjeta.querySelector(".tarjeta__nombre")?.textContent.trim();
     if (!codigo) return;
     const nota = `Quiero probarme ${codigo}${nombre ? ` (${nombre})` : ""}`;
-    const enlace = `${RESERVA}${RESERVA.includes("?") ? "&" : "?"}notes=${encodeURIComponent(nota)}`;
+    const enlace = `${RESERVA}${RESERVA.includes("?") ? "&" : "?"}nota=${encodeURIComponent(nota)}`;
     abrirEnAgenda(tarjeta, enlace);
   });
 }

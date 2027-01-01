@@ -1,6 +1,6 @@
 // Sastrería Taya — Propuesta 9: un solo catálogo; el área (Mujer, Hombre, Niñas, Niños) elige qué se ve.
 // Se puede entrar desde la cabecera, desde las tarjetas ilustradas o desde los filtros. La URL guarda el área (#catalogo?area=…).
-const RESERVA = "https://cal.com/sastreria-taya/pruebadevestuario?attendeePhoneNumber=%2B598";
+const RESERVA = "reservar.html";
 
 const PRENDAS = [
   { codigo: "VM-02", nombre: "Esmeralda de lentejuelas", area: "mujer", alt: "Vestido largo verde esmeralda de lentejuelas con tajo" },
@@ -25,7 +25,7 @@ document.querySelectorAll("[data-cuenta]").forEach((s) => {
 });
 
 function enlaceAgenda(a, nota) {
-  a.href = `${RESERVA}&notes=${encodeURIComponent(nota)}`;
+  a.href = `${RESERVA}?nota=${encodeURIComponent(nota)}`;
   a.target = "_blank";
   a.rel = "noopener";
   a.style.position = "relative";

@@ -19,7 +19,7 @@ index.html              primera portada; propuesta-2 a propuesta-12: alternativa
 css/, js/, img/         estilos, comportamiento e imágenes de la web pública
 backoffice/             back-office: entrar.html (inicio de sesión), hoy.html, agenda.html, inventario.html, configuracion.html, mapa.html
 supabase/               base de datos: 001 a 020 se ejecutan en orden en el SQL Editor de Supabase
-supabase/functions/     reservar: reserva desde la web; cal-webhook: reservas de Cal.com (se va a apagar)
+supabase/functions/     reservar: reserva desde la web; cal-webhook: reservas de Cal.com (apagado el 01/01/2027, ya no recibe nada)
 docs/                   diseño del back-office, guías de Supabase, dominio, impresora y Cal.com, manual de marca
 assets/banners/         pruebas de publicaciones para Instagram
 ```

@@ -1,5 +1,5 @@
 // Sastrería Taya — Propuesta 11: la ocasión es la entrada; la persona filtra adentro; la reserva lleva las dos.
-const RESERVA = "https://cal.com/sastreria-taya/pruebadevestuario?attendeePhoneNumber=%2B598";
+const RESERVA = "reservar.html";
 
 // Todas las prendas sirven para cualquier ocasión: la ocasión no esconde prendas, ordena la conversación de la prueba.
 const PRENDAS = [
@@ -44,7 +44,7 @@ function pintar() {
     const a = document.createElement("a");
     a.className = "sugerencia";
     a.style.position = "relative";
-    a.href = `${RESERVA}&notes=${encodeURIComponent(nota(`Quiero probarme ${p.codigo} (${p.nombre})`))}`;
+    a.href = `${RESERVA}?nota=${encodeURIComponent(nota(`Quiero probarme ${p.codigo} (${p.nombre})`))}`;
     a.target = "_blank";
     a.rel = "noopener";
     a.innerHTML = `<span class="sugerencia__foto"><img src="img/catalogo/${p.codigo}.webp" width="720" height="964" alt="${p.alt}" loading="lazy"></span><strong>${p.nombre}</strong><span>Quiero probármelo</span>`;
@@ -53,7 +53,7 @@ function pintar() {
     return li;
   }));
   vacio.hidden = elegidas.length > 0;
-  reservar.href = `${RESERVA}&notes=${encodeURIComponent(nota(""))}`;
+  reservar.href = `${RESERVA}?nota=${encodeURIComponent(nota(""))}`;
   reservar.firstChild.textContent = `Reservá tu prueba para ${DE[estado.ocasion]}`;
 }
 

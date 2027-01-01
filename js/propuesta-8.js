@@ -1,5 +1,5 @@
 // Sastrería Taya — Propuesta 8: puertas por persona que abren una hoja con sus prendas.
-const RESERVA = "https://cal.com/sastreria-taya/pruebadevestuario?attendeePhoneNumber=%2B598";
+const RESERVA = "reservar.html";
 
 const AREAS = {
   mujer: { titulo: "Mujer", prendas: [
@@ -29,7 +29,7 @@ const aviso = () => {
   return s;
 };
 const aLaAgenda = (a, nota) => {
-  a.href = nota ? `${RESERVA}&notes=${encodeURIComponent(nota)}` : RESERVA;
+  a.href = nota ? `${RESERVA}?nota=${encodeURIComponent(nota)}` : RESERVA;
   a.target = "_blank";
   a.rel = "noopener";
   if (!a.dataset.avisado) { a.append(aviso()); a.dataset.avisado = "1"; }

@@ -1,7 +1,7 @@
 // Sastrería Taya — Propuesta 12: "Mi probador". Las prendas elegidas se guardan en este celular (localStorage)
-// y viajan en la nota de la reserva de Cal.com. Si el navegador no deja guardar, funciona igual mientras la página esté abierta.
+// y viajan en la nota de la reserva. Si el navegador no deja guardar, funciona igual mientras la página esté abierta.
 (() => {
-  const RESERVA = "https://cal.com/sastreria-taya/pruebadevestuario?attendeePhoneNumber=%2B598";
+  const RESERVA = "../reservar.html";
   const PRENDAS = [
     { codigo: "VM-02", nombre: "Esmeralda de lentejuelas", area: "mujer", alt: "Vestido largo verde esmeralda de lentejuelas con tajo" },
     { codigo: "VM-01", nombre: "Negro de encaje", area: "mujer", alt: "Vestido largo negro de encaje con tirantes" },
@@ -26,7 +26,7 @@
     const n = elegidas.size;
     contador.textContent = n === 0 ? "Tu probador está vacío." : n === 1 ? "1 prenda en tu probador." : `${n} prendas en tu probador.`;
     const texto = [...elegidas].map((c) => { const p = PRENDAS.find((x) => x.codigo === c); return p ? `${c} (${p.nombre})` : c; }).join(", ");
-    reservar.href = n ? `${RESERVA}&notes=${encodeURIComponent(`Mi probador: ${texto}`)}` : RESERVA;
+    reservar.href = n ? `${RESERVA}?nota=${encodeURIComponent(`Mi probador: ${texto}`)}` : RESERVA;
     reservar.target = "_blank";
     reservar.rel = "noopener";
   }

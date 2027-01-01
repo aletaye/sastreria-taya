@@ -1,5 +1,7 @@
 # Guía: configurar la agenda de pruebas en Cal.com
 
+> **Cal.com está apagado desde el 01/01/2027.** Ale canceló las reservas y borró el webhook y el evento "Prueba de vestuario". Las pruebas se reservan solo en `reservar.html` y el horario se cambia en el back-office → Configuración (`docs/guia-supabase.md`, secciones 16 y 17). Esta guía queda como historia: no hay que seguirla.
+
 > Para: María, Nazarena y Ale · Versión del 27/11/2026
 > Resultado: una página donde la clienta reserva su prueba, conectada al Google Calendar del local,
 > con turnos de 30 minutos y 2 lugares por turno (4 clientes por hora).

@@ -1,5 +1,5 @@
 // Sastrería Taya — Propuesta 10: departamentos (primer nivel) y tipos de prenda (filtros dentro de cada uno).
-const RESERVA = "https://cal.com/sastreria-taya/pruebadevestuario?attendeePhoneNumber=%2B598";
+const RESERVA = "reservar.html";
 
 const DEPTOS = {
   mujer: { titulo: "Vestidos de fiesta para alquilar", bajada: "Largos, cortos y monos para casamientos, quinces y graduaciones. Te los probás en el local con asesoramiento.", foto: "VM-02", alt: "Vestido largo verde esmeralda de lentejuelas", figura: "mujer" },
@@ -55,7 +55,7 @@ function pintar() {
     const a = document.createElement("a");
     a.className = "prenda";
     a.style.position = "relative";
-    a.href = `${RESERVA}&notes=${encodeURIComponent(`Quiero probarme ${p.codigo} (${p.nombre})`)}`;
+    a.href = `${RESERVA}?nota=${encodeURIComponent(`Quiero probarme ${p.codigo} (${p.nombre})`)}`;
     a.target = "_blank";
     a.rel = "noopener";
     a.innerHTML = `<span class="prenda__foto"><img src="img/catalogo/${p.codigo}.webp" width="720" height="964" alt="${p.alt}" loading="lazy"></span>

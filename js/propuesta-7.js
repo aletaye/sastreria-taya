@@ -1,5 +1,5 @@
 // Sastrería Taya — Propuesta 7: embudo de tres pasos (fiesta, persona, prendas) que arma la reserva.
-const RESERVA = "https://cal.com/sastreria-taya/pruebadevestuario?attendeePhoneNumber=%2B598";
+const RESERVA = "reservar.html";
 
 // Catálogo: una sola lista; cada prenda dice para quién es. Sumar una prenda = sumar una línea.
 const PRENDAS = [
@@ -55,7 +55,7 @@ function actualizarReserva() {
   if (estado.fiesta) partes.push(`Fiesta: ${estado.fiesta}`);
   if (estado.persona !== "todas") partes.push(`Para: ${NOMBRE_PERSONA[estado.persona]}`);
   if (n) partes.push(`Quiero probarme: ${[...estado.elegidas].map((c) => `${c} (${PRENDAS.find((p) => p.codigo === c).nombre})`).join(", ")}`);
-  reservar.href = partes.length ? `${RESERVA}&notes=${encodeURIComponent(partes.join(". "))}` : RESERVA;
+  reservar.href = partes.length ? `${RESERVA}?nota=${encodeURIComponent(partes.join(". "))}` : RESERVA;
 }
 
 // chips: botones que se marcan (aria-pressed), uno por grupo; en "fiesta" se puede volver a tocar para quitarla

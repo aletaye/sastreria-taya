@@ -28,8 +28,10 @@
 
   const elegido = { personas: 0, fecha: null, hora: null };
   // Prendas elegidas en la portada (propuesta-1.html): vienen en el enlace y quedan escritas en la nota, que se puede editar.
-  const prendas = (new URLSearchParams(location.search).get("prendas") || "").trim();
-  if (prendas) $("r-notas").value = ("Quiere probarse: " + prendas).slice(0, 300);
+  // Las propuestas 4 a 12 mandan la nota ya escrita ("nota").
+  const pedido = new URLSearchParams(location.search);
+  const prendas = (pedido.get("prendas") || "").trim();
+  $("r-notas").value = (prendas ? "Quiere probarse: " + prendas : (pedido.get("nota") || "").trim()).slice(0, 300);
   let datos = null;       // la última respuesta de disponibilidad (para elegido.personas)
   let ficha = null;       // la ficha de Turnstile (se usa una sola vez)
   let robot = null;       // el widget de Turnstile

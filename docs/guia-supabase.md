@@ -58,6 +58,8 @@ Esos dos sí me los podés pasar: son públicos a propósito y van dentro de la 
 - las contraseñas de María y Nazarena.
 
 ## 7. Citas de Cal.com que llegan solas a "Pruebas" (webhook)
+**Ya no se usa: Cal.com se apagó el 01/01/2027 (sección 17.6). Queda como historia.**
+
 Cada vez que alguien reserva, reprograma o cancela una "Prueba de vestuario" en Cal.com, Cal.com le avisa a Supabase y la prueba aparece sola en la tabla `pruebas`. Si la persona todavía no es clienta, se la crea con su celular. Archivos: `supabase/004_cal_webhook.sql` y `supabase/functions/cal-webhook/index.ts`.
 
 **Costo:** las Edge Functions de Supabase son gratis hasta 500.000 llamadas por mes; acá serán unas pocas por día. Falta confirmar si el plan gratuito de Cal.com trae webhooks: se ve en el paso 7.1.
@@ -326,7 +328,7 @@ Mientras no esté la cuenta de Cloudflare se usan las claves de **prueba** que p
 5. Solo acepta pedidos que vienen de `https://aletaye.github.io` (y de `localhost:8000` para probar en la computadora). Si la web pasa a otra dirección, se agrega un secreto `ORIGENES_EXTRA` con esa dirección (varias, separadas por coma). Para el dominio `sastreriataya.com.uy` (contratado, sin conectar al 30/12/2026): `https://www.sastreriataya.com.uy,https://sastreriataya.com.uy` (pasos en `docs/dominio.md`).
 
 ### 17.4. Probar
-**Estado: pruebas hechas por Ale (30/12/2026); la consulta sobre los acompañantes se resolvió con el 017 (sección 20). Sigue: apagar Cal.com (17.6).**
+**Estado: pruebas hechas por Ale (30/12/2026); la consulta sobre los acompañantes se resolvió con el 017 (sección 20). Cal.com se apagó el 01/01/2027 (17.6).**
 
 1. Abrí https://aletaye.github.io/sastreria-taya/reservar.html en el celular.
 2. Elegí 1 persona, un día y un horario; completá con tu nombre y celular y tocá **Reservar**. Tiene que decir "Recibimos tu reserva".
@@ -345,10 +347,11 @@ Mientras no esté la cuenta de Cloudflare se usan las claves de **prueba** que p
 2. **Turnstile** → **Add widget**: nombre "Reserva Taya", dominios `aletaye.github.io` y `sastreriataya.com.uy`, modo **Managed**.
 3. Cloudflare da dos claves: la **Site Key** (pública) va en `js/reservar.js`, constante `TURNSTILE_SITIO` (me la pasás y la cambio); la **Secret Key** la guardás vos en Supabase, en el secreto `TURNSTILE_SECRET` (reemplaza el de prueba). **La Secret Key no me la mandes ni la pegues en el código.**
 
-### 17.6. Los botones del sitio y Cal.com
-- **Desde el 29/12/2026** los botones "Reservá tu prueba" de la página principal (`propuesta-3.html`) llevan a `reservar.html`, en la misma pestaña (constante `RESERVA` en `js/propuesta-3.js`; antes iban a Cal.com). Las propuestas viejas (4 a 12) siguen con Cal.com: son solo para comparar diseños.
-- **Apagar Cal.com, cuando la reserva nueva esté probada:** borrar el webhook en Cal.com (sección 7.6, al revés), borrar las reservas de prueba que haya en Cal.com y ocultar o borrar el evento "Prueba de vestuario". La función `cal-webhook` de Supabase puede quedar: sin el webhook no recibe nada.
-- **Sin convivencia (decidido el 28/12/2026):** se deja Cal.com y no hace falta que funcionen las dos a la vez. Como la web no está abierta al público ni a los buscadores, no importa si por unos días no se puede reservar desde ella. Al pasar los botones se apaga el webhook de Cal.com y se borran sus reservas de prueba.
+### 17.6. Cal.com, apagado (01/01/2027)
+**Estado: hecho por Ale el 01/01/2027. La única forma de reservar por la web es `reservar.html`.**
+- **Qué se hizo:** se cancelaron las reservas de Cal.com, se borraron el webhook y el evento "Prueba de vestuario", y se limpiaron de Supabase las pruebas con origen `cal_com`.
+- **Botones del sitio:** todos llevan a `reservar.html`. Los de `propuesta-3.html`, desde el 29/12/2026; los de las propuestas 4 a 12, desde el 01/01/2027, con la prenda o la fiesta elegida ya escrita en la nota.
+- **Lo que quedó en Supabase:** la función `cal-webhook` y el secreto `CAL_WEBHOOK_SECRET`. Sin el webhook no reciben nada. Se pueden borrar cuando se quiera (Edge Functions → `cal-webhook` → Delete); no hace falta.
 
 ## 18. La demostración ya no borra los datos reales (28/12/2026)
 Hasta ahora **"Cargar demostración para hoy" borraba todo** (clientas, prendas, pruebas, alquileres, pagos y mensajes). Ya hay datos reales (prendas catalogadas, reservas por la web), así que con el `015` cada fila sabe si es de demostración (columna `es_demo`) y el botón borra y vuelve a cargar **solo la demostración**. Archivo: `supabase/015_datos_demo.sql`.
@@ -416,4 +419,3 @@ El 016 había dejado «Rivera 430» en los mensajes, y la dirección es **Rivera
 1. **SQL Editor** → **New query**. Pegá `supabase/020_direccion_340.sql` y tocá **Run**. Se puede correr más de una vez, antes o después de publicar.
 2. Abajo aparecen las plantillas que nombran la calle: tienen que decir «en Rivera 340».
 3. Los textos editados en un celular (guardados en ese navegador) no cambian solos: si alguno dice «430», se corrige a mano en la pantalla del mensaje.
-4. En Cal.com, mientras siga prendido, la dirección del evento se cambia a mano (`docs/guia-cal-com.md`).
